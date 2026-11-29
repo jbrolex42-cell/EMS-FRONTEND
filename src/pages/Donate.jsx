@@ -160,7 +160,7 @@ function Step({ n, title, sub }) {
         {n}
       </span>
       <div>
-        <h3 className="font-display text-lg font-bold text-slate-900 leading-tight">{title}</h3>
+        <h3 className="donate-heading text-lg font-bold text-slate-900 leading-tight">{title}</h3>
         {sub && <p className="text-sm text-slate-600 mt-0.5">{sub}</p>}
       </div>
     </div>
@@ -201,8 +201,8 @@ function CopyRow({ label, value }) {
 
 const Styles = () => (
   <style>{`
-    .donate-root{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color-scheme:light;color:#0f172a}
-    .donate-root .font-display{letter-spacing:-0.02em}
+    .donate-root{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color-scheme:light;color:#0f172a}
+    .donate-root .donate-heading{letter-spacing:-0.02em}
     .donate-root input[type=number]::-webkit-outer-spin-button,.donate-root input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     .donate-root input[type=number]{-moz-appearance:textfield}
     .donate-root input,.donate-root select,.donate-root button{font-family:inherit}
@@ -210,6 +210,9 @@ const Styles = () => (
     .donate-root input:disabled{color:#475569!important;-webkit-text-fill-color:#475569!important;background-color:#f1f5f9!important}
     .donate-root input::placeholder{color:#64748b!important;-webkit-text-fill-color:#64748b!important;opacity:1!important}
     .donate-root input:-webkit-autofill{-webkit-text-fill-color:#0f172a!important;box-shadow:0 0 0 1000px #fff inset!important}
+    .donate-root header{background-color:#7f1d1d}
+    .donate-root header h1,.donate-root header a,.donate-root header span{color:#fff!important}
+    .donate-root header p{color:#fee2e2!important}
     @media print{.no-print{display:none!important}}
     @media (prefers-reduced-motion:reduce){.donate-root *{animation:none!important;transition:none!important}}
   `}</style>
@@ -585,7 +588,7 @@ export default function Donate() {
               <FiCheckCircle className="text-green-700" size={34} />
             </div>
 
-            <h1 id="success-title" tabIndex={-1} className="font-display mt-6 text-center text-3xl font-extrabold text-slate-900 outline-none">
+            <h1 id="success-title" tabIndex={-1} className="donate-heading mt-6 text-center text-3xl font-extrabold text-slate-900 outline-none">
               Thank you. Your donation was received.
             </h1>
             <p className="mt-3 text-center leading-relaxed text-slate-700">
@@ -652,7 +655,7 @@ export default function Donate() {
             <FiArrowLeft size={16} /> Back to EMS Kenya
           </Link>
 
-          <h1 className="font-display mt-8 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
+          <h1 className="donate-heading mt-8 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white md:text-6xl">
             Fund faster emergency care across Kenya.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-red-50 md:text-lg">
@@ -951,9 +954,9 @@ export default function Donate() {
           {/* ---------------- SUMMARY ---------------- */}
           <aside className="lg:sticky lg:top-6 lg:self-start">
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="font-display text-xl font-extrabold text-slate-900">Your donation</h2>
+              <h2 className="donate-heading text-xl font-extrabold text-slate-900">Your donation</h2>
 
-              <p className="font-display mt-4 text-4xl font-extrabold text-red-700">
+              <p className="donate-heading mt-4 text-4xl font-extrabold text-red-700">
                 {formatKes(donationAmount)}
               </p>
 
@@ -1072,7 +1075,7 @@ export default function Donate() {
       <footer className="border-t border-slate-200 bg-white pb-20 lg:pb-0">
         <div className="mx-auto max-w-3xl px-4 py-14 text-center">
           <FiHeart className="mx-auto text-red-700" size={26} />
-          <h2 className="font-display mt-4 text-2xl font-extrabold text-slate-900 md:text-3xl">
+          <h2 className="donate-heading mt-4 text-2xl font-extrabold text-slate-900 md:text-3xl">
             Every second saves a life.
           </h2>
           <p className="mx-auto mt-3 max-w-xl leading-relaxed text-slate-700">
