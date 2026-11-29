@@ -916,7 +916,7 @@ export default function Tracking() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <StatCard
-            icon={FiTimer}
+            icon={FiClock}
             label="Elapsed Time"
             value={elapsedTime}
             description="Since emergency was reported"
