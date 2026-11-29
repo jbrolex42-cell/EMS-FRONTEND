@@ -829,7 +829,7 @@ export default function Donate() {
                     onChange={handleChange}
                     onBlur={() => markTouched("name")}
                     disabled={anonymous || locked}
-                    placeholder={anonymous ? "Anonymous" : "Jane Wanjiru"}
+                    placeholder={anonymous ? "Anonymous" : "Enter your full name"}
                     className={`${inputClass} pl-11`}
                   />
                 </Field>
