@@ -19,6 +19,7 @@ import {
   FiPrinter,
   FiRefreshCw,
   FiX,
+  FiWifiOff,
 } from "react-icons/fi";
 
 import {
@@ -81,10 +82,40 @@ const PURPOSES = [
 
 const PRESET_AMOUNTS = [100, 500, 1000, 5000];
 const PHONE_REGEX = /^(?:\+254|254|0)(?:7|1)\d{8}$/;
+const MAX_AMOUNT = 250000; // adjust to your provider's per-transaction limit
+const REQUEST_TIMEOUT = 30000;
+const STORAGE_KEY = "ems_pending_donation";
+const RESUME_WINDOW = 10 * 60 * 1000;
 const MAX_POLL_ATTEMPTS = 40;
 const POLL_INTERVAL = 3000;
 
 const formatKes = (n) => `KSh ${Number(n || 0).toLocaleString()}`;
+
+// Remember an in-flight payment so a page refresh can resume tracking it.
+const savePending = (value) => {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...value, at: Date.now() }));
+  } catch {
+    /* storage unavailable */
+  }
+};
+const clearPending = () => {
+  try {
+    sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+};
+const readPending = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+    if (saved?.checkoutId && Date.now() - saved.at < RESUME_WINDOW) return saved;
+  } catch {
+    /* ignore */
+  }
+  clearPending();
+  return null;
+};
 
 /* ------------------------------------------------------------------ */
 /* SMALL UI PIECES                                                     */
@@ -170,9 +201,10 @@ function CopyRow({ label, value }) {
 
 const Styles = () => (
   <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap');
-    .donate-root{font-family:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light;color:#0f172a}
-    .donate-root .font-display{font-family:'Bricolage Grotesque','Public Sans',system-ui,sans-serif}
+    .donate-root{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color-scheme:light;color:#0f172a}
+    .donate-root .font-display{letter-spacing:-0.02em}
+    .donate-root input[type=number]::-webkit-outer-spin-button,.donate-root input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .donate-root input[type=number]{-moz-appearance:textfield}
     .donate-root input,.donate-root select,.donate-root button{font-family:inherit}
     @media print{.no-print{display:none!important}}
     @media (prefers-reduced-motion:reduce){.donate-root *{animation:none!important;transition:none!important}}
@@ -202,6 +234,8 @@ export default function Donate() {
   const [submitted, setSubmitted] = useState(false);
 
   const pollToken = useRef(0);
+  const submitting = useRef(false);
+  const [online, setOnline] = useState(true);
 
   const donationAmount =
     amount === "custom" ? Number(customAmount) || 0 : Number(amount);
@@ -218,6 +252,10 @@ export default function Donate() {
 
     if (!Number.isFinite(donationAmount) || donationAmount < 10) {
       e.amount = "Enter a donation amount of at least KSh 10.";
+    } else if (!Number.isInteger(donationAmount)) {
+      e.amount = "Enter a whole number of shillings.";
+    } else if (donationAmount > MAX_AMOUNT) {
+      e.amount = `The maximum online donation is ${formatKes(MAX_AMOUNT)}.`;
     }
     if (!anonymous && !formData.name.trim()) {
       e.name = "Enter your full name, or choose to donate anonymously.";
@@ -264,19 +302,22 @@ export default function Donate() {
         setDonation(data.donation);
 
         if (data.donation.status === "completed") {
+          clearPending();
           setError("");
           setStatus("success");
           return true;
         }
         if (data.donation.status === "cancelled") {
-          setError("The M-PESA payment was cancelled.");
+          clearPending();
+          setError("The payment was cancelled. You can try again.");
           setStatus("error");
           return true;
         }
         if (data.donation.status === "failed") {
+          clearPending();
           setError(
             data.donation.resultDescription ||
-              "The M-PESA payment was not completed."
+              "The payment was not completed. You can try again."
           );
           setStatus("error");
           return true;
@@ -304,7 +345,7 @@ export default function Donate() {
         setTimeout(tick, POLL_INTERVAL);
       } else {
         setError(
-          "We are still waiting for payment confirmation from M-PESA. Please check your M-PESA messages."
+          "We are still waiting for confirmation. Check your payment messages, then press Check now."
         );
         setStatus("waiting");
       }
@@ -320,11 +361,49 @@ export default function Donate() {
     setChecking(false);
   };
 
+  // Resume tracking after a refresh while a payment is pending.
+  useEffect(() => {
+    const saved = readPending();
+    if (!saved) return;
+    setPaymentMethod(saved.paymentMethod || "mpesa");
+    setPurpose(saved.purpose || "Emergency Response");
+    setAnonymous(!!saved.anonymous);
+    setFormData((prev) => ({ ...prev, name: saved.name || "" }));
+    setAmount("custom");
+    setCustomAmount(String(saved.amount));
+    setCheckoutId(saved.checkoutId);
+    setError("");
+    setStatus("waiting");
+    pollMpesaStatus(saved.checkoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    document.title = "Donate | EMS Kenya";
+    setOnline(navigator.onLine);
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (status === "success") {
+      document.getElementById("success-title")?.focus();
+      window.scrollTo({ top: 0 });
+    }
+  }, [status]);
+
   /* ---------- submit ---------- */
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const clean = name === "phone" ? value.replace(/[^\d+\s]/g, "") : value;
+    setFormData((prev) => ({ ...prev, [name]: clean }));
     if (error) setError("");
   };
 
@@ -332,14 +411,21 @@ export default function Donate() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (isProcessing || isWaiting) return;
+    if (submitting.current || isProcessing || isWaiting) return;
 
     setSubmitted(true);
-    const firstError = Object.values(errors)[0];
-    if (firstError) {
-      setError(firstError);
+    const firstKey = ["amount", "name", "phone", "email"].find((k) => errors[k]);
+    if (firstKey) {
+      setError(errors[firstKey]);
+      const ids = { amount: "custom-amount", name: "name", phone: "phone", email: "email" };
+      document.getElementById(ids[firstKey])?.focus();
       return;
     }
+    if (!online) {
+      setError("You appear to be offline. Reconnect and try again.");
+      return;
+    }
+    submitting.current = true;
 
     setStatus("processing");
     setError("");
@@ -361,13 +447,21 @@ export default function Donate() {
       const method = PAYMENT_METHODS[paymentMethod];
       if (!method) throw new Error("Unsupported payment method.");
 
-      const response = await fetch(`${API_BASE}${method.endpoint}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+      let response;
+      try {
+        response = await fetch(`${API_BASE}${method.endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.success) {
         throw new Error(
@@ -384,16 +478,26 @@ export default function Donate() {
         }
       );
 
+      if (data.checkoutRequestId) {
+        setStatus("waiting");
+        setCheckoutId(data.checkoutRequestId);
+        savePending({
+          checkoutId: data.checkoutRequestId,
+          amount: donationAmount,
+          purpose,
+          paymentMethod,
+          anonymous,
+          name: anonymous ? "" : formData.name,
+        });
+        pollMpesaStatus(data.checkoutRequestId);
+        return;
+      }
+
       if (paymentMethod === "mpesa") {
         setStatus("waiting");
-        if (data.checkoutRequestId) {
-          setCheckoutId(data.checkoutRequestId);
-          pollMpesaStatus(data.checkoutRequestId);
-        } else {
-          setError(
-            "M-PESA request was submitted, but we are waiting for confirmation."
-          );
-        }
+        setError(
+          "M-PESA request was submitted, but we are waiting for confirmation."
+        );
         return;
       }
 
@@ -401,9 +505,15 @@ export default function Donate() {
     } catch (submitError) {
       console.error("DONATION ERROR:", submitError);
       setError(
-        submitError.message || "Unable to start the payment. Please try again."
+        submitError.name === "AbortError"
+          ? "The request took too long. Check your connection and try again."
+          : submitError instanceof TypeError
+          ? "Cannot reach the server. Check your connection and try again."
+          : submitError.message || "Unable to start the payment. Please try again."
       );
       setStatus("error");
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -411,6 +521,7 @@ export default function Donate() {
 
   const resetDonation = () => {
     stopPolling();
+    clearPending();
     setAmount(500);
     setCustomAmount("");
     setPaymentMethod("mpesa");
@@ -427,6 +538,7 @@ export default function Donate() {
 
   const cancelWaiting = () => {
     stopPolling();
+    clearPending();
     setStatus("idle");
     setError("");
   };
@@ -469,7 +581,7 @@ export default function Donate() {
               <FiCheckCircle className="text-green-700" size={34} />
             </div>
 
-            <h1 className="font-display mt-6 text-center text-3xl font-extrabold text-slate-900">
+            <h1 id="success-title" tabIndex={-1} className="font-display mt-6 text-center text-3xl font-extrabold text-slate-900 outline-none">
               Thank you. Your donation was received.
             </h1>
             <p className="mt-3 text-center leading-relaxed text-slate-700">
@@ -559,6 +671,11 @@ export default function Donate() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
+        {!online && (
+          <div role="alert" className="mb-6 flex items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+            <FiWifiOff size={18} /> You are offline. Reconnect to complete your donation.
+          </div>
+        )}
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
           {/* ---------------- FORM ---------------- */}
           <form
@@ -614,7 +731,7 @@ export default function Donate() {
 
                 {amount === "custom" && (
                   <div className="mt-3">
-                    <Field id="custom-amount" label="Custom amount" error={show("amount")}>
+                    <Field id="custom-amount" label="Custom amount" error={show("amount")} hint={`Whole shillings, KSh 10 to ${formatKes(MAX_AMOUNT).replace("KSh ", "")}.`}>
                       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-700">
                         KSh
                       </span>
@@ -700,6 +817,7 @@ export default function Donate() {
                     name="name"
                     type="text"
                     autoComplete="name"
+                    maxLength={80}
                     value={anonymous ? "" : formData.name}
                     onChange={handleChange}
                     onBlur={() => markTouched("name")}
@@ -715,6 +833,7 @@ export default function Donate() {
                     name="email"
                     type="email"
                     autoComplete="email"
+                    maxLength={120}
                     value={formData.email}
                     onChange={handleChange}
                     onBlur={() => markTouched("email")}
@@ -738,6 +857,7 @@ export default function Donate() {
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
+                      maxLength={16}
                       value={formData.phone}
                       onChange={handleChange}
                       onBlur={() => markTouched("phone")}
@@ -795,6 +915,7 @@ export default function Donate() {
                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
                           <CopyRow label="PayBill" value={MPESA_DETAILS.paybill} />
                           <CopyRow label="Account number" value={MPESA_DETAILS.account} />
+                          <CopyRow label="Send Money" value={MPESA_SENDMONEY.SendMoney} />
                         </div>
                       </>
                     )}
@@ -932,7 +1053,19 @@ export default function Donate() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
+        <button
+          type="submit"
+          form="donate-form"
+          disabled={locked}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red-700 text-sm font-bold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {locked ? <FiLoader size={17} className="animate-spin" /> : <FiHeart size={17} />}
+          {isProcessing ? "Sending request…" : isWaiting ? "Waiting for payment…" : `Donate ${formatKes(donationAmount)}`}
+        </button>
+      </div>
+
+      <footer className="border-t border-slate-200 bg-white pb-20 lg:pb-0">
         <div className="mx-auto max-w-3xl px-4 py-14 text-center">
           <FiHeart className="mx-auto text-red-700" size={26} />
           <h2 className="font-display mt-4 text-2xl font-extrabold text-slate-900 md:text-3xl">
