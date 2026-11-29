@@ -31,7 +31,6 @@ import {
   FiCopy,
   FiHospital,
   FiZap,
-  FiTimer
 } from 'react-icons/fi';
 import Loader from '../components/Loader';
 
