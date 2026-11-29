@@ -206,6 +206,10 @@ const Styles = () => (
     .donate-root input[type=number]::-webkit-outer-spin-button,.donate-root input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     .donate-root input[type=number]{-moz-appearance:textfield}
     .donate-root input,.donate-root select,.donate-root button{font-family:inherit}
+    .donate-root input:not([type=checkbox]),.donate-root select,.donate-root textarea{color:#0f172a!important;-webkit-text-fill-color:#0f172a!important;background-color:#fff!important;opacity:1!important;caret-color:#b91c1c}
+    .donate-root input:disabled{color:#475569!important;-webkit-text-fill-color:#475569!important;background-color:#f1f5f9!important}
+    .donate-root input::placeholder{color:#64748b!important;-webkit-text-fill-color:#64748b!important;opacity:1!important}
+    .donate-root input:-webkit-autofill{-webkit-text-fill-color:#0f172a!important;box-shadow:0 0 0 1000px #fff inset!important}
     @media print{.no-print{display:none!important}}
     @media (prefers-reduced-motion:reduce){.donate-root *{animation:none!important;transition:none!important}}
   `}</style>
