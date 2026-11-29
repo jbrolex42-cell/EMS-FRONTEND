@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -15,29 +14,34 @@ import {
   FiLoader,
   FiAlertCircle,
   FiInfo,
+  FiCopy,
+  FiCheck,
+  FiPrinter,
+  FiRefreshCw,
+  FiX,
 } from "react-icons/fi";
 
-import { FaMobileAlt } from "react-icons/fa";
+import {
+  FaMobileAlt,
+  FaAmbulance,
+  FaFirstAid,
+  FaUsers,
+  FaHandHoldingHeart,
+} from "react-icons/fa";
 
-const API_BASE =
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:5000/api";
+/* ------------------------------------------------------------------ */
+/* CONFIG (API endpoints are unchanged)                                */
+/* ------------------------------------------------------------------ */
 
-const MPESA_DETAILS = {
-  paybill: "522522",
-  account: "1296571637",
-};
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
-const MPESA_SENDMONEY = {
-  SendMoney: "0757751980",
-};
-
+const MPESA_DETAILS = { paybill: "522522", account: "1296571637" };
+const MPESA_SENDMONEY = { SendMoney: "0757751980" };
 const KCB_DETAILS = {
   bank: "KCB Bank",
   accountName: "ROLEX",
   accountNumber: "1296571637",
 };
-
 const AIRTEL_DETAILS = {
   name: "Airtel Money",
   instructions:
@@ -47,158 +51,257 @@ const AIRTEL_DETAILS = {
 const PAYMENT_METHODS = {
   mpesa: {
     name: "M-PESA",
-    description: "STK Push",
+    description: "STK Push to your phone",
+    endpoint: "/donations/mpesa/stkpush",
+    icon: FaMobileAlt,
+    accent: "text-green-700 bg-green-100",
   },
   kcb: {
     name: "KCB",
     description: "KCB payment",
+    endpoint: "/donations/kcb",
+    icon: FiCreditCard,
+    accent: "text-blue-700 bg-blue-100",
   },
   airtel: {
     name: "Airtel Money",
-    description: "Airtel payment",
+    description: "Mobile payment",
+    endpoint: "/donations/airtel",
+    icon: FiSmartphone,
+    accent: "text-red-700 bg-red-100",
   },
 };
 
+const PURPOSES = [
+  { id: "Ambulance", icon: FaAmbulance, hint: "Vehicles and equipment" },
+  { id: "Emergency Response", icon: FaFirstAid, hint: "Rapid response and care" },
+  { id: "Community EMT", icon: FaUsers, hint: "Train and support EMTs" },
+  { id: "General Support", icon: FaHandHoldingHeart, hint: "Where it is needed most" },
+];
+
 const PRESET_AMOUNTS = [100, 500, 1000, 5000];
+const PHONE_REGEX = /^(?:\+254|254|0)(?:7|1)\d{8}$/;
+const MAX_POLL_ATTEMPTS = 40;
+const POLL_INTERVAL = 3000;
+
+const formatKes = (n) => `KSh ${Number(n || 0).toLocaleString()}`;
+
+/* ------------------------------------------------------------------ */
+/* SMALL UI PIECES                                                     */
+/* ------------------------------------------------------------------ */
 
 const inputClass =
-  "w-full bg-white border border-gray-300 rounded-xl px-4 py-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition";
+  "w-full h-12 rounded-xl border border-slate-300 bg-white px-4 text-[15px] text-slate-900 " +
+  "placeholder:text-slate-500 caret-red-700 outline-none transition " +
+  "focus:border-red-700 focus:ring-4 focus:ring-red-100 " +
+  "disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed";
 
-const cardClass =
-  "bg-white border border-gray-200 rounded-2xl p-6 shadow-sm";
+function Field({ id, label, icon: Icon, error, hint, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-semibold text-slate-900 mb-1.5">
+        {label}
+      </label>
+      <div className="relative">
+        {Icon && (
+          <Icon
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
+            size={17}
+          />
+        )}
+        {children}
+      </div>
+      {error ? (
+        <p className="mt-1.5 text-xs font-semibold text-red-700 flex items-center gap-1">
+          <FiAlertCircle size={13} /> {error}
+        </p>
+      ) : hint ? (
+        <p className="mt-1.5 text-xs text-slate-600">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
 
-const mutedClass = "text-gray-600";
+function Step({ n, title, sub }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">
+        {n}
+      </span>
+      <div>
+        <h3 className="font-display text-lg font-bold text-slate-900 leading-tight">{title}</h3>
+        {sub && <p className="text-sm text-slate-600 mt-0.5">{sub}</p>}
+      </div>
+    </div>
+  );
+}
+
+function CopyRow({ label, value }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-slate-600">{label}</p>
+        <p className="text-base font-bold text-slate-900 tracking-wide truncate">{value}</p>
+      </div>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={`Copy ${label}`}
+        className="flex h-9 flex-none items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-700"
+      >
+        {copied ? <FiCheck size={14} className="text-green-700" /> : <FiCopy size={14} />}
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+const Styles = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap');
+    .donate-root{font-family:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light;color:#0f172a}
+    .donate-root .font-display{font-family:'Bricolage Grotesque','Public Sans',system-ui,sans-serif}
+    .donate-root input,.donate-root select,.donate-root button{font-family:inherit}
+    @media print{.no-print{display:none!important}}
+    @media (prefers-reduced-motion:reduce){.donate-root *{animation:none!important;transition:none!important}}
+  `}</style>
+);
+
+/* ------------------------------------------------------------------ */
+/* PAGE                                                                */
+/* ------------------------------------------------------------------ */
 
 export default function Donate() {
   const [amount, setAmount] = useState(500);
   const [customAmount, setCustomAmount] = useState("");
-
   const [paymentMethod, setPaymentMethod] = useState("mpesa");
   const [purpose, setPurpose] = useState("Emergency Response");
-
   const [anonymous, setAnonymous] = useState(false);
 
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const [donation, setDonation] = useState(null);
+  const [checkoutId, setCheckoutId] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [waitSeconds, setWaitSeconds] = useState(0);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-  });
+  const [formData, setFormData] = useState({ name: "", email: "", phone: "" });
+  const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const pollToken = useRef(0);
 
   const donationAmount =
-    amount === "custom"
-      ? Number(customAmount) || 0
-      : Number(amount);
+    amount === "custom" ? Number(customAmount) || 0 : Number(amount);
 
   const selectedPayment = PAYMENT_METHODS[paymentMethod];
-
   const isProcessing = status === "processing";
   const isWaiting = status === "waiting";
 
-  const clearError = () => setError("");
+  /* ---------- validation ---------- */
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
+  const errors = useMemo(() => {
+    const e = {};
+    const phone = formData.phone.trim().replace(/\s+/g, "");
 
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-
-    if (error) clearError();
-  };
-
-  const validateForm = () => {
-    if (
-      !Number.isFinite(donationAmount) ||
-      donationAmount < 10
-    ) {
-      setError(
-        "Please enter a donation amount of at least KSh 10."
-      );
-      return false;
+    if (!Number.isFinite(donationAmount) || donationAmount < 10) {
+      e.amount = "Enter a donation amount of at least KSh 10.";
     }
-
     if (!anonymous && !formData.name.trim()) {
-      setError(
-        "Please enter your full name or select Anonymous Donation."
-      );
-      return false;
+      e.name = "Enter your full name, or choose to donate anonymously.";
     }
-
     if (!formData.phone.trim()) {
-      setError(
-        `Please enter your ${selectedPayment.name} phone number.`
-      );
-      return false;
+      e.phone = `Enter your ${selectedPayment.name} phone number.`;
+    } else if (!PHONE_REGEX.test(phone)) {
+      e.phone = "Enter a valid number, for example 0712345678.";
     }
-
-    const cleanedPhone = formData.phone
-      .trim()
-      .replace(/\s+/g, "");
-
-    const validPhone =
-      /^(?:\+254|254|0)(?:7|1)\d{8}$/.test(cleanedPhone);
-
-    if (!validPhone) {
-      setError("Please enter a valid phone number.");
-      return false;
+    if (formData.email.trim() && !/^\S+@\S+\.\S+$/.test(formData.email.trim())) {
+      e.email = "Enter a valid email address.";
     }
+    return e;
+  }, [donationAmount, anonymous, formData, selectedPayment.name]);
 
-    setError("");
-    return true;
+  const show = (key) => (submitted || touched[key] ? errors[key] : undefined);
+
+  /* ---------- polling ---------- */
+
+  const stopPolling = () => {
+    pollToken.current += 1;
   };
 
-  const pollMpesaStatus = async (checkoutRequestId) => {
-    let attempts = 0;
-    const maxAttempts = 40;
+  useEffect(() => stopPolling, []);
 
-    const checkStatus = async () => {
+  useEffect(() => {
+    if (!isWaiting) {
+      setWaitSeconds(0);
+      return undefined;
+    }
+    const timer = setInterval(() => setWaitSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [isWaiting]);
+
+  // Returns true when the donation reached a final state.
+  const checkStatus = async (checkoutRequestId) => {
+    try {
+      const response = await fetch(
+        `${API_BASE}/donations/status/${encodeURIComponent(checkoutRequestId)}`
+      );
+      const data = await response.json();
+
+      if (response.ok && data.success && data.donation) {
+        setDonation(data.donation);
+
+        if (data.donation.status === "completed") {
+          setError("");
+          setStatus("success");
+          return true;
+        }
+        if (data.donation.status === "cancelled") {
+          setError("The M-PESA payment was cancelled.");
+          setStatus("error");
+          return true;
+        }
+        if (data.donation.status === "failed") {
+          setError(
+            data.donation.resultDescription ||
+              "The M-PESA payment was not completed."
+          );
+          setStatus("error");
+          return true;
+        }
+      }
+    } catch (pollError) {
+      console.error("M-PESA STATUS ERROR:", pollError);
+    }
+    return false;
+  };
+
+  const pollMpesaStatus = (checkoutRequestId) => {
+    stopPolling();
+    const token = pollToken.current;
+    let attempts = 0;
+
+    const tick = async () => {
+      if (token !== pollToken.current) return;
       attempts += 1;
 
-      try {
-        const response = await fetch(
-          `${API_BASE}/donations/status/${encodeURIComponent(
-            checkoutRequestId
-          )}`
-        );
+      const done = await checkStatus(checkoutRequestId);
+      if (done || token !== pollToken.current) return;
 
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-          if (data.donation) {
-            setDonation(data.donation);
-
-            if (data.donation.status === "completed") {
-              setStatus("success");
-              return;
-            }
-
-            if (data.donation.status === "cancelled") {
-              setError("The M-PESA payment was cancelled.");
-              setStatus("error");
-              return;
-            }
-
-            if (data.donation.status === "failed") {
-              setError(
-                data.donation.resultDescription ||
-                  "The M-PESA payment was not completed."
-              );
-              setStatus("error");
-              return;
-            }
-          }
-        }
-      } catch (pollError) {
-        console.error("M-PESA STATUS ERROR:", pollError);
-      }
-
-      if (attempts < maxAttempts) {
-        setTimeout(checkStatus, 3000);
+      if (attempts < MAX_POLL_ATTEMPTS) {
+        setTimeout(tick, POLL_INTERVAL);
       } else {
         setError(
           "We are still waiting for payment confirmation from M-PESA. Please check your M-PESA messages."
@@ -207,17 +310,42 @@ export default function Donate() {
       }
     };
 
-    checkStatus();
+    tick();
   };
+
+  const manualCheck = async () => {
+    if (!checkoutId) return;
+    setChecking(true);
+    await checkStatus(checkoutId);
+    setChecking(false);
+  };
+
+  /* ---------- submit ---------- */
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError("");
+  };
+
+  const markTouched = (key) => setTouched((prev) => ({ ...prev, [key]: true }));
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isProcessing || isWaiting) return;
 
-    if (!validateForm()) return;
+    setSubmitted(true);
+    const firstError = Object.values(errors)[0];
+    if (firstError) {
+      setError(firstError);
+      return;
+    }
 
     setStatus("processing");
     setError("");
     setDonation(null);
+    setCheckoutId("");
+    stopPolling();
 
     try {
       const payload = {
@@ -230,132 +358,59 @@ export default function Donate() {
         anonymous,
       };
 
-      if (paymentMethod === "mpesa") {
-        const response = await fetch(
-          `${API_BASE}/donations/mpesa/stkpush`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-          }
+      const method = PAYMENT_METHODS[paymentMethod];
+      if (!method) throw new Error("Unsupported payment method.");
+
+      const response = await fetch(`${API_BASE}${method.endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || `Unable to initiate ${method.name} payment.`
         );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || "Unable to initiate M-PESA payment."
-          );
-        }
-
-        setDonation(
-          data.donation || {
-            id: data.donationId,
-            amount: donationAmount,
-            status: data.status || "processing",
-            paymentMethod: "mpesa",
-          }
-        );
-
-        if (data.checkoutRequestId) {
-          setStatus("waiting");
-          pollMpesaStatus(data.checkoutRequestId);
-          return;
-        }
-
-        setStatus("waiting");
-        setError(
-          "M-PESA request was submitted, but we are waiting for confirmation."
-        );
-        return;
       }
 
-      if (paymentMethod === "kcb") {
-        const response = await fetch(
-          `${API_BASE}/donations/kcb`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || "Unable to initiate KCB payment."
-          );
+      setDonation(
+        data.donation || {
+          id: data.donationId,
+          amount: donationAmount,
+          status: data.status || "processing",
+          paymentMethod,
         }
-
-        setDonation(
-          data.donation || {
-            id: data.donationId,
-            amount: donationAmount,
-            status: data.status || "processing",
-            paymentMethod: "kcb",
-          }
-        );
-
-        setStatus(
-          data.status === "completed" ? "success" : "waiting"
-        );
-        return;
-      }
-
-      if (paymentMethod === "airtel") {
-        const response = await fetch(
-          `${API_BASE}/donations/airtel`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(
-            data.message || "Unable to initiate Airtel Money payment."
-          );
-        }
-
-        setDonation(
-          data.donation || {
-            id: data.donationId,
-            amount: donationAmount,
-            status: data.status || "processing",
-            paymentMethod: "airtel",
-          }
-        );
-
-        setStatus(
-          data.status === "completed" ? "success" : "waiting"
-        );
-        return;
-      }
-
-      throw new Error("Unsupported payment method.");
-    } catch (submitError) {
-      console.error("DONATION ERROR:", submitError);
-
-      setError(
-        submitError.message ||
-          "Unable to start the payment. Please try again."
       );
 
+      if (paymentMethod === "mpesa") {
+        setStatus("waiting");
+        if (data.checkoutRequestId) {
+          setCheckoutId(data.checkoutRequestId);
+          pollMpesaStatus(data.checkoutRequestId);
+        } else {
+          setError(
+            "M-PESA request was submitted, but we are waiting for confirmation."
+          );
+        }
+        return;
+      }
+
+      setStatus(data.status === "completed" ? "success" : "waiting");
+    } catch (submitError) {
+      console.error("DONATION ERROR:", submitError);
+      setError(
+        submitError.message || "Unable to start the payment. Please try again."
+      );
       setStatus("error");
     }
   };
 
+  /* ---------- helpers ---------- */
+
   const resetDonation = () => {
+    stopPolling();
     setAmount(500);
     setCustomAmount("");
     setPaymentMethod("mpesa");
@@ -364,15 +419,20 @@ export default function Donate() {
     setStatus("idle");
     setError("");
     setDonation(null);
+    setCheckoutId("");
+    setTouched({});
+    setSubmitted(false);
+    setFormData({ name: "", email: "", phone: "" });
+  };
 
-    setFormData({
-      name: "",
-      email: "",
-      phone: "",
-    });
+  const cancelWaiting = () => {
+    stopPolling();
+    setStatus("idle");
+    setError("");
   };
 
   const selectPayment = (method) => {
+    if (isProcessing || isWaiting) return;
     setPaymentMethod(method);
     setError("");
     setStatus("idle");
@@ -384,87 +444,68 @@ export default function Donate() {
     setError("");
   };
 
-  // SUCCESS SCREEN
+  /* ---------------------------------------------------------------- */
+  /* SUCCESS                                                          */
+  /* ---------------------------------------------------------------- */
+
   if (status === "success") {
+    const rows = [
+      ["Amount", formatKes(donationAmount)],
+      ["Purpose", purpose],
+      ["Payment method", selectedPayment.name],
+      ["Donor", anonymous ? "Anonymous" : formData.name],
+      ...(donation?.mpesaReceiptNumber
+        ? [["M-PESA receipt", String(donation.mpesaReceiptNumber).toUpperCase()]]
+        : []),
+      ["Date", new Date().toLocaleString()],
+    ];
+
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-2xl">
-          <div className="bg-white border border-gray-200 rounded-3xl p-8 md:p-12 text-center shadow-lg">
-            <div className="mx-auto w-20 h-20 rounded-full bg-green-50 border border-green-200 flex items-center justify-center">
-              <FiCheckCircle className="text-green-600" size={40} />
+      <div className="donate-root min-h-screen bg-slate-50 px-4 py-14">
+        <Styles />
+        <div className="mx-auto max-w-xl">
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl md:p-10">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+              <FiCheckCircle className="text-green-700" size={34} />
             </div>
 
-            <p className="text-green-600 text-sm font-semibold uppercase tracking-widest mt-8">
-              Donation Successful
-            </p>
-
-            <h1 className="text-gray-900 text-3xl md:text-4xl font-bold mt-3">
-              Thank You for Supporting EMS Kenya
+            <h1 className="font-display mt-6 text-center text-3xl font-extrabold text-slate-900">
+              Thank you. Your donation was received.
             </h1>
-
-            <p className="text-gray-600 mt-4 leading-relaxed">
-              Your contribution of{" "}
-              <span className="text-gray-900 font-semibold">
-                KSh {donationAmount.toLocaleString()}
-              </span>{" "}
-              will help support emergency medical response and life-saving
-              services across Kenya.
+            <p className="mt-3 text-center leading-relaxed text-slate-700">
+              Your gift of <strong className="text-slate-900">{formatKes(donationAmount)}</strong>{" "}
+              supports emergency medical response across Kenya.
             </p>
 
-            <div className="mt-8 p-5 rounded-2xl bg-gray-50 border border-gray-200 text-left">
-              <div className="flex justify-between gap-4 py-2">
-                <span className="text-gray-600 text-sm">Amount</span>
-                <span className="text-gray-900 font-semibold">
-                  KSh {donationAmount.toLocaleString()}
-                </span>
-              </div>
+            <dl className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-slate-50 px-5">
+              {rows.map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 py-3 text-sm">
+                  <dt className="text-slate-600">{k}</dt>
+                  <dd className="text-right font-semibold text-slate-900">{v}</dd>
+                </div>
+              ))}
+            </dl>
 
-              <div className="flex justify-between gap-4 py-2">
-                <span className="text-gray-600 text-sm">Purpose</span>
-                <span className="text-gray-900 font-semibold text-sm">
-                  {purpose}
-                </span>
-              </div>
-
-              <div className="flex justify-between gap-4 py-2">
-                <span className="text-gray-600 text-sm">Payment</span>
-                <span className="text-gray-900 font-semibold text-sm">
-                  {selectedPayment.name}
-                </span>
-              </div>
-
-              {paymentMethod === "mpesa" &&
-                donation?.mpesaReceiptNumber && (
-                  <div className="flex justify-between gap-4 py-2">
-                    <span className="text-gray-600 text-sm">
-                      M-PESA Receipt
-                    </span>
-                    <span className="text-gray-900 font-semibold text-sm uppercase">
-                      {donation.mpesaReceiptNumber}
-                    </span>
-                  </div>
-                )}
-            </div>
-
-            <p className="text-gray-600 text-sm mt-6">
-              Every second matters. Your support helps us respond when people
-              need emergency care the most.
-            </p>
-
-            <div className="flex flex-col sm:flex-row justify-center gap-3 mt-8">
+            <div className="no-print mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/"
-                className="px-6 py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition"
+                className="flex-1 rounded-xl bg-red-700 px-5 py-3 text-center font-semibold text-white hover:bg-red-800"
               >
-                Return Home
+                Return home
               </Link>
-
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-900 hover:bg-slate-100"
+              >
+                <FiPrinter size={16} /> Print receipt
+              </button>
               <button
                 type="button"
                 onClick={resetDonation}
-                className="px-6 py-3 rounded-xl border border-gray-300 text-gray-900 font-semibold hover:bg-gray-100 transition"
+                className="flex-1 rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-900 hover:bg-slate-100"
               >
-                Make Another Donation
+                Donate again
               </button>
             </div>
           </div>
@@ -473,626 +514,437 @@ export default function Donate() {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-white text-gray-900">
-      {/* HERO */}
-      <section className="relative overflow-hidden border-b border-gray-200 bg-gray-50">
-        <div className="absolute inset-0 bg-red-50 pointer-events-none" />
+  /* ---------------------------------------------------------------- */
+  /* FORM                                                             */
+  /* ---------------------------------------------------------------- */
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
+  const locked = isProcessing || isWaiting;
+  const mm = String(Math.floor(waitSeconds / 60)).padStart(2, "0");
+  const ss = String(waitSeconds % 60).padStart(2, "0");
+
+  return (
+    <div className="donate-root min-h-screen bg-slate-50 text-slate-900">
+      <Styles />
+
+      {/* HERO */}
+      <header className="bg-red-900 text-white">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-gray-600 hover:text-red-600 text-sm transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-red-100 hover:text-white"
           >
-            <FiArrowLeft size={16} />
-            Back to EMS Kenya
+            <FiArrowLeft size={16} /> Back to EMS Kenya
           </Link>
 
-          <div className="max-w-3xl mt-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-50 border border-red-200">
-              <FiHeart className="text-red-600" size={14} />
-              <span className="text-red-600 text-xs font-semibold uppercase tracking-widest">
-                Support Emergency Response
-              </span>
-            </div>
+          <h1 className="font-display mt-8 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">
+            Fund faster emergency care across Kenya.
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-red-50 md:text-lg">
+            Your donation strengthens emergency response, supports community
+            EMTs, and helps patients get critical care when every second counts.
+          </p>
 
-            <h1 className="text-gray-900 text-4xl md:text-6xl font-bold tracking-tight mt-6">
-              Every Second
-              <span className="text-red-600"> Saves a Life.</span>
-            </h1>
-
-            <p className="text-gray-600 text-base md:text-lg leading-relaxed mt-6 max-w-2xl">
-              Your donation helps EMS Kenya strengthen emergency response,
-              support community EMTs, and help patients receive critical care
-              when every second counts.
-            </p>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium text-red-50">
+            <span className="flex items-center gap-2">
+              <FiShield size={17} /> Secure payment
+            </span>
+            <span className="flex items-center gap-2">
+              <FiSmartphone size={17} /> M-PESA, KCB and Airtel Money
+            </span>
+            <span className="flex items-center gap-2">
+              <FiHeart size={17} /> Give anonymously if you prefer
+            </span>
           </div>
         </div>
-      </section>
+      </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* LEFT INFORMATION COLUMN */}
-          <div className="space-y-6">
-            <div className={cardClass}>
-              <div className="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center">
-                <FiHeart className="text-red-600" size={21} />
-              </div>
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
+        <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+          {/* ---------------- FORM ---------------- */}
+          <form
+            id="donate-form"
+            onSubmit={handleSubmit}
+            noValidate
+            className="space-y-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8"
+          >
+            {/* 1 AMOUNT */}
+            <section aria-labelledby="s1">
+              <span id="s1" className="sr-only">Amount</span>
+              <Step n="1" title="Choose an amount" sub="Minimum donation is KSh 10." />
 
-              <h2 className="text-gray-900 font-bold text-xl mt-5">
-                Your Support Matters
-              </h2>
-
-              <p className="text-gray-600 text-sm leading-relaxed mt-3">
-                Donations help improve emergency response capabilities and
-                support people working to save lives every day.
-              </p>
-
-              <div className="space-y-4 mt-7">
-                <div className="flex gap-3">
-                  <FiShield className="text-red-600 mt-0.5 flex-shrink-0" size={18} />
-                  <div>
-                    <p className="text-gray-900 text-sm font-semibold">
-                      Secure Giving
-                    </p>
-                    <p className="text-gray-600 text-xs mt-1">
-                      Payment information is handled securely.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <FiSmartphone className="text-red-600 mt-0.5 flex-shrink-0" size={18} />
-                  <div>
-                    <p className="text-gray-900 text-sm font-semibold">
-                      Three Payment Options
-                    </p>
-                    <p className="text-gray-600 text-xs mt-1">
-                      M-PESA, KCB and Airtel Money.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <FiHeart className="text-red-600 mt-0.5 flex-shrink-0" size={18} />
-                  <div>
-                    <p className="text-gray-900 text-sm font-semibold">
-                      Help Save Lives
-                    </p>
-                    <p className="text-gray-600 text-xs mt-1">
-                      Every contribution helps strengthen emergency care.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* MPESA DETAILS */}
-            <div className={cardClass}>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center">
-                  <FaMobileAlt className="text-green-600" size={19} />
-                </div>
-                <div>
-                  <p className="text-gray-900 font-semibold">M-PESA</p>
-                  <p className="text-gray-600 text-xs">Lipa na M-PESA</p>
-                </div>
-              </div>
-
-              <div className="mt-5 p-4 rounded-xl bg-gray-50 border border-gray-200">
-                <p className="text-gray-600 text-xs uppercase tracking-wider">
-                  PayBill
-                </p>
-                <p className="text-gray-900 text-2xl font-bold mt-1">
-                  {MPESA_DETAILS.paybill}
-                </p>
-                <p className="text-gray-600 text-xs mt-3">
-                  Account / Reference
-                </p>
-                <p className="text-gray-900 font-semibold text-sm mt-1">
-                  {MPESA_DETAILS.account}
-                </p>
-              </div>
-
-              <p className="text-gray-600 text-xs leading-relaxed mt-5">
-                Select M-PESA below. Enter your phone number and an STK Push
-                will be sent to your phone.
-              </p>
-            </div>
-
-            {/* KCB DETAILS */}
-            <div className={cardClass}>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                  <FiCreditCard className="text-blue-600" size={19} />
-                </div>
-                <div>
-                  <p className="text-gray-900 font-semibold">KCB Bank</p>
-                  <p className="text-gray-600 text-xs">KCB payment</p>
-                </div>
-              </div>
-
-              <div className="mt-5 space-y-4">
-                <div>
-                  <p className="text-gray-600 text-xs">Account Name</p>
-                  <p className="text-gray-900 text-sm font-semibold mt-1">
-                    {KCB_DETAILS.accountName}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-gray-600 text-xs">Account Number</p>
-                  <p className="text-gray-900 text-sm font-semibold mt-1">
-                    {KCB_DETAILS.accountNumber}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* AIRTEL DETAILS */}
-            <div className={cardClass}>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-                  <FiSmartphone className="text-red-600" size={19} />
-                </div>
-                <div>
-                  <p className="text-gray-900 font-semibold">Airtel Money</p>
-                  <p className="text-gray-600 text-xs">Mobile payment</p>
-                </div>
-              </div>
-
-              <p className="text-gray-600 text-xs leading-relaxed mt-5">
-                Select Airtel Money below, enter your Airtel number and follow
-                the payment instructions.
-              </p>
-            </div>
-          </div>
-
-          {/* DONATION FORM */}
-          <div className="lg:col-span-2">
-            <form
-              onSubmit={handleSubmit}
-              className="bg-white border border-gray-200 rounded-3xl p-6 md:p-8 shadow-sm"
-            >
-              <p className="text-red-600 text-xs font-semibold uppercase tracking-widest">
-                Make a Donation
-              </p>
-
-              <h2 className="text-gray-900 text-2xl md:text-3xl font-bold mt-2">
-                Choose your contribution
-              </h2>
-
-              <p className="text-gray-600 text-sm mt-2">
-                Select an amount and your preferred payment method.
-              </p>
-
-              {/* AMOUNT */}
-              <div className="mt-7">
-                <label className="text-gray-900 text-sm font-semibold">
-                  Donation Amount
-                </label>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
-                  {PRESET_AMOUNTS.map((value) => (
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {PRESET_AMOUNTS.map((value) => {
+                  const on = amount === value;
+                  return (
                     <button
                       type="button"
                       key={value}
+                      disabled={locked}
+                      aria-pressed={on}
                       onClick={() => selectAmount(value)}
-                      className={`py-3 rounded-xl border font-semibold text-sm transition-all ${
-                        amount === value
-                          ? "bg-red-600 border-red-600 text-white"
-                          : "bg-white border-gray-300 text-gray-700 hover:border-red-500 hover:text-red-600"
+                      className={`h-14 rounded-xl border-2 text-sm font-bold transition disabled:opacity-60 ${
+                        on
+                          ? "border-red-700 bg-red-700 text-white"
+                          : "border-slate-300 bg-white text-slate-900 hover:border-red-700"
                       }`}
                     >
-                      KSh {value.toLocaleString()}
+                      {formatKes(value)}
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
+              </div>
 
+              <div className="mt-3">
                 <button
                   type="button"
+                  disabled={locked}
+                  aria-pressed={amount === "custom"}
                   onClick={() => {
                     setAmount("custom");
                     setError("");
                   }}
-                  className={`w-full mt-3 py-3 rounded-xl border font-semibold text-sm transition-all ${
+                  className={`h-12 w-full rounded-xl border-2 text-sm font-bold transition disabled:opacity-60 ${
                     amount === "custom"
-                      ? "bg-red-600 border-red-600 text-white"
-                      : "bg-white border-gray-300 text-gray-700 hover:border-red-500 hover:text-red-600"
+                      ? "border-red-700 bg-red-50 text-red-800"
+                      : "border-dashed border-slate-300 bg-white text-slate-900 hover:border-red-700"
                   }`}
                 >
-                  Custom Amount
+                  Enter a different amount
                 </button>
 
                 {amount === "custom" && (
-                  <div className="mt-3 relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
-                      KSh
-                    </span>
-
-                    <input
-                      type="number"
-                      min="10"
-                      step="1"
-                      value={customAmount}
-                      onChange={(event) => {
-                        setCustomAmount(event.target.value);
-                        setError("");
-                      }}
-                      placeholder="Enter amount"
-                      className={`${inputClass} pl-12`}
-                    />
+                  <div className="mt-3">
+                    <Field id="custom-amount" label="Custom amount" error={show("amount")}>
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-700">
+                        KSh
+                      </span>
+                      <input
+                        id="custom-amount"
+                        type="number"
+                        inputMode="numeric"
+                        min="10"
+                        step="1"
+                        disabled={locked}
+                        value={customAmount}
+                        onChange={(e) => {
+                          setCustomAmount(e.target.value);
+                          setError("");
+                        }}
+                        onBlur={() => markTouched("amount")}
+                        placeholder="Enter amount"
+                        className={`${inputClass} pl-14`}
+                      />
+                    </Field>
                   </div>
                 )}
               </div>
+            </section>
 
-              {/* PURPOSE */}
-              <div className="mt-8">
-                <label className="text-gray-900 text-sm font-semibold">
-                  Donation Purpose
+            {/* 2 PURPOSE */}
+            <section>
+              <Step n="2" title="Where should it go?" sub="Pick the area you want to support." />
+              <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Donation purpose">
+                {PURPOSES.map(({ id, icon: Icon, hint }) => {
+                  const on = purpose === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={locked}
+                      onClick={() => setPurpose(id)}
+                      className={`flex items-center gap-3 rounded-xl border-2 p-4 text-left transition disabled:opacity-60 ${
+                        on
+                          ? "border-red-700 bg-red-50"
+                          : "border-slate-200 bg-white hover:border-red-400"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-10 w-10 flex-none items-center justify-center rounded-lg ${
+                          on ? "bg-red-700 text-white" : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        <Icon size={18} />
+                      </span>
+                      <span>
+                        <span className="block text-sm font-bold text-slate-900">{id}</span>
+                        <span className="block text-xs text-slate-600">{hint}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 3 DETAILS */}
+            <section>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <Step n="3" title="Your details" sub="Used for your receipt and payment confirmation." />
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-900">
+                  <input
+                    type="checkbox"
+                    checked={anonymous}
+                    disabled={locked}
+                    onChange={(e) => setAnonymous(e.target.checked)}
+                    className="h-4 w-4 accent-red-700"
+                  />
+                  Donate anonymously
                 </label>
-
-                <select
-                  value={purpose}
-                  onChange={(event) => setPurpose(event.target.value)}
-                  className={`${inputClass} mt-3`}
-                >
-                  <option value="Ambulance">Ambulance</option>
-                  <option value="Emergency Response">
-                    Emergency Response
-                  </option>
-                  <option value="Community EMT">Community EMT</option>
-                  <option value="General Support">General Support</option>
-                </select>
               </div>
 
-              {/* PAYMENT METHODS */}
-              <div className="mt-8">
-                <label className="text-gray-900 text-sm font-semibold">
-                  Payment Method
-                </label>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <Field id="name" label="Full name" icon={FiUser} error={show("name")}>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={anonymous ? "" : formData.name}
+                    onChange={handleChange}
+                    onBlur={() => markTouched("name")}
+                    disabled={anonymous || locked}
+                    placeholder={anonymous ? "Anonymous" : "Jane Wanjiru"}
+                    className={`${inputClass} pl-11`}
+                  />
+                </Field>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-                  <button
-                    type="button"
-                    onClick={() => selectPayment("mpesa")}
-                    className={`p-5 rounded-xl border text-left transition-all ${
-                      paymentMethod === "mpesa"
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-200 bg-white hover:border-red-300"
-                    }`}
+                <Field id="email" label="Email (optional)" icon={FiMail} error={show("email")}>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    onBlur={() => markTouched("email")}
+                    disabled={locked}
+                    placeholder="you@example.com"
+                    className={`${inputClass} pl-11`}
+                  />
+                </Field>
+
+                <div className="md:col-span-2">
+                  <Field
+                    id="phone"
+                    label={`${selectedPayment.name} phone number`}
+                    icon={FiPhone}
+                    error={show("phone")}
+                    hint="Accepted formats: 07XXXXXXXX, 01XXXXXXXX, 2547XXXXXXXX or +2547XXXXXXXX."
                   >
-                    <FaMobileAlt
-                      className={
-                        paymentMethod === "mpesa"
-                          ? "text-green-600"
-                          : "text-gray-500"
-                      }
-                      size={23}
-                    />
-
-                    <p className="text-gray-900 font-semibold text-sm mt-3">
-                      M-PESA
-                    </p>
-                    <p className="text-gray-600 text-xs mt-1">STK Push</p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => selectPayment("kcb")}
-                    className={`p-5 rounded-xl border text-left transition-all ${
-                      paymentMethod === "kcb"
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-200 bg-white hover:border-red-300"
-                    }`}
-                  >
-                    <FiCreditCard
-                      className={
-                        paymentMethod === "kcb"
-                          ? "text-blue-600"
-                          : "text-gray-500"
-                      }
-                      size={23}
-                    />
-
-                    <p className="text-gray-900 font-semibold text-sm mt-3">
-                      KCB
-                    </p>
-                    <p className="text-gray-600 text-xs mt-1">
-                      KCB payment
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => selectPayment("airtel")}
-                    className={`p-5 rounded-xl border text-left transition-all ${
-                      paymentMethod === "airtel"
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-200 bg-white hover:border-red-300"
-                    }`}
-                  >
-                    <FiSmartphone
-                      className={
-                        paymentMethod === "airtel"
-                          ? "text-red-600"
-                          : "text-gray-500"
-                      }
-                      size={23}
-                    />
-
-                    <p className="text-gray-900 font-semibold text-sm mt-3">
-                      Airtel Money
-                    </p>
-                    <p className="text-gray-600 text-xs mt-1">
-                      Mobile payment
-                    </p>
-                  </button>
-                </div>
-              </div>
-
-              {/* DONOR INFORMATION */}
-              <div className="mt-8">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div>
-                    <label className="text-gray-900 text-sm font-semibold">
-                      Your Information
-                    </label>
-                    <p className="text-gray-600 text-xs mt-1">
-                      Used for donation records and payment confirmation.
-                    </p>
-                  </div>
-
-                  <label className="flex items-center gap-2 cursor-pointer">
                     <input
-                      type="checkbox"
-                      checked={anonymous}
-                      onChange={(event) =>
-                        setAnonymous(event.target.checked)
-                      }
-                      className="accent-red-600"
-                    />
-                    <span className="text-gray-600 text-xs">
-                      Donate anonymously
-                    </span>
-                  </label>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                  <div className="relative">
-                    <FiUser
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-                      size={17}
-                    />
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      disabled={anonymous}
-                      placeholder="Full name"
-                      className={`${inputClass} pl-11 disabled:opacity-50`}
-                    />
-                  </div>
-
-                  <div className="relative">
-                    <FiMail
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-                      size={17}
-                    />
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="Email address"
-                      className={`${inputClass} pl-11`}
-                    />
-                  </div>
-
-                  <div className="relative md:col-span-2">
-                    <FiPhone
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-                      size={17}
-                    />
-                    <input
-                      type="tel"
+                      id="phone"
                       name="phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="07XXXXXXXX or 2547XXXXXXXX or 01XXXXXXXX"
+                      onBlur={() => markTouched("phone")}
+                      disabled={locked}
+                      placeholder="0712 345 678"
                       className={`${inputClass} pl-11`}
                     />
-                  </div>
+                  </Field>
                 </div>
               </div>
+            </section>
 
-              {/* PAYMENT INSTRUCTIONS */}
-              <div className="mt-8 p-5 rounded-2xl bg-gray-50 border border-gray-200">
-                <div className="flex gap-3">
-                  <FiInfo
-                    className="text-red-600 mt-0.5 flex-shrink-0"
-                    size={20}
-                  />
+            {/* 4 PAYMENT METHOD */}
+            <section>
+              <Step n="4" title="Payment method" />
+              <div className="mt-5 grid gap-3 md:grid-cols-3" role="radiogroup" aria-label="Payment method">
+                {Object.entries(PAYMENT_METHODS).map(([key, m]) => {
+                  const on = paymentMethod === key;
+                  const Icon = m.icon;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={locked}
+                      onClick={() => selectPayment(key)}
+                      className={`rounded-xl border-2 p-4 text-left transition disabled:opacity-60 ${
+                        on
+                          ? "border-red-700 bg-red-50"
+                          : "border-slate-200 bg-white hover:border-red-400"
+                      }`}
+                    >
+                      <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${m.accent}`}>
+                        <Icon size={20} />
+                      </span>
+                      <span className="mt-3 block text-sm font-bold text-slate-900">{m.name}</span>
+                      <span className="block text-xs text-slate-600">{m.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
+              {/* instructions */}
+              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <div className="flex items-start gap-3">
+                  <FiInfo className="mt-0.5 flex-none text-red-700" size={19} />
                   <div className="flex-1">
-                    <p className="text-gray-900 font-semibold">
-                      {selectedPayment.name}
-                    </p>
-
                     {paymentMethod === "mpesa" && (
                       <>
-                        <p className="text-gray-600 text-xs leading-relaxed mt-2">
-                          Click the donation button and an M-PESA STK Push
-                          will be sent to your phone. Enter your M-PESA PIN
-                          to complete the payment.
+                        <p className="text-sm leading-relaxed text-slate-800">
+                          Press the donate button and an M-PESA prompt will appear on your
+                          phone. Enter your M-PESA PIN to finish. You can also pay manually:
                         </p>
-
-                        <div className="grid grid-cols-2 gap-3 mt-4">
-                          <div className="p-3 rounded-xl bg-white border border-gray-200">
-                            <p className="text-gray-500 text-[10px] uppercase tracking-wider">
-                              PayBill
-                            </p>
-                            <p className="text-gray-900 font-bold mt-1">
-                              {MPESA_DETAILS.paybill}
-                            </p>
-                          </div>
-
-                          <div className="p-3 rounded-xl bg-white border border-gray-200">
-                            <p className="text-gray-500 text-[10px] uppercase tracking-wider">
-                              Account
-                            </p>
-                            <p className="text-gray-900 font-bold mt-1">
-                              {MPESA_DETAILS.account}
-                            </p>
-                          </div>
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                          <CopyRow label="PayBill" value={MPESA_DETAILS.paybill} />
+                          <CopyRow label="Account number" value={MPESA_DETAILS.account} />
                         </div>
                       </>
                     )}
 
                     {paymentMethod === "kcb" && (
                       <>
-                        <p className="text-gray-600 text-xs leading-relaxed mt-2">
-                          Your KCB payment request will be submitted securely.
-                          Follow the instructions provided by KCB to complete
-                          the payment.
+                        <p className="text-sm leading-relaxed text-slate-800">
+                          Your KCB payment request is submitted securely. Follow the KCB
+                          instructions to finish. Bank details:
                         </p>
-
-                        <div className="mt-4 p-4 rounded-xl bg-white border border-gray-200">
-                          <p className="text-gray-500 text-xs">
-                            Account
-                          </p>
-                          <p className="text-gray-900 font-semibold mt-1">
-                            {KCB_DETAILS.accountName}
-                          </p>
-                          <p className="text-gray-500 text-xs mt-2">
-                            Account Number
-                          </p>
-                          <p className="text-gray-900 font-semibold mt-1">
-                            {KCB_DETAILS.accountNumber}
-                          </p>
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                          <CopyRow label="Account name" value={KCB_DETAILS.accountName} />
+                          <CopyRow label="Account number" value={KCB_DETAILS.accountNumber} />
                         </div>
                       </>
                     )}
 
                     {paymentMethod === "airtel" && (
-                      <p className="text-gray-600 text-xs leading-relaxed mt-2">
-                        Enter your Airtel Money number above and submit the
-                        donation. Follow the Airtel Money instructions to
-                        complete the payment.
+                      <p className="text-sm leading-relaxed text-slate-800">
+                        {AIRTEL_DETAILS.instructions}
                       </p>
                     )}
                   </div>
                 </div>
               </div>
+            </section>
+          </form>
 
-              {/* ERROR MESSAGE */}
-              {error && (
-                <div className="mt-6 flex gap-3 p-4 rounded-xl bg-red-50 border border-red-200">
-                  <FiAlertCircle
-                    className="text-red-600 flex-shrink-0 mt-0.5"
-                    size={18}
-                  />
-                  <p className="text-red-700 text-sm">{error}</p>
+          {/* ---------------- SUMMARY ---------------- */}
+          <aside className="lg:sticky lg:top-6 lg:self-start">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="font-display text-xl font-extrabold text-slate-900">Your donation</h2>
+
+              <p className="font-display mt-4 text-4xl font-extrabold text-red-700">
+                {formatKes(donationAmount)}
+              </p>
+
+              <dl className="mt-5 divide-y divide-slate-200 text-sm">
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="text-slate-600">Purpose</dt>
+                  <dd className="font-semibold text-slate-900">{purpose}</dd>
                 </div>
-              )}
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="text-slate-600">Payment</dt>
+                  <dd className="font-semibold text-slate-900">{selectedPayment.name}</dd>
+                </div>
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="text-slate-600">Donor</dt>
+                  <dd className="font-semibold text-slate-900">
+                    {anonymous ? "Anonymous" : formData.name.trim() || "Not entered"}
+                  </dd>
+                </div>
+              </dl>
 
-              {/* WAITING MESSAGE */}
-              {isWaiting && (
-                <div className="mt-6 flex gap-3 p-4 rounded-xl bg-yellow-50 border border-yellow-200">
-                  <FiLoader
-                    className="text-yellow-600 flex-shrink-0 mt-0.5 animate-spin"
-                    size={18}
-                  />
-
-                  <div>
-                    <p className="text-gray-900 text-sm font-semibold">
-                      Waiting for payment confirmation
-                    </p>
-
-                    <p className="text-gray-600 text-xs mt-1">
-                      {paymentMethod === "mpesa"
-                        ? "Check your phone and enter your M-PESA PIN. We are waiting for Safaricom to confirm the transaction."
-                        : `Complete your ${selectedPayment.name} payment and wait for confirmation.`}
-                    </p>
+              {/* live status area */}
+              <div aria-live="polite" className="mt-5 space-y-3">
+                {error && (
+                  <div role="alert" className="flex gap-3 rounded-xl border border-red-300 bg-red-50 p-4">
+                    <FiAlertCircle className="mt-0.5 flex-none text-red-700" size={18} />
+                    <p className="text-sm font-medium text-red-900">{error}</p>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* DONATION SUMMARY */}
-              <div className="mt-8 p-5 rounded-2xl bg-gray-50 border border-gray-200">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-gray-600 text-sm">Donation</span>
-                  <span className="text-gray-900 font-bold text-xl">
-                    KSh {donationAmount.toLocaleString()}
-                  </span>
-                </div>
+                {isWaiting && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+                    <div className="flex gap-3">
+                      <FiLoader className="mt-0.5 flex-none animate-spin text-amber-700" size={18} />
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">
+                          Waiting for payment confirmation
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-700">
+                          {paymentMethod === "mpesa"
+                            ? "Check your phone and enter your M-PESA PIN. We are waiting for Safaricom to confirm."
+                            : `Complete your ${selectedPayment.name} payment, then wait for confirmation.`}
+                        </p>
+                        <p className="mt-2 text-xs font-semibold tabular-nums text-slate-800">
+                          Waiting {mm}:{ss}
+                        </p>
+                      </div>
+                    </div>
 
-                <div className="flex items-center justify-between gap-4 mt-3">
-                  <span className="text-gray-600 text-xs">Purpose</span>
-                  <span className="text-gray-900 text-xs font-semibold">
-                    {purpose}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 mt-3">
-                  <span className="text-gray-600 text-xs">Payment</span>
-                  <span className="text-gray-900 text-xs font-semibold">
-                    {selectedPayment.name}
-                  </span>
-                </div>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {paymentMethod === "mpesa" && checkoutId && (
+                        <button
+                          type="button"
+                          onClick={manualCheck}
+                          disabled={checking}
+                          className="flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                        >
+                          <FiRefreshCw size={13} className={checking ? "animate-spin" : ""} />
+                          Check now
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={cancelWaiting}
+                        className="flex items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-100"
+                      >
+                        <FiX size={13} /> Cancel and edit
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* SUBMIT */}
               <button
                 type="submit"
-                disabled={isProcessing || isWaiting}
-                className="w-full mt-5 py-4 rounded-xl bg-red-600 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-red-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                form="donate-form"
+                disabled={locked}
+                className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-red-700 text-sm font-bold text-white shadow-sm transition hover:bg-red-800 focus-visible:outline focus-visible:outline-4 focus-visible:outline-red-300 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isProcessing ? (
                   <>
-                    <FiLoader size={17} className="animate-spin" />
-                    Processing...
+                    <FiLoader size={17} className="animate-spin" /> Sending request…
                   </>
                 ) : isWaiting ? (
                   <>
-                    <FiLoader size={17} className="animate-spin" />
-                    Waiting for payment...
+                    <FiLoader size={17} className="animate-spin" /> Waiting for payment…
                   </>
                 ) : (
                   <>
                     <FiHeart size={17} />
-                    Donate KSh {donationAmount.toLocaleString()} via{" "}
-                    {selectedPayment.name}
+                    Donate {formatKes(donationAmount)} with {selectedPayment.name}
                   </>
                 )}
               </button>
 
-              <p className="text-center text-gray-500 text-xs mt-4">
-                By submitting this form, you confirm that the information
-                provided is accurate.
+              <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-slate-600">
+                <FiShield className="mt-0.5 flex-none text-slate-700" size={14} />
+                By donating you confirm the information you provided is accurate.
               </p>
-            </form>
-          </div>
+            </div>
+          </aside>
         </div>
       </main>
 
-      {/* FOOTER MESSAGE */}
-      <section className="border-t border-gray-200 bg-gray-50">
-        <div className="max-w-5xl mx-auto px-4 py-16 text-center">
-          <FiHeart className="mx-auto text-red-600" size={28} />
-
-          <h2 className="text-gray-900 text-2xl md:text-3xl font-bold mt-5">
-            Every Second Saves a Life.
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-3xl px-4 py-14 text-center">
+          <FiHeart className="mx-auto text-red-700" size={26} />
+          <h2 className="font-display mt-4 text-2xl font-extrabold text-slate-900 md:text-3xl">
+            Every second saves a life.
           </h2>
-
-          <p className="text-gray-600 max-w-2xl mx-auto mt-4 leading-relaxed">
-            Thank you for standing with EMS Kenya. Together, we can help make
-            emergency medical care faster, stronger, and more accessible to
-            communities across Kenya.
+          <p className="mx-auto mt-3 max-w-xl leading-relaxed text-slate-700">
+            Thank you for standing with EMS Kenya. Together we can make
+            emergency medical care faster and more accessible for communities
+            across Kenya.
           </p>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }
