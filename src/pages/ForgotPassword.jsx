@@ -36,11 +36,9 @@ export default function ForgotPassword() {
 
   const email = watch('email');
 
-  // Normalize email before submitting.
   const normalizeEmail = (value) =>
     String(value || '').trim().toLowerCase();
 
-  // Request password reset.
   const onSubmit = async ({ email }) => {
     if (loading) return;
 
@@ -61,17 +59,15 @@ export default function ForgotPassword() {
 
       toast.success('Password reset instructions requested.');
     } catch (err) {
-      const message =
+      toast.error(
         err.response?.data?.message ||
-        'Unable to send password reset instructions. Please try again.';
-
-      toast.error(message);
+        'Unable to send password reset instructions. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // Resend password reset instructions.
   const handleResend = async () => {
     if (!submittedEmail || loading) return;
 
@@ -79,40 +75,31 @@ export default function ForgotPassword() {
 
     try {
       await authService.forgotPassword(submittedEmail);
-
       toast.success('A new reset link has been requested.');
     } catch (err) {
-      const message =
+      toast.error(
         err.response?.data?.message ||
-        'Could not resend the reset email. Please try again.';
-
-      toast.error(message);
+        'Could not resend the reset email. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // Return to the form to change the email address.
   const handleEditEmail = () => {
     if (loading) return;
 
-    reset({
-      email: submittedEmail,
-    });
-
+    reset({ email: submittedEmail });
     setSent(false);
   };
 
   return (
     <div className="min-h-screen bg-ems-black flex items-center justify-center px-5 py-10 relative overflow-hidden">
-
       {/* Background decoration */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-emergency-red/5 rounded-full blur-3xl pointer-events-none" />
-
       <div className="absolute bottom-0 right-0 w-80 h-80 bg-emergency-red/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
-
         {/* Back navigation */}
         <Link
           to="/login"
@@ -122,32 +109,21 @@ export default function ForgotPassword() {
             size={16}
             className="group-hover:-translate-x-1 transition-transform"
           />
-
           Back to Sign In
         </Link>
 
         {/* Brand icon */}
         <div className="w-14 h-14 bg-emergency-red/10 border border-emergency-red/20 rounded-2xl flex items-center justify-center mb-6">
           {sent ? (
-            <FiCheckCircle
-              size={25}
-              className="text-green-400"
-            />
+            <FiCheckCircle size={25} className="text-green-400" />
           ) : (
-            <FiLock
-              size={25}
-              className="text-emergency-red"
-            />
+            <FiLock size={25} className="text-emergency-red" />
           )}
         </div>
 
-        {/* =========================================
-            SUCCESS SCREEN
-        ========================================= */}
         {sent ? (
+          /* Success screen */
           <div className="space-y-6">
-
-            {/* Success heading */}
             <div>
               <span className="text-green-400 text-xs font-bold tracking-[0.2em] uppercase">
                 Request successful
@@ -165,12 +141,8 @@ export default function ForgotPassword() {
 
             {/* Submitted email */}
             <div className="bg-ems-dark border border-ems-border rounded-xl p-4 flex items-center gap-3">
-
               <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center shrink-0">
-                <FiMail
-                  size={18}
-                  className="text-green-400"
-                />
+                <FiMail size={18} className="text-green-400" />
               </div>
 
               <div className="min-w-0 flex-1">
@@ -197,54 +169,32 @@ export default function ForgotPassword() {
 
             {/* Instructions */}
             <div className="bg-ems-dark/70 border border-ems-border rounded-xl p-4 space-y-3">
-
               <div className="flex items-center gap-2 text-ems-white text-sm font-medium">
-                <FiShield
-                  size={16}
-                  className="text-emergency-red"
-                />
-
+                <FiShield size={16} className="text-emergency-red" />
                 What to do next
               </div>
 
               <div className="space-y-3">
+                {[
+                  'Open your email inbox and look for the password reset message.',
+                  'If you cannot find it, check your spam or junk folder.',
+                  'Follow the instructions in the email to create a new password.',
+                ].map((instruction, index) => (
+                  <div key={instruction} className="flex items-start gap-3">
+                    <span className="w-5 h-5 rounded-full bg-emergency-red/10 text-emergency-red flex items-center justify-center text-xs shrink-0">
+                      {index + 1}
+                    </span>
 
-                <div className="flex items-start gap-3">
-                  <span className="w-5 h-5 rounded-full bg-emergency-red/10 text-emergency-red flex items-center justify-center text-xs shrink-0">
-                    1
-                  </span>
-
-                  <p className="text-ems-muted text-xs leading-relaxed">
-                    Open your email inbox and look for the password reset message.
-                  </p>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="w-5 h-5 rounded-full bg-emergency-red/10 text-emergency-red flex items-center justify-center text-xs shrink-0">
-                    2
-                  </span>
-
-                  <p className="text-ems-muted text-xs leading-relaxed">
-                    If you cannot find it, check your spam or junk folder.
-                  </p>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <span className="w-5 h-5 rounded-full bg-emergency-red/10 text-emergency-red flex items-center justify-center text-xs shrink-0">
-                    3
-                  </span>
-
-                  <p className="text-ems-muted text-xs leading-relaxed">
-                    Follow the instructions in the email to create a new password.
-                  </p>
-                </div>
-
+                    <p className="text-ems-muted text-xs leading-relaxed">
+                      {instruction}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
 
             {/* Actions */}
             <div className="space-y-3">
-
               <button
                 type="button"
                 onClick={handleResend}
@@ -271,23 +221,15 @@ export default function ForgotPassword() {
                 <FiArrowLeft size={16} />
                 Return to Login
               </Link>
-
             </div>
 
-            {/* Support information */}
             <p className="text-center text-xs text-ems-muted">
               Still having trouble? Contact your system administrator for assistance.
             </p>
-
           </div>
         ) : (
-
-          /* =========================================
-             PASSWORD RESET FORM
-          ========================================= */
+          /* Password reset request form */
           <>
-
-            {/* Heading */}
             <div className="mb-8">
               <span className="text-emergency-red text-xs font-bold tracking-[0.2em] uppercase">
                 Account recovery
@@ -305,7 +247,6 @@ export default function ForgotPassword() {
 
             {/* Security notice */}
             <div className="flex items-start gap-3 bg-emergency-red/5 border border-emergency-red/10 rounded-xl p-4 mb-6">
-
               <FiShield
                 size={18}
                 className="text-emergency-red mt-0.5 shrink-0"
@@ -315,7 +256,6 @@ export default function ForgotPassword() {
                 Your account recovery request is processed securely.
                 Never share your reset link or password with anyone.
               </p>
-
             </div>
 
             {/* Form */}
@@ -324,10 +264,7 @@ export default function ForgotPassword() {
               noValidate
               className="space-y-5"
             >
-
-              {/* Email field */}
               <div>
-
                 <label
                   htmlFor="email"
                   className="text-ems-light text-sm font-medium mb-2 block"
@@ -336,7 +273,6 @@ export default function ForgotPassword() {
                 </label>
 
                 <div className="relative">
-
                   <FiMail
                     size={16}
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-ems-muted pointer-events-none"
@@ -347,27 +283,21 @@ export default function ForgotPassword() {
                     type="email"
                     autoComplete="email"
                     autoFocus
-                    placeholder="Enter your email address"
                     disabled={loading}
                     aria-invalid={!!errors.email}
                     aria-describedby={
-                      errors.email
-                        ? 'email-error'
-                        : 'email-hint'
+                      errors.email ? 'email-error' : 'email-hint'
                     }
                     {...register('email', {
                       required: 'Email address is required',
-
                       pattern: {
                         value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                         message: 'Please enter a valid email address',
                       },
-
                       maxLength: {
                         value: 254,
                         message: 'Email address is too long',
                       },
-
                       validate: (value) =>
                         value.trim().length > 0 ||
                         'Email address is required',
@@ -378,10 +308,8 @@ export default function ForgotPassword() {
                         : ''
                     }`}
                   />
-
                 </div>
 
-                {/* Validation message */}
                 {errors.email ? (
                   <p
                     id="email-error"
@@ -399,17 +327,11 @@ export default function ForgotPassword() {
                     Use the email address registered with your account.
                   </p>
                 )}
-
               </div>
 
-              {/* Submit button */}
               <button
                 type="submit"
-                disabled={
-                  loading ||
-                  !isValid ||
-                  !email?.trim()
-                }
+                disabled={loading || !isValid || !email?.trim()}
                 className="btn-emergency w-full py-3.5 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 {loading ? (
@@ -420,23 +342,16 @@ export default function ForgotPassword() {
                 ) : (
                   <>
                     Send Reset Link
-
-                    <FiArrowLeft
-                      size={16}
-                      className="rotate-180"
-                    />
+                    <FiArrowLeft size={16} className="rotate-180" />
                   </>
                 )}
               </button>
-
             </form>
 
             {/* Footer */}
             <div className="mt-8 pt-6 border-t border-ems-border text-center">
-
               <p className="text-ems-muted text-sm">
                 Remember your password?{' '}
-
                 <Link
                   to="/login"
                   className="text-emergency-red hover:text-red-400 font-semibold transition-colors"
@@ -444,12 +359,9 @@ export default function ForgotPassword() {
                   Sign in
                 </Link>
               </p>
-
             </div>
-
           </>
         )}
-
       </div>
     </div>
   );

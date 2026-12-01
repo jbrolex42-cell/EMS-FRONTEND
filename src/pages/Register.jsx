@@ -261,14 +261,13 @@ export default function Register() {
         role: selectedRole,
       };
 
-      // Never send the confirmation field to the backend.
+      // Do not send the confirmation field to the backend.
       delete normalizedData.confirmPassword;
 
       await registerUser(normalizedData);
 
       setRegisteredEmail(normalizedData.email);
       setRegistered(true);
-
       setShowCountyList(false);
 
       window.scrollTo({
@@ -285,7 +284,6 @@ export default function Register() {
         )
       );
 
-      // Backend field validation errors.
       const backendErrors = err.response?.data?.errors;
 
       if (
@@ -334,7 +332,7 @@ export default function Register() {
     setResending(true);
 
     try {
-      // Existing endpoint preserved.
+      // Existing API endpoint and payload preserved.
       await axios.post(
         `${import.meta.env.VITE_API_URL}/auth/resend-verification`,
         {
@@ -364,7 +362,6 @@ export default function Register() {
   const inputClass = (error, extra = '') => `
     w-full rounded-xl border bg-white
     py-3 text-sm text-slate-900
-    placeholder:text-slate-400
     outline-none transition-all
     focus:ring-4 focus:ring-red-500/10
     ${
@@ -388,13 +385,15 @@ export default function Register() {
         ${mobile ? 'mb-10 lg:hidden' : ''}
       `}
     >
-      <div className={`
-        flex items-center justify-center
-        rounded-xl bg-red-600 text-white
-        font-display font-bold
-        shadow-lg shadow-red-600/20
-        ${mobile ? 'h-11 w-11' : 'h-12 w-12'}
-      `}>
+      <div
+        className={`
+          flex items-center justify-center
+          rounded-xl bg-red-600 text-white
+          font-display font-bold
+          shadow-lg shadow-red-600/20
+          ${mobile ? 'h-11 w-11' : 'h-12 w-12'}
+        `}
+      >
         EMS
       </div>
 
@@ -421,13 +420,11 @@ export default function Register() {
         bg-slate-50 px-5 py-12
       ">
         <div className="w-full max-w-md">
-
           <div className="
             rounded-3xl border border-slate-200
             bg-white p-7 shadow-xl shadow-slate-200/50
             sm:p-10
           ">
-
             <div className="mb-10 flex justify-center">
               <Brand />
             </div>
@@ -444,7 +441,6 @@ export default function Register() {
             </div>
 
             <div className="text-center">
-
               <span className="
                 text-xs font-bold uppercase
                 tracking-widest text-green-600
@@ -480,8 +476,6 @@ export default function Register() {
               </p>
             </div>
 
-            {/* Verification information */}
-
             <div className="
               mt-7 rounded-2xl border
               border-blue-100 bg-blue-50 p-4
@@ -507,8 +501,6 @@ export default function Register() {
                 </div>
               </div>
             </div>
-
-            {/* Resend verification */}
 
             <div className="
               mt-6 rounded-2xl border
@@ -590,19 +582,13 @@ export default function Register() {
       flex min-h-screen w-full
       overflow-hidden bg-white text-slate-800
     ">
-
-      {/* =====================================================
-          LEFT BRANDING PANEL
-      ===================================================== */}
+      {/* LEFT BRANDING PANEL */}
 
       <aside className="
         relative hidden w-[42%] flex-col
         overflow-hidden border-r border-slate-200
         bg-slate-50 p-10 lg:flex xl:p-14
       ">
-
-        {/* Background grid */}
-
         <div
           aria-hidden="true"
           className="
@@ -618,8 +604,6 @@ export default function Register() {
           }}
         />
 
-        {/* Decorative glow */}
-
         <div
           aria-hidden="true"
           className="
@@ -630,18 +614,13 @@ export default function Register() {
           "
         />
 
-        {/* Brand */}
-
         <div className="relative">
           <Brand />
         </div>
 
-        {/* Hero content */}
-
         <div className="
           relative my-auto space-y-8 pt-20
         ">
-
           <div className="
             inline-flex items-center gap-2
             rounded-full border border-red-200
@@ -682,8 +661,6 @@ export default function Register() {
             </p>
           </div>
 
-          {/* Benefits */}
-
           <div className="space-y-4">
             {PERKS.map((perk) => (
               <div
@@ -708,8 +685,6 @@ export default function Register() {
             ))}
           </div>
 
-          {/* Trust card */}
-
           <div className="
             flex items-center gap-3 rounded-2xl
             border border-green-200 bg-green-50 p-4
@@ -731,8 +706,6 @@ export default function Register() {
           </div>
         </div>
 
-        {/* Footer */}
-
         <div className="
           relative flex items-center
           justify-between gap-3
@@ -748,25 +721,17 @@ export default function Register() {
         </div>
       </aside>
 
-      {/* =====================================================
-          RIGHT REGISTRATION PANEL
-      ===================================================== */}
+      {/* RIGHT REGISTRATION PANEL */}
 
       <main className="
         flex flex-1 items-start justify-center
         overflow-y-auto bg-white
         px-5 py-8 sm:px-8 sm:py-12 lg:px-12
       ">
-
         <div className="w-full max-w-xl">
-
-          {/* Mobile brand */}
-
           <div className="mb-10 lg:hidden">
             <Brand />
           </div>
-
-          {/* Heading */}
 
           <div className="mb-8">
             <div className="
@@ -790,20 +755,16 @@ export default function Register() {
             </p>
           </div>
 
-          {/* Registration form */}
-
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="space-y-5"
           >
-
             <fieldset
               disabled={loading}
               className="space-y-5 disabled:opacity-80"
             >
-
-              {/* First and last name */}
+              {/* FIRST AND LAST NAME */}
 
               <div className="
                 grid grid-cols-1 gap-4 sm:grid-cols-2
@@ -840,7 +801,6 @@ export default function Register() {
                       <input
                         id={field.name}
                         type="text"
-                        placeholder={`Enter your ${field.label.toLowerCase()}`}
                         autoComplete={field.autoComplete}
                         aria-invalid={Boolean(errors[field.name])}
                         {...register(field.name, {
@@ -872,7 +832,7 @@ export default function Register() {
                 ))}
               </div>
 
-              {/* Email */}
+              {/* EMAIL */}
 
               <div>
                 <label
@@ -894,7 +854,6 @@ export default function Register() {
                   <input
                     id="email"
                     type="email"
-                    placeholder="Enter your email address"
                     autoComplete="email"
                     autoCapitalize="none"
                     spellCheck={false}
@@ -925,7 +884,7 @@ export default function Register() {
                 )}
               </div>
 
-              {/* Phone */}
+              {/* PHONE */}
 
               <div>
                 <label
@@ -947,7 +906,6 @@ export default function Register() {
                   <input
                     id="phone"
                     type="tel"
-                    placeholder="Enter your phone number"
                     autoComplete="tel"
                     aria-invalid={Boolean(errors.phone)}
                     {...register('phone', {
@@ -975,7 +933,7 @@ export default function Register() {
                 </p>
               </div>
 
-              {/* County */}
+              {/* COUNTY */}
 
               <div className="relative">
                 <label
@@ -1002,7 +960,6 @@ export default function Register() {
                         ? countySearch
                         : selectedCounty
                     }
-                    placeholder="Search or select your county"
                     autoComplete="off"
                     onFocus={() => {
                       setCountySearch('');
@@ -1093,7 +1050,7 @@ export default function Register() {
                 )}
               </div>
 
-              {/* Account role */}
+              {/* ACCOUNT ROLE */}
 
               <div>
                 <label className="
@@ -1199,7 +1156,7 @@ export default function Register() {
                 )}
               </div>
 
-              {/* Password */}
+              {/* PASSWORD */}
 
               <div>
                 <label
@@ -1221,7 +1178,6 @@ export default function Register() {
                   <input
                     id="password"
                     type={showPass ? 'text' : 'password'}
-                    placeholder="Create a strong password"
                     autoComplete="new-password"
                     aria-invalid={Boolean(errors.password)}
                     {...register('password', {
@@ -1260,8 +1216,6 @@ export default function Register() {
                     )}
                   </button>
                 </div>
-
-                {/* Password strength */}
 
                 {password && (
                   <div className="mt-3 space-y-3">
@@ -1351,7 +1305,7 @@ export default function Register() {
                 )}
               </div>
 
-              {/* Confirm password */}
+              {/* CONFIRM PASSWORD */}
 
               <div>
                 <label
@@ -1372,10 +1326,7 @@ export default function Register() {
 
                   <input
                     id="confirmPassword"
-                    type={
-                      showConfirmPass ? 'text' : 'password'
-                    }
-                    placeholder="Re-enter your password"
+                    type={showConfirmPass ? 'text' : 'password'}
                     autoComplete="new-password"
                     aria-invalid={Boolean(errors.confirmPassword)}
                     {...register('confirmPassword', {
@@ -1445,10 +1396,9 @@ export default function Register() {
                   </p>
                 )}
               </div>
-
             </fieldset>
 
-            {/* Privacy notice */}
+            {/* PRIVACY NOTICE */}
 
             <div className="
               flex items-start gap-3 rounded-xl
@@ -1480,7 +1430,7 @@ export default function Register() {
               </p>
             </div>
 
-            {/* Submit */}
+            {/* SUBMIT */}
 
             <button
               type="submit"
@@ -1515,7 +1465,7 @@ export default function Register() {
             </button>
           </form>
 
-          {/* Login link */}
+          {/* LOGIN LINK */}
 
           <div className="
             mt-8 border-t border-slate-100
@@ -1536,7 +1486,7 @@ export default function Register() {
             </p>
           </div>
 
-          {/* Footer */}
+          {/* FOOTER */}
 
           <p className="
             mt-8 text-center text-xs

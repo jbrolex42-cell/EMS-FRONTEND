@@ -21,9 +21,9 @@ import {
   FiKey,
 } from 'react-icons/fi';
 
-/* =========================================================
-   PASSWORD REQUIREMENTS
-========================================================= */
+// ============================================================
+// PASSWORD REQUIREMENTS
+// ============================================================
 
 const PASSWORD_REQUIREMENTS = [
   {
@@ -48,9 +48,9 @@ const PASSWORD_REQUIREMENTS = [
   },
 ];
 
-/* =========================================================
-   PASSWORD STRENGTH
-========================================================= */
+// ============================================================
+// PASSWORD STRENGTH
+// ============================================================
 
 const STRENGTH_LEVELS = [
   {
@@ -75,9 +75,9 @@ const STRENGTH_LEVELS = [
   },
 ];
 
-/* =========================================================
-   MAIN COMPONENT
-========================================================= */
+// ============================================================
+// MAIN COMPONENT
+// ============================================================
 
 export default function ResetPassword() {
   const { token } = useParams();
@@ -94,7 +94,6 @@ export default function ResetPassword() {
     handleSubmit,
     watch,
     setError,
-    clearErrors,
     trigger,
     formState: {
       errors,
@@ -108,18 +107,18 @@ export default function ResetPassword() {
     },
   });
 
-  /* =========================================================
-     FORM VALUES
-  ========================================================= */
+  // ==========================================================
+  // FORM VALUES
+  // ==========================================================
 
   const password = watch('password') || '';
   const confirmPassword = watch('confirmPassword') || '';
 
   const invalidToken = !token || !token.trim();
 
-  /* =========================================================
-     PASSWORD REQUIREMENT CHECKS
-  ========================================================= */
+  // ==========================================================
+  // PASSWORD REQUIREMENT CHECKS
+  // ==========================================================
 
   const requirements = useMemo(
     () =>
@@ -144,9 +143,9 @@ export default function ResetPassword() {
 
   const strength = STRENGTH_LEVELS[strengthIndex];
 
-  /* =========================================================
-     REVALIDATE CONFIRM PASSWORD
-  ========================================================= */
+  // ==========================================================
+  // REVALIDATE CONFIRM PASSWORD
+  // ==========================================================
 
   useEffect(() => {
     if (confirmPassword) {
@@ -154,9 +153,9 @@ export default function ResetPassword() {
     }
   }, [password, confirmPassword, trigger]);
 
-  /* =========================================================
-     AUTOMATIC REDIRECT AFTER SUCCESS
-  ========================================================= */
+  // ==========================================================
+  // AUTOMATIC REDIRECT AFTER SUCCESS
+  // ==========================================================
 
   useEffect(() => {
     if (!success) return undefined;
@@ -173,9 +172,9 @@ export default function ResetPassword() {
     return () => clearTimeout(timeout);
   }, [success, redirectCountdown, navigate]);
 
-  /* =========================================================
-     SUBMIT PASSWORD RESET
-  ========================================================= */
+  // ==========================================================
+  // SUBMIT PASSWORD RESET
+  // ==========================================================
 
   const onSubmit = async (data) => {
     if (loading || success || invalidToken) return;
@@ -219,16 +218,14 @@ export default function ResetPassword() {
     }
   };
 
-  /* =========================================================
-     INVALID OR MISSING TOKEN
-  ========================================================= */
+  // ==========================================================
+  // INVALID OR MISSING TOKEN
+  // ==========================================================
 
   if (invalidToken) {
     return (
       <div className="min-h-screen bg-ems-black flex items-center justify-center px-5 py-12">
-
         <div className="w-full max-w-md text-center">
-
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10">
             <FiAlertCircle
               size={34}
@@ -260,21 +257,18 @@ export default function ResetPassword() {
             <FiArrowLeft size={15} />
             Back to Sign In
           </Link>
-
         </div>
       </div>
     );
   }
 
-  /* =========================================================
-     MAIN PAGE
-  ========================================================= */
+  // ==========================================================
+  // MAIN PAGE
+  // ==========================================================
 
   return (
     <div className="min-h-screen bg-ems-black flex items-center justify-center px-5 py-10 sm:px-6">
-
       <div className="w-full max-w-md">
-
         {/* Back navigation */}
 
         <Link
@@ -291,7 +285,6 @@ export default function ResetPassword() {
           to="/"
           className="inline-flex items-center gap-3 mb-9"
         >
-
           <div className="w-11 h-11 bg-emergency-red rounded-xl flex items-center justify-center shadow-lg shadow-emergency-red/20">
             <span className="text-white font-display text-sm font-bold tracking-wider">
               EMS
@@ -307,17 +300,12 @@ export default function ResetPassword() {
               Emergency Response System
             </p>
           </div>
-
         </Link>
 
-        {/* =====================================================
-            SUCCESS STATE
-        ===================================================== */}
+        {/* SUCCESS STATE */}
 
         {success ? (
-
           <div className="ems-card text-center p-7 sm:p-9">
-
             <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-500/10 border border-green-500/20">
               <FiCheckCircle
                 size={38}
@@ -326,13 +314,11 @@ export default function ResetPassword() {
             </div>
 
             <div className="inline-flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 mb-5">
-
               <span className="h-2 w-2 rounded-full bg-green-400" />
 
               <span className="text-xs font-semibold text-green-400">
                 Password Updated
               </span>
-
             </div>
 
             <h1 className="font-display text-3xl text-ems-white mb-3">
@@ -345,7 +331,6 @@ export default function ResetPassword() {
             </p>
 
             <div className="rounded-xl border border-ems-border bg-ems-dark p-4 mb-6">
-
               <div className="flex items-center justify-center gap-2 text-green-400 mb-2">
                 <FiShield size={17} />
 
@@ -357,7 +342,6 @@ export default function ResetPassword() {
               <p className="text-xs text-ems-muted">
                 Your new password is ready to use.
               </p>
-
             </div>
 
             <Link
@@ -375,21 +359,12 @@ export default function ResetPassword() {
                 {redirectCountdown}s
               </span>
             </p>
-
           </div>
-
         ) : (
-
-          /* =====================================================
-             RESET PASSWORD FORM
-          ===================================================== */
-
           <>
-
-            {/* Page heading */}
+            {/* PAGE HEADING */}
 
             <div className="mb-8">
-
               <div className="w-14 h-14 rounded-2xl bg-emergency-red/10 border border-emergency-red/20 flex items-center justify-center mb-6">
                 <FiKey
                   size={25}
@@ -410,23 +385,18 @@ export default function ResetPassword() {
                 Create a strong, secure password to regain access
                 to your EMS Kenya account.
               </p>
-
             </div>
 
-            {/* =================================================
-                PASSWORD FORM
-            ================================================= */}
+            {/* PASSWORD FORM */}
 
             <form
               onSubmit={handleSubmit(onSubmit)}
               className="space-y-6"
               noValidate
             >
-
-              {/* New password */}
+              {/* NEW PASSWORD */}
 
               <div>
-
                 <label
                   htmlFor="new-password"
                   className="block text-sm font-medium text-ems-light mb-2"
@@ -435,7 +405,6 @@ export default function ResetPassword() {
                 </label>
 
                 <div className="relative">
-
                   <FiLock
                     size={16}
                     aria-hidden="true"
@@ -446,13 +415,11 @@ export default function ResetPassword() {
                     id="new-password"
                     type={showPass ? 'text' : 'password'}
                     autoComplete="new-password"
-                    placeholder="Enter your new password"
                     disabled={loading}
                     aria-invalid={Boolean(errors.password)}
                     aria-describedby="password-requirements password-error"
                     {...register('password', {
                       required: 'Password is required.',
-
                       validate: () =>
                         allRequirementsMet ||
                         'Please meet all password requirements.',
@@ -466,7 +433,9 @@ export default function ResetPassword() {
 
                   <button
                     type="button"
-                    onClick={() => setShowPass((previous) => !previous)}
+                    onClick={() =>
+                      setShowPass((previous) => !previous)
+                    }
                     disabled={loading}
                     aria-label={
                       showPass ? 'Hide password' : 'Show password'
@@ -480,7 +449,6 @@ export default function ResetPassword() {
                       <FiEye size={17} />
                     )}
                   </button>
-
                 </div>
 
                 {errors.password && (
@@ -492,20 +460,16 @@ export default function ResetPassword() {
                     {errors.password.message}
                   </p>
                 )}
-
               </div>
 
-              {/* Password strength */}
+              {/* PASSWORD STRENGTH */}
 
               {password.length > 0 && (
-
                 <div
                   id="password-requirements"
                   className="rounded-xl border border-ems-border bg-ems-dark p-4 space-y-4"
                 >
-
                   <div className="flex items-center justify-between gap-3">
-
                     <span className="text-xs font-semibold text-ems-light">
                       Password Strength
                     </span>
@@ -521,10 +485,7 @@ export default function ResetPassword() {
                     >
                       {strength.label}
                     </span>
-
                   </div>
-
-                  {/* Strength indicator */}
 
                   <div
                     className="flex gap-1.5"
@@ -552,16 +513,12 @@ export default function ResetPassword() {
                     ))}
                   </div>
 
-                  {/* Password requirements */}
-
                   <div className="space-y-2.5">
-
                     <p className="text-xs font-semibold text-ems-muted">
                       Password requirements
                     </p>
 
                     {requirements.map((requirement) => (
-
                       <div
                         key={requirement.label}
                         className={`flex items-center gap-2.5 text-xs transition-colors ${
@@ -570,7 +527,6 @@ export default function ResetPassword() {
                             : 'text-ems-muted'
                         }`}
                       >
-
                         <span
                           className={`flex h-4 w-4 items-center justify-center rounded-full ${
                             requirement.passed
@@ -586,15 +542,11 @@ export default function ResetPassword() {
                         </span>
 
                         {requirement.label}
-
                       </div>
-
                     ))}
-
                   </div>
 
                   <div className="flex items-center justify-between border-t border-ems-border pt-3">
-
                     <span className="text-xs text-ems-muted">
                       Requirements completed
                     </span>
@@ -602,17 +554,13 @@ export default function ResetPassword() {
                     <span className="text-xs font-bold text-ems-white">
                       {completedRequirements}/5
                     </span>
-
                   </div>
-
                 </div>
-
               )}
 
-              {/* Confirm password */}
+              {/* CONFIRM PASSWORD */}
 
               <div>
-
                 <label
                   htmlFor="confirm-password"
                   className="block text-sm font-medium text-ems-light mb-2"
@@ -621,7 +569,6 @@ export default function ResetPassword() {
                 </label>
 
                 <div className="relative">
-
                   <FiLock
                     size={16}
                     aria-hidden="true"
@@ -632,12 +579,10 @@ export default function ResetPassword() {
                     id="confirm-password"
                     type={showConfirm ? 'text' : 'password'}
                     autoComplete="new-password"
-                    placeholder="Confirm your new password"
                     disabled={loading}
                     aria-invalid={Boolean(errors.confirmPassword)}
                     {...register('confirmPassword', {
                       required: 'Please confirm your password.',
-
                       validate: (value) =>
                         value === password ||
                         'Passwords do not match.',
@@ -653,7 +598,9 @@ export default function ResetPassword() {
 
                   <button
                     type="button"
-                    onClick={() => setShowConfirm((previous) => !previous)}
+                    onClick={() =>
+                      setShowConfirm((previous) => !previous)
+                    }
                     disabled={loading}
                     aria-label={
                       showConfirm
@@ -669,7 +616,6 @@ export default function ResetPassword() {
                       <FiEye size={17} />
                     )}
                   </button>
-
                 </div>
 
                 {errors.confirmPassword && (
@@ -684,20 +630,16 @@ export default function ResetPassword() {
                 {!errors.confirmPassword &&
                   confirmPassword.length > 0 &&
                   confirmPassword === password && (
-
                     <p className="mt-2 flex items-center gap-1.5 text-xs text-green-400">
                       <FiCheckCircle size={13} />
                       Passwords match
                     </p>
-
                   )}
-
               </div>
 
-              {/* Security notice */}
+              {/* SECURITY NOTICE */}
 
               <div className="flex items-start gap-3 rounded-xl border border-ems-border bg-ems-dark/70 p-4">
-
                 <FiShield
                   size={18}
                   className="text-emergency-red shrink-0 mt-0.5"
@@ -707,10 +649,9 @@ export default function ResetPassword() {
                   Use a unique password that you do not use on other
                   websites. Never share your EMS Kenya login credentials.
                 </p>
-
               </div>
 
-              {/* Submit button */}
+              {/* SUBMIT BUTTON */}
 
               <button
                 type="submit"
@@ -723,7 +664,6 @@ export default function ResetPassword() {
                 }
                 className="btn-emergency w-full py-3.5 flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
-
                 {loading ? (
                   <>
                     <Loader size="sm" />
@@ -736,15 +676,12 @@ export default function ResetPassword() {
                     <FiArrowRight size={17} />
                   </>
                 )}
-
               </button>
-
             </form>
 
-            {/* Footer */}
+            {/* FOOTER */}
 
             <div className="mt-9 pt-6 border-t border-ems-border">
-
               <div className="flex items-center justify-center gap-2 text-ems-muted">
                 <FiActivity
                   size={14}
@@ -766,13 +703,9 @@ export default function ResetPassword() {
                   Contact Support
                 </Link>
               </p>
-
             </div>
-
           </>
-
         )}
-
       </div>
     </div>
   );

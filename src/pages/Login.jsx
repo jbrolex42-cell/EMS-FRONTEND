@@ -237,9 +237,7 @@ export default function Login() {
       overflow-hidden bg-white text-slate-800
     ">
 
-      {/* =====================================================
-          LEFT PANEL — DESKTOP
-      ===================================================== */}
+      {/* LEFT PANEL — DESKTOP */}
 
       <aside className="
         relative hidden w-1/2
@@ -253,10 +251,7 @@ export default function Login() {
 
         <div
           aria-hidden="true"
-          className="
-            pointer-events-none absolute inset-0
-            opacity-[0.035]
-          "
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage: `
               linear-gradient(rgba(220,38,38,1) 1px, transparent 1px),
@@ -430,11 +425,10 @@ export default function Login() {
             24/7 Emergency System
           </p>
         </div>
+
       </aside>
 
-      {/* =====================================================
-          RIGHT PANEL — LOGIN FORM
-      ===================================================== */}
+      {/* RIGHT PANEL — LOGIN FORM */}
 
       <section className="
         flex flex-1 items-center
@@ -502,9 +496,7 @@ export default function Login() {
               WELCOME BACK
             </h1>
 
-            <p className="
-              text-sm leading-relaxed text-slate-500
-            ">
+            <p className="text-sm leading-relaxed text-slate-500">
               Sign in to your account to continue.
             </p>
           </div>
@@ -647,6 +639,7 @@ export default function Login() {
                       'pl-11'
                     )}
                   />
+
                 </div>
 
                 {errors.identifier && (
@@ -658,15 +651,14 @@ export default function Login() {
                     {errors.identifier.message}
                   </p>
                 )}
+
               </div>
 
               {/* Password */}
 
               <div className="space-y-2">
 
-                <div className="
-                  flex items-center justify-between gap-3
-                ">
+                <div className="flex items-center justify-between gap-3">
                   <label
                     htmlFor="login-password"
                     className="text-sm font-bold text-slate-800"
@@ -722,9 +714,7 @@ export default function Login() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowPass((previous) => !previous)
-                    }
+                    onClick={() => setShowPass((previous) => !previous)}
                     aria-label={
                       showPass ? 'Hide password' : 'Show password'
                     }
@@ -745,6 +735,7 @@ export default function Login() {
                       <FiEye size={17} />
                     )}
                   </button>
+
                 </div>
 
                 {errors.password && (
@@ -756,15 +747,14 @@ export default function Login() {
                     {errors.password.message}
                   </p>
                 )}
+
               </div>
 
             </fieldset>
 
             {/* Remember me */}
 
-            <div className="
-              flex items-center justify-between gap-3
-            ">
+            <div className="flex items-center justify-between gap-3">
 
               <label className="
                 inline-flex cursor-pointer
@@ -802,6 +792,7 @@ export default function Login() {
               <span className="text-xs text-slate-400">
                 Don't share your password
               </span>
+
             </div>
 
             {/* Submit button */}
@@ -840,9 +831,7 @@ export default function Login() {
 
           {/* Register link */}
 
-          <p className="
-            mt-8 text-center text-sm text-slate-500
-          ">
+          <p className="mt-8 text-center text-sm text-slate-500">
             Don't have an account?{' '}
 
             <Link
@@ -874,9 +863,7 @@ export default function Login() {
               <FiPhone size={17} />
             </div>
 
-            <p className="
-              mb-1 text-xs font-medium text-slate-600
-            ">
+            <p className="mb-1 text-xs font-medium text-slate-600">
               In an emergency? Call now
             </p>
 
@@ -896,9 +883,7 @@ export default function Login() {
               1514
             </a>
 
-            <p className="
-              mt-1 text-[11px] text-slate-500
-            ">
+            <p className="mt-1 text-[11px] text-slate-500">
               Emergency assistance hotline
             </p>
           </div>
