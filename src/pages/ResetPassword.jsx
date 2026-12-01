@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 
 import { authService } from '../services/authService';
+import Loader from '../components/Loader';
 
 import {
   FiLock,
@@ -20,7 +21,9 @@ import {
   FiKey,
 } from 'react-icons/fi';
 
-import Loader from '../components/Loader';
+/* =========================================================
+   PASSWORD REQUIREMENTS
+========================================================= */
 
 const PASSWORD_REQUIREMENTS = [
   {
@@ -45,13 +48,36 @@ const PASSWORD_REQUIREMENTS = [
   },
 ];
 
+/* =========================================================
+   PASSWORD STRENGTH
+========================================================= */
+
 const STRENGTH_LEVELS = [
-  { label: 'Very weak', color: 'bg-red-500', width: '20%' },
-  { label: 'Weak', color: 'bg-orange-500', width: '40%' },
-  { label: 'Fair', color: 'bg-yellow-500', width: '60%' },
-  { label: 'Strong', color: 'bg-lime-500', width: '80%' },
-  { label: 'Very strong', color: 'bg-green-500', width: '100%' },
+  {
+    label: 'Very weak',
+    color: 'bg-red-500',
+  },
+  {
+    label: 'Weak',
+    color: 'bg-orange-500',
+  },
+  {
+    label: 'Fair',
+    color: 'bg-yellow-500',
+  },
+  {
+    label: 'Strong',
+    color: 'bg-lime-500',
+  },
+  {
+    label: 'Very strong',
+    color: 'bg-green-500',
+  },
 ];
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
 
 export default function ResetPassword() {
   const { token } = useParams();
@@ -68,7 +94,12 @@ export default function ResetPassword() {
     handleSubmit,
     watch,
     setError,
-    formState: { errors, isValid },
+    clearErrors,
+    trigger,
+    formState: {
+      errors,
+      isValid,
+    },
   } = useForm({
     mode: 'onChange',
     defaultValues: {
@@ -77,8 +108,18 @@ export default function ResetPassword() {
     },
   });
 
+  /* =========================================================
+     FORM VALUES
+  ========================================================= */
+
   const password = watch('password') || '';
   const confirmPassword = watch('confirmPassword') || '';
+
+  const invalidToken = !token || !token.trim();
+
+  /* =========================================================
+     PASSWORD REQUIREMENT CHECKS
+  ========================================================= */
 
   const requirements = useMemo(
     () =>
@@ -96,29 +137,45 @@ export default function ResetPassword() {
   const allRequirementsMet =
     completedRequirements === PASSWORD_REQUIREMENTS.length;
 
-  const strength = STRENGTH_LEVELS[
-    Math.min(completedRequirements, 5) - 1
-  ];
+  const strengthIndex = Math.max(
+    0,
+    completedRequirements - 1
+  );
 
-  const invalidToken = !token || token.trim().length === 0;
+  const strength = STRENGTH_LEVELS[strengthIndex];
+
+  /* =========================================================
+     REVALIDATE CONFIRM PASSWORD
+  ========================================================= */
 
   useEffect(() => {
-    if (!success) return;
+    if (confirmPassword) {
+      trigger('confirmPassword');
+    }
+  }, [password, confirmPassword, trigger]);
 
-    const interval = setInterval(() => {
-      setRedirectCountdown((previous) => {
-        if (previous <= 1) {
-          clearInterval(interval);
-          navigate('/login', { replace: true });
-          return 0;
-        }
+  /* =========================================================
+     AUTOMATIC REDIRECT AFTER SUCCESS
+  ========================================================= */
 
-        return previous - 1;
-      });
+  useEffect(() => {
+    if (!success) return undefined;
+
+    if (redirectCountdown <= 0) {
+      navigate('/login', { replace: true });
+      return undefined;
+    }
+
+    const timeout = setTimeout(() => {
+      setRedirectCountdown((previous) => previous - 1);
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, [success, navigate]);
+    return () => clearTimeout(timeout);
+  }, [success, redirectCountdown, navigate]);
+
+  /* =========================================================
+     SUBMIT PASSWORD RESET
+  ========================================================= */
 
   const onSubmit = async (data) => {
     if (loading || success || invalidToken) return;
@@ -128,6 +185,7 @@ export default function ResetPassword() {
         type: 'manual',
         message: 'Please meet all password requirements.',
       });
+
       return;
     }
 
@@ -136,16 +194,18 @@ export default function ResetPassword() {
         type: 'manual',
         message: 'Passwords do not match.',
       });
+
       return;
     }
 
     setLoading(true);
 
     try {
-
+      // Existing API call preserved.
       await authService.resetPassword(token, data.password);
 
       setSuccess(true);
+      setRedirectCountdown(5);
 
       toast.success('Your password has been successfully updated!');
     } catch (err) {
@@ -159,13 +219,21 @@ export default function ResetPassword() {
     }
   };
 
+  /* =========================================================
+     INVALID OR MISSING TOKEN
+  ========================================================= */
+
   if (invalidToken) {
     return (
       <div className="min-h-screen bg-ems-black flex items-center justify-center px-5 py-12">
+
         <div className="w-full max-w-md text-center">
 
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10">
-            <FiAlertCircle size={34} className="text-emergency-red" />
+            <FiAlertCircle
+              size={34}
+              className="text-emergency-red"
+            />
           </div>
 
           <h1 className="font-display text-3xl text-ems-white mb-3">
@@ -198,14 +266,16 @@ export default function ResetPassword() {
     );
   }
 
+  /* =========================================================
+     MAIN PAGE
+  ========================================================= */
+
   return (
     <div className="min-h-screen bg-ems-black flex items-center justify-center px-5 py-10 sm:px-6">
 
       <div className="w-full max-w-md">
 
-        {/* =====================================================
-            BACK NAVIGATION
-        ===================================================== */}
+        {/* Back navigation */}
 
         <Link
           to="/login"
@@ -215,11 +285,12 @@ export default function ResetPassword() {
           Back to Sign In
         </Link>
 
-        {/* =====================================================
-            BRAND
-        ===================================================== */}
+        {/* Brand */}
 
-        <Link to="/" className="inline-flex items-center gap-3 mb-9">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-3 mb-9"
+        >
 
           <div className="w-11 h-11 bg-emergency-red rounded-xl flex items-center justify-center shadow-lg shadow-emergency-red/20">
             <span className="text-white font-display text-sm font-bold tracking-wider">
@@ -248,14 +319,20 @@ export default function ResetPassword() {
           <div className="ems-card text-center p-7 sm:p-9">
 
             <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-500/10 border border-green-500/20">
-              <FiCheckCircle size={38} className="text-green-400" />
+              <FiCheckCircle
+                size={38}
+                className="text-green-400"
+              />
             </div>
 
             <div className="inline-flex items-center gap-2 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1.5 mb-5">
+
               <span className="h-2 w-2 rounded-full bg-green-400" />
+
               <span className="text-xs font-semibold text-green-400">
                 Password Updated
               </span>
+
             </div>
 
             <h1 className="font-display text-3xl text-ems-white mb-3">
@@ -271,6 +348,7 @@ export default function ResetPassword() {
 
               <div className="flex items-center justify-center gap-2 text-green-400 mb-2">
                 <FiShield size={17} />
+
                 <span className="text-sm font-semibold">
                   Account Secured
                 </span>
@@ -292,6 +370,7 @@ export default function ResetPassword() {
 
             <p className="mt-5 text-xs text-ems-muted">
               Automatically redirecting in{' '}
+
               <span className="text-ems-white font-bold">
                 {redirectCountdown}s
               </span>
@@ -301,15 +380,21 @@ export default function ResetPassword() {
 
         ) : (
 
+          /* =====================================================
+             RESET PASSWORD FORM
+          ===================================================== */
+
           <>
-            {/* =================================================
-                PAGE HEADER
-            ================================================= */}
+
+            {/* Page heading */}
 
             <div className="mb-8">
 
               <div className="w-14 h-14 rounded-2xl bg-emergency-red/10 border border-emergency-red/20 flex items-center justify-center mb-6">
-                <FiKey size={25} className="text-emergency-red" />
+                <FiKey
+                  size={25}
+                  className="text-emergency-red"
+                />
               </div>
 
               <div className="inline-flex items-center gap-2 text-emergency-red text-xs uppercase tracking-widest font-semibold mb-3">
@@ -329,7 +414,7 @@ export default function ResetPassword() {
             </div>
 
             {/* =================================================
-                FORM
+                PASSWORD FORM
             ================================================= */}
 
             <form
@@ -338,9 +423,7 @@ export default function ResetPassword() {
               noValidate
             >
 
-              {/* ===============================================
-                  NEW PASSWORD
-              =============================================== */}
+              {/* New password */}
 
               <div>
 
@@ -369,6 +452,7 @@ export default function ResetPassword() {
                     aria-describedby="password-requirements password-error"
                     {...register('password', {
                       required: 'Password is required.',
+
                       validate: () =>
                         allRequirementsMet ||
                         'Please meet all password requirements.',
@@ -384,7 +468,9 @@ export default function ResetPassword() {
                     type="button"
                     onClick={() => setShowPass((previous) => !previous)}
                     disabled={loading}
-                    aria-label={showPass ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      showPass ? 'Hide password' : 'Show password'
+                    }
                     aria-pressed={showPass}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-ems-muted hover:text-white transition-colors disabled:opacity-50"
                   >
@@ -409,9 +495,7 @@ export default function ResetPassword() {
 
               </div>
 
-              {/* ===============================================
-                  PASSWORD STRENGTH
-              =============================================== */}
+              {/* Password strength */}
 
               {password.length > 0 && (
 
@@ -440,9 +524,12 @@ export default function ResetPassword() {
 
                   </div>
 
-                  {/* Strength bars */}
+                  {/* Strength indicator */}
 
-                  <div className="flex gap-1.5" aria-hidden="true">
+                  <div
+                    className="flex gap-1.5"
+                    aria-hidden="true"
+                  >
                     {STRENGTH_LEVELS.map((level, index) => (
                       <div
                         key={level.label}
@@ -452,7 +539,7 @@ export default function ResetPassword() {
                           className={`h-full rounded-full transition-all duration-300 ${
                             index < completedRequirements
                               ? level.color
-                              : 'w-0'
+                              : ''
                           }`}
                           style={{
                             width:
@@ -465,7 +552,7 @@ export default function ResetPassword() {
                     ))}
                   </div>
 
-                  {/* Requirements */}
+                  {/* Password requirements */}
 
                   <div className="space-y-2.5">
 
@@ -484,11 +571,13 @@ export default function ResetPassword() {
                         }`}
                       >
 
-                        <span className={`flex h-4 w-4 items-center justify-center rounded-full ${
-                          requirement.passed
-                            ? 'bg-green-500/15'
-                            : 'bg-ems-border'
-                        }`}>
+                        <span
+                          className={`flex h-4 w-4 items-center justify-center rounded-full ${
+                            requirement.passed
+                              ? 'bg-green-500/15'
+                              : 'bg-ems-border'
+                          }`}
+                        >
                           {requirement.passed ? (
                             <FiCheck size={10} />
                           ) : (
@@ -520,9 +609,7 @@ export default function ResetPassword() {
 
               )}
 
-              {/* ===============================================
-                  CONFIRM PASSWORD
-              =============================================== */}
+              {/* Confirm password */}
 
               <div>
 
@@ -550,8 +637,10 @@ export default function ResetPassword() {
                     aria-invalid={Boolean(errors.confirmPassword)}
                     {...register('confirmPassword', {
                       required: 'Please confirm your password.',
+
                       validate: (value) =>
-                        value === password || 'Passwords do not match.',
+                        value === password ||
+                        'Passwords do not match.',
                     })}
                     className={`ems-input w-full pl-11 pr-12 ${
                       errors.confirmPassword
@@ -584,7 +673,10 @@ export default function ResetPassword() {
                 </div>
 
                 {errors.confirmPassword && (
-                  <p role="alert" className="text-red-400 text-xs mt-2">
+                  <p
+                    role="alert"
+                    className="text-red-400 text-xs mt-2"
+                  >
                     {errors.confirmPassword.message}
                   </p>
                 )}
@@ -592,17 +684,17 @@ export default function ResetPassword() {
                 {!errors.confirmPassword &&
                   confirmPassword.length > 0 &&
                   confirmPassword === password && (
+
                     <p className="mt-2 flex items-center gap-1.5 text-xs text-green-400">
                       <FiCheckCircle size={13} />
                       Passwords match
                     </p>
+
                   )}
 
               </div>
 
-              {/* ===============================================
-                  SECURITY NOTICE
-              =============================================== */}
+              {/* Security notice */}
 
               <div className="flex items-start gap-3 rounded-xl border border-ems-border bg-ems-dark/70 p-4">
 
@@ -618,9 +710,7 @@ export default function ResetPassword() {
 
               </div>
 
-              {/* ===============================================
-                  SUBMIT
-              =============================================== */}
+              {/* Submit button */}
 
               <button
                 type="submit"
@@ -651,14 +741,15 @@ export default function ResetPassword() {
 
             </form>
 
-            {/* =================================================
-                FOOTER
-            ================================================= */}
+            {/* Footer */}
 
             <div className="mt-9 pt-6 border-t border-ems-border">
 
               <div className="flex items-center justify-center gap-2 text-ems-muted">
-                <FiActivity size={14} className="text-emergency-red" />
+                <FiActivity
+                  size={14}
+                  className="text-emergency-red"
+                />
 
                 <span className="text-xs">
                   EMS Kenya · Emergency Response System
@@ -667,6 +758,7 @@ export default function ResetPassword() {
 
               <p className="text-center text-xs text-ems-muted/70 mt-3">
                 Need assistance?{' '}
+
                 <Link
                   to="/contact"
                   className="text-emergency-red hover:text-red-400 transition-colors font-medium"
@@ -682,7 +774,6 @@ export default function ResetPassword() {
         )}
 
       </div>
-
     </div>
   );
 }

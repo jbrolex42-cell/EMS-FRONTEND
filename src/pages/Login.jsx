@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../context/AuthContext';
+import Loader from '../components/Loader';
 
 import {
   FiMail,
@@ -16,32 +17,40 @@ import {
   FiCheckCircle,
 } from 'react-icons/fi';
 
-import Loader from '../components/Loader';
-
 const REMEMBER_KEY = 'ems_login_identifier';
 
 const readRememberedLogin = () => {
   try {
     const saved = localStorage.getItem(REMEMBER_KEY);
 
-    return saved
-      ? JSON.parse(saved)
-      : { identifier: '', mode: 'email' };
+    if (!saved) {
+      return { identifier: '', mode: 'email' };
+    }
+
+    const parsed = JSON.parse(saved);
+
+    return {
+      identifier:
+        typeof parsed.identifier === 'string'
+          ? parsed.identifier
+          : '',
+      mode: parsed.mode === 'phone' ? 'phone' : 'email',
+    };
   } catch {
     return { identifier: '', mode: 'email' };
   }
 };
 
-const normalizeIdentifier = (value) => value.trim();
+const normalizeIdentifier = (value) =>
+  String(value || '').trim();
 
 export default function Login() {
-  const remembered = readRememberedLogin();
+  const [remembered] = useState(readRememberedLogin);
 
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [loginMode, setLoginMode] = useState(
-    remembered.mode === 'phone' ? 'phone' : 'email'
-  );
+
+  const [loginMode, setLoginMode] = useState(remembered.mode);
   const [rememberMe, setRememberMe] = useState(
     Boolean(remembered.identifier)
   );
@@ -57,10 +66,12 @@ export default function Login() {
     register,
     handleSubmit,
     reset,
+    setFocus,
     formState: { errors },
   } = useForm({
+    mode: 'onTouched',
     defaultValues: {
-      identifier: remembered.identifier || '',
+      identifier: remembered.identifier,
       password: '',
     },
   });
@@ -79,6 +90,8 @@ export default function Login() {
       identifier: '',
       password: '',
     });
+
+    setTimeout(() => setFocus('identifier'), 0);
   };
 
   // =========================================================
@@ -99,8 +112,36 @@ export default function Login() {
         localStorage.removeItem(REMEMBER_KEY);
       }
     } catch {
-      // Storage may be unavailable in private browsing.
+      // Local storage may be unavailable.
     }
+  };
+
+  // =========================================================
+  // IDENTIFIER VALIDATION
+  // =========================================================
+
+  const validateIdentifier = (value) => {
+    const identifier = normalizeIdentifier(value);
+
+    if (!identifier) {
+      return loginMode === 'phone'
+        ? 'Phone number is required'
+        : 'Email address is required';
+    }
+
+    if (loginMode === 'phone') {
+      const phone = identifier.replace(/[\s()-]/g, '');
+
+      return (
+        /^(?:0[17]\d{8}|\+254[17]\d{8}|254[17]\d{8})$/.test(phone) ||
+        'Enter a valid Kenyan mobile number'
+      );
+    }
+
+    return (
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier) ||
+      'Enter a valid email address'
+    );
   };
 
   // =========================================================
@@ -115,7 +156,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      // Keep the existing API payload structure unchanged.
+      // Preserve the existing API payload structure.
       const payload =
         loginMode === 'phone'
           ? {
@@ -130,13 +171,19 @@ export default function Login() {
       const res = await login(payload);
 
       if (!res?.user) {
-        throw new Error('Login response was incomplete. Please try again.');
+        throw new Error(
+          'Login response was incomplete. Please try again.'
+        );
       }
 
       updateRememberedLogin(identifier);
 
       toast.success(
-        `Welcome back${res.user.firstName ? `, ${res.user.firstName}` : ''}!`
+        `Welcome back${
+          res.user.firstName
+            ? `, ${res.user.firstName}`
+            : ''
+        }!`
       );
 
       const role = String(res.user.role || '').toLowerCase();
@@ -163,7 +210,7 @@ export default function Login() {
   };
 
   // =========================================================
-  // SHARED INPUT STYLES
+  // INPUT STYLES
   // =========================================================
 
   const inputClasses = (hasError, extra = '') => `
@@ -206,7 +253,10 @@ export default function Login() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.035]"
+          className="
+            pointer-events-none absolute inset-0
+            opacity-[0.035]
+          "
           style={{
             backgroundImage: `
               linear-gradient(rgba(220,38,38,1) 1px, transparent 1px),
@@ -216,7 +266,7 @@ export default function Login() {
           }}
         />
 
-        {/* Decorative glow */}
+        {/* Decorative backgrounds */}
 
         <div
           aria-hidden="true"
@@ -245,15 +295,17 @@ export default function Login() {
           to="/"
           className="
             relative mb-auto flex w-fit
-            items-center gap-3
-            rounded-lg focus-visible:outline-none
-            focus-visible:ring-2 focus-visible:ring-red-500
+            items-center gap-3 rounded-lg
+            focus-visible:outline-none
+            focus-visible:ring-2
+            focus-visible:ring-red-500
           "
         >
           <div className="
-            flex h-12 w-12 items-center justify-center
-            rounded-xl bg-red-600
-            shadow-lg shadow-red-600/20
+            flex h-12 w-12 items-center
+            justify-center rounded-xl
+            bg-red-600 shadow-lg
+            shadow-red-600/20
           ">
             <span className="
               font-display text-sm font-bold
@@ -316,14 +368,15 @@ export default function Login() {
             network and coordinate life-saving operations.
           </p>
 
-          {/* Feature highlights */}
+          {/* Features */}
 
           <div className="space-y-4 pt-3">
 
             <div className="flex items-center gap-3">
               <div className="
-                flex h-9 w-9 items-center justify-center
-                rounded-lg bg-white text-red-600 shadow-sm
+                flex h-9 w-9 items-center
+                justify-center rounded-lg
+                bg-white text-red-600 shadow-sm
               ">
                 <FiShield size={17} />
               </div>
@@ -332,6 +385,7 @@ export default function Login() {
                 <p className="text-sm font-bold text-slate-800">
                   Secure account access
                 </p>
+
                 <p className="text-xs text-slate-500">
                   Access your authorized EMS workspace
                 </p>
@@ -340,8 +394,9 @@ export default function Login() {
 
             <div className="flex items-center gap-3">
               <div className="
-                flex h-9 w-9 items-center justify-center
-                rounded-lg bg-white text-red-600 shadow-sm
+                flex h-9 w-9 items-center
+                justify-center rounded-lg
+                bg-white text-red-600 shadow-sm
               ">
                 <FiCheckCircle size={17} />
               </div>
@@ -350,6 +405,7 @@ export default function Login() {
                 <p className="text-sm font-bold text-slate-800">
                   Connected response network
                 </p>
+
                 <p className="text-xs text-slate-500">
                   Access the tools available to your role
                 </p>
@@ -394,15 +450,18 @@ export default function Login() {
           <Link
             to="/"
             className="
-              mb-10 flex w-fit items-center gap-3 lg:hidden
-              rounded-lg focus-visible:outline-none
-              focus-visible:ring-2 focus-visible:ring-red-500
+              mb-10 flex w-fit items-center gap-3
+              rounded-lg lg:hidden
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-red-500
             "
           >
             <div className="
-              flex h-10 w-10 items-center justify-center
-              rounded-xl bg-red-600
-              shadow-md shadow-red-600/20
+              flex h-10 w-10 items-center
+              justify-center rounded-xl
+              bg-red-600 shadow-md
+              shadow-red-600/20
             ">
               <span className="
                 font-display text-xs font-bold
@@ -471,7 +530,8 @@ export default function Login() {
                 py-2.5 text-sm font-bold
                 transition-all duration-200
                 focus-visible:outline-none
-                focus-visible:ring-2 focus-visible:ring-red-500
+                focus-visible:ring-2
+                focus-visible:ring-red-500
                 disabled:cursor-not-allowed
                 ${
                   loginMode === 'email'
@@ -495,7 +555,8 @@ export default function Login() {
                 py-2.5 text-sm font-bold
                 transition-all duration-200
                 focus-visible:outline-none
-                focus-visible:ring-2 focus-visible:ring-red-500
+                focus-visible:ring-2
+                focus-visible:ring-red-500
                 disabled:cursor-not-allowed
                 ${
                   loginMode === 'phone'
@@ -569,8 +630,8 @@ export default function Login() {
                     spellCheck={false}
                     placeholder={
                       loginMode === 'phone'
-                        ? '0712345678 or +254712345678'
-                        : 'you@example.com'
+                        ? 'Enter your phone number'
+                        : 'Enter your email address'
                     }
                     aria-invalid={Boolean(errors.identifier)}
                     aria-describedby={
@@ -578,28 +639,9 @@ export default function Login() {
                         ? 'identifier-error'
                         : undefined
                     }
-                    {...register(
-                      'identifier',
-                      loginMode === 'phone'
-                        ? {
-                            required: 'Phone number is required',
-                            validate: (value) => {
-                              const phone = value.replace(/[\s()-]/g, '');
-
-                              return (
-                                /^(?:0[17]\d{8}|\+254[17]\d{8}|254[17]\d{8})$/.test(phone) ||
-                                'Enter a valid Kenyan mobile number'
-                              );
-                            },
-                          }
-                        : {
-                            required: 'Email address is required',
-                            pattern: {
-                              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                              message: 'Enter a valid email address',
-                            },
-                          }
-                    )}
+                    {...register('identifier', {
+                      validate: validateIdentifier,
+                    })}
                     className={inputClasses(
                       errors.identifier,
                       'pl-11'
@@ -680,12 +722,13 @@ export default function Login() {
 
                   <button
                     type="button"
-                    onClick={() => setShowPass((previous) => !previous)}
+                    onClick={() =>
+                      setShowPass((previous) => !previous)
+                    }
                     aria-label={
                       showPass ? 'Hide password' : 'Show password'
                     }
                     aria-pressed={showPass}
-                    tabIndex={0}
                     className="
                       absolute right-4 top-1/2
                       -translate-y-1/2 rounded
@@ -719,7 +762,9 @@ export default function Login() {
 
             {/* Remember me */}
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="
+              flex items-center justify-between gap-3
+            ">
 
               <label className="
                 inline-flex cursor-pointer
@@ -730,9 +775,11 @@ export default function Login() {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(event) => {
-                    setRememberMe(event.target.checked);
+                    const checked = event.target.checked;
 
-                    if (!event.target.checked) {
+                    setRememberMe(checked);
+
+                    if (!checked) {
                       try {
                         localStorage.removeItem(REMEMBER_KEY);
                       } catch {
@@ -752,9 +799,7 @@ export default function Login() {
                 Remember my login
               </label>
 
-              <span className="
-                text-xs text-slate-400
-              ">
+              <span className="text-xs text-slate-400">
                 Don't share your password
               </span>
             </div>
@@ -803,12 +848,11 @@ export default function Login() {
             <Link
               to="/register"
               className="
-                font-bold text-red-600
+                rounded font-bold text-red-600
                 transition-colors hover:text-red-700
                 focus-visible:outline-none
                 focus-visible:ring-2
                 focus-visible:ring-red-500
-                rounded
               "
             >
               Create one
@@ -841,13 +885,12 @@ export default function Login() {
               className="
                 inline-flex items-center
                 justify-center gap-2
-                text-xl font-extrabold
+                rounded text-xl font-extrabold
                 text-red-600 transition-colors
                 hover:text-red-700
                 focus-visible:outline-none
                 focus-visible:ring-2
                 focus-visible:ring-red-500
-                rounded
               "
             >
               1514
@@ -882,6 +925,9 @@ export default function Login() {
               className="
                 text-xs font-medium text-slate-400
                 transition-colors hover:text-red-600
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-red-500
               "
             >
               ← Back to home
