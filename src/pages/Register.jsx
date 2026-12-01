@@ -1,11 +1,12 @@
-
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import axios from 'axios';
 
 import { useAuth } from '../context/AuthContext';
+import Loader from '../components/Loader';
+import { KENYAN_COUNTIES } from '../utils/constants';
 
 import {
   FiUser,
@@ -18,20 +19,91 @@ import {
   FiMapPin,
   FiActivity,
   FiHeart,
+  FiShield,
+  FiCheckCircle,
+  FiClock,
+  FiRefreshCw,
+  FiSearch,
+  FiX,
+  FiCheck,
+  FiAlertCircle,
+  FiZap,
 } from 'react-icons/fi';
 
-import Loader from '../components/Loader';
-import { KENYAN_COUNTIES } from '../utils/constants';
+const ROLES = [
+  {
+    value: 'patient',
+    label: 'Patient',
+    description: 'Request emergency medical services',
+    Icon: FiHeart,
+  },
+  {
+    value: 'emt',
+    label: 'EMT',
+    description: 'Respond to emergency situations',
+    Icon: FiActivity,
+  },
+];
+
+const PERKS = [
+  { icon: '🆘', text: 'One-tap SOS anywhere in Kenya' },
+  { icon: '🚑', text: 'Live ambulance tracking' },
+  { icon: '🤖', text: 'AI-powered triage support' },
+  { icon: '🕐', text: '24/7 emergency response' },
+];
+
+const PASSWORD_RULES = [
+  {
+    label: 'At least 8 characters',
+    test: (value) => value.length >= 8,
+  },
+  {
+    label: 'One uppercase letter',
+    test: (value) => /[A-Z]/.test(value),
+  },
+  {
+    label: 'One lowercase letter',
+    test: (value) => /[a-z]/.test(value),
+  },
+  {
+    label: 'One number',
+    test: (value) => /[0-9]/.test(value),
+  },
+  {
+    label: 'One special character',
+    test: (value) => /[^A-Za-z0-9]/.test(value),
+  },
+];
+
+const normalizeKenyanPhone = (value = '') => {
+  const phone = value.replace(/[\s()-]/g, '');
+
+  if (phone.startsWith('+254')) {
+    return `0${phone.slice(4)}`;
+  }
+
+  if (phone.startsWith('254')) {
+    return `0${phone.slice(3)}`;
+  }
+
+  return phone;
+};
 
 export default function Register() {
   const [showPass, setShowPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState('');
+
   const [registered, setRegistered] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState('');
+
   const [resending, setResending] = useState(false);
-  const [resent, setResent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  const [countySearch, setCountySearch] = useState('');
+  const [showCountyList, setShowCountyList] = useState(false);
 
   const { register: registerUser } = useAuth();
 
@@ -39,47 +111,149 @@ export default function Register() {
     register,
     handleSubmit,
     watch,
+    setValue,
+    setError,
+    clearErrors,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    mode: 'onTouched',
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      password: '',
+      confirmPassword: '',
+      address: {
+        county: '',
+      },
+    },
+  });
 
-  const password = watch('password');
+  const password = watch('password') || '';
+  const confirmPassword = watch('confirmPassword') || '';
+  const selectedCounty = watch('address.county') || '';
+  const phone = watch('phone') || '';
 
-  // =========================================================
-  // REGISTRATION SUBMISSION
-  // =========================================================
+  const passwordStrength = useMemo(() => {
+    const passed = PASSWORD_RULES.filter((rule) =>
+      rule.test(password)
+    ).length;
+
+    return {
+      score: passed,
+      percentage: (passed / PASSWORD_RULES.length) * 100,
+      label:
+        passed <= 2
+          ? 'Weak'
+          : passed <= 3
+            ? 'Fair'
+            : passed <= 4
+              ? 'Good'
+              : 'Strong',
+    };
+  }, [password]);
+
+  const filteredCounties = useMemo(() => {
+    return KENYAN_COUNTIES.filter((county) =>
+      county.toLowerCase().includes(countySearch.toLowerCase())
+    );
+  }, [countySearch]);
+
+  const selectCounty = (county) => {
+    setValue('address.county', county, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+
+    setCountySearch('');
+    setShowCountyList(false);
+  };
+
+  const validatePhone = (value) => {
+    const normalized = normalizeKenyanPhone(value);
+
+    return (
+      /^0[17][0-9]{8}$/.test(normalized) ||
+      'Enter a valid Kenyan mobile number'
+    );
+  };
 
   const onSubmit = async (data) => {
     if (!selectedRole) {
-      toast.error('Please select your account type to continue.');
+      toast.error('Please select your account type.');
+      return;
+    }
+
+    if (!selectedCounty) {
+      setError('address.county', {
+        type: 'manual',
+        message: 'Please select your county',
+      });
+
+      toast.error('Please select your county.');
       return;
     }
 
     setLoading(true);
 
     try {
-      await registerUser({
+      const normalizedData = {
         ...data,
+        phone: normalizeKenyanPhone(data.phone),
         role: selectedRole,
+      };
+
+      delete normalizedData.confirmPassword;
+
+      await registerUser(normalizedData);
+
+      setRegisteredEmail(data.email.trim());
+      setRegistered(true);
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
       });
 
-      setRegisteredEmail(data.email);
-      setRegistered(true);
+      toast.success('Account created successfully!');
     } catch (err) {
-      toast.error(
+      const message =
         err.response?.data?.message ||
-        'Registration failed. Please try again.'
-      );
+        'Registration failed. Please try again.';
+
+      toast.error(message);
+
+      // Handle backend field validation errors if provided.
+      const backendErrors = err.response?.data?.errors;
+
+      if (backendErrors && typeof backendErrors === 'object') {
+        Object.entries(backendErrors).forEach(([field, error]) => {
+          if (typeof error === 'string') {
+            setError(field, {
+              type: 'server',
+              message: error,
+            });
+          }
+        });
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  // =========================================================
-  // RESEND VERIFICATION EMAIL
-  // =========================================================
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+
+    const timer = setTimeout(() => {
+      setResendCooldown((previous) => previous - 1);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   const handleResend = async () => {
-    if (resending || resent) return;
+    if (resending || resendCooldown > 0) return;
 
     setResending(true);
 
@@ -89,836 +263,738 @@ export default function Register() {
         { email: registeredEmail }
       );
 
-      setResent(true);
+      setResendCooldown(60);
 
-      toast.success(
-        'Verification email resent! Check your inbox.'
+      toast.success('Verification email sent! Check your inbox.');
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+        'Failed to resend verification email. Please try again.'
       );
-    } catch {
-      toast.error('Failed to resend. Please try again.');
     } finally {
       setResending(false);
     }
   };
 
-  // =========================================================
-  // REGISTRATION BENEFITS
-  // =========================================================
-
-  const perks = [
-    { icon: '🆘', text: 'One-tap SOS anywhere in Kenya' },
-    { icon: '🚑', text: 'Live ambulance tracking' },
-    { icon: '🤖', text: 'AI triage support' },
-    { icon: '🕐', text: '24/7 emergency response' },
-  ];
-
-  // =========================================================
-  // ACCOUNT TYPE OPTIONS
-  // =========================================================
-
-  const roles = [
-    {
-      value: 'patient',
-      icon: FiHeart,
-      label: 'Patient',
-      description: 'Request emergency services',
-    },
-    {
-      value: 'emt',
-      icon: FiActivity,
-      label: 'EMT',
-      description: 'Respond to emergencies',
-    },
-  ];
-
-  // =========================================================
-  // EMAIL VERIFICATION SCREEN
-  // =========================================================
+  const inputClass = (error, extra = '') => `
+    w-full rounded-xl border bg-white
+    py-3 text-sm text-slate-900
+    placeholder:text-slate-400
+    outline-none transition-all
+    focus:ring-4 focus:ring-red-500/10
+    ${
+      error
+        ? 'border-red-400 focus:border-red-500'
+        : 'border-slate-200 focus:border-red-500 hover:border-slate-300'
+    }
+    ${extra}
+  `;
 
   if (registered) {
     return (
       <div className="
-        flex min-h-screen w-full
-        items-center justify-center
-        bg-white px-5 py-12
+        flex min-h-screen items-center justify-center
+        bg-slate-50 px-5 py-12
       ">
-        <div className="w-full max-w-md text-center">
-
-          {/* Verification icon */}
+        <div className="w-full max-w-md">
 
           <div className="
-            mx-auto mb-6 flex h-20 w-20
-            items-center justify-center
-            rounded-full border border-red-200
-            bg-red-50
+            rounded-3xl border border-slate-200
+            bg-white p-7 shadow-xl shadow-slate-200/50
+            sm:p-10
           ">
-            <FiMail
-              size={30}
-              className="text-red-600"
-            />
-          </div>
 
-          {/* Heading */}
-
-          <h1 className="
-            mb-3 font-display
-            text-4xl tracking-tight
-            text-slate-950 sm:text-5xl
-          ">
-            CHECK YOUR EMAIL
-          </h1>
-
-          <p className="
-            mb-2 text-sm text-slate-500
-          ">
-            We sent a verification link to
-          </p>
-
-          <p className="
-            mb-6 break-all text-sm
-            font-bold text-slate-900
-          ">
-            {registeredEmail}
-          </p>
-
-          <p className="
-            mb-8 text-sm leading-relaxed
-            text-slate-600
-          ">
-            Click the link in the email to verify your
-            account and access the dashboard. The link
-            expires in{' '}
-            <span className="font-bold text-slate-900">
-              24 hours
-            </span>.
-          </p>
-
-          {/* Resend verification */}
-
-          <div className="
-            mb-7 space-y-3
-            rounded-2xl border border-slate-200
-            bg-slate-50 p-5 text-left
-          ">
-            <p className="
-              text-sm font-bold text-slate-900
-            ">
-              Didn't get the email?
-            </p>
-
-            <p className="
-              text-xs leading-relaxed
-              text-slate-500
-            ">
-              Check your spam/junk folder first.
-            </p>
-
-            {resent ? (
-              <p className="
-                flex items-center gap-2
-                text-xs font-semibold text-green-700
+            <Link
+              to="/"
+              className="mb-10 flex items-center justify-center gap-3"
+            >
+              <div className="
+                flex h-11 w-11 items-center justify-center
+                rounded-xl bg-red-600 text-white
+                font-display font-bold shadow-lg shadow-red-600/20
               ">
-                <span aria-hidden="true">✓</span>
-                New link sent — check your inbox.
+                EMS
+              </div>
+
+              <div className="text-left">
+                <p className="font-bold text-slate-900">EMS Kenya</p>
+                <p className="text-xs text-slate-500">Emergency System</p>
+              </div>
+            </Link>
+
+            <div className="
+              mx-auto mb-7 flex h-20 w-20
+              items-center justify-center rounded-full
+              border border-green-200 bg-green-50
+            ">
+              <FiCheckCircle size={34} className="text-green-600" />
+            </div>
+
+            <div className="text-center">
+              <span className="
+                text-xs font-bold uppercase tracking-widest
+                text-green-600
+              ">
+                Registration successful
+              </span>
+
+              <h1 className="
+                mt-3 font-display text-3xl
+                tracking-tight text-slate-950 sm:text-4xl
+              ">
+                CHECK YOUR EMAIL
+              </h1>
+
+              <p className="mt-4 text-sm leading-relaxed text-slate-500">
+                We've sent a verification link to:
               </p>
-            ) : (
+
+              <p className="
+                mt-2 break-all text-sm font-bold
+                text-slate-900
+              ">
+                {registeredEmail}
+              </p>
+
+              <p className="
+                mt-5 text-sm leading-relaxed text-slate-600
+              ">
+                Verify your email address to activate your account
+                and access the EMS Kenya platform.
+              </p>
+            </div>
+
+            <div className="
+              mt-7 rounded-2xl border border-blue-100
+              bg-blue-50 p-4
+            ">
+              <div className="flex items-start gap-3">
+                <FiClock className="mt-0.5 text-blue-600" size={18} />
+
+                <div>
+                  <p className="text-sm font-bold text-blue-900">
+                    Verification link
+                  </p>
+
+                  <p className="
+                    mt-1 text-xs leading-relaxed text-blue-700
+                  ">
+                    Your verification link expires in 24 hours.
+                    Please check your spam or junk folder if you
+                    cannot find the email.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="
+              mt-6 rounded-2xl border border-slate-200
+              bg-slate-50 p-5
+            ">
+              <p className="text-sm font-bold text-slate-900">
+                Didn't receive the email?
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                You can request another verification email.
+              </p>
+
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={resending}
+                disabled={resending || resendCooldown > 0}
                 className="
-                  text-xs font-bold
-                  text-red-600 underline
-                  transition-colors
-                  hover:text-red-700
-                  disabled:cursor-not-allowed
-                  disabled:opacity-50
+                  mt-4 flex w-full items-center
+                  justify-center gap-2 rounded-xl
+                  border border-slate-200 bg-white
+                  px-4 py-3 text-sm font-bold
+                  text-red-600 transition-all
+                  hover:border-red-200 hover:bg-red-50
+                  disabled:cursor-not-allowed disabled:opacity-50
                 "
               >
+                <FiRefreshCw
+                  size={15}
+                  className={resending ? 'animate-spin' : ''}
+                />
+
                 {resending
-                  ? 'Sending...'
-                  : 'Resend verification email'}
+                  ? 'Sending email...'
+                  : resendCooldown > 0
+                    ? `Try again in ${resendCooldown}s`
+                    : 'Resend verification email'}
               </button>
-            )}
+            </div>
+
+            <Link
+              to="/login"
+              className="
+                mt-7 flex items-center justify-center
+                gap-2 text-sm font-bold text-slate-500
+                transition-colors hover:text-red-600
+              "
+            >
+              <FiArrowRight className="rotate-180" size={16} />
+              Back to sign in
+            </Link>
           </div>
 
-          {/* Back to login */}
-
-          <Link
-            to="/login"
-            className="
-              inline-flex items-center
-              justify-center gap-2
-              text-sm font-semibold
-              text-slate-500
-              transition-colors
-              hover:text-red-600
-            "
-          >
-            <span aria-hidden="true">←</span>
-            Back to sign in
-          </Link>
+          <p className="
+            mt-6 text-center text-xs text-slate-400
+          ">
+            © {new Date().getFullYear()} EMS Kenya. All rights reserved.
+          </p>
         </div>
       </div>
     );
   }
 
-  // =========================================================
-  // REGISTRATION PAGE
-  // =========================================================
-
   return (
     <div className="
       flex min-h-screen w-full
-      overflow-hidden bg-white
-      text-slate-800
+      overflow-hidden bg-white text-slate-800
     ">
 
-      {/* =====================================================
-          LEFT PANEL — DESKTOP
-      ===================================================== */}
+      {/* =================================================
+          LEFT BRANDING PANEL
+      ================================================= */}
 
-      <div className="
-        relative hidden w-5/12
-        flex-col overflow-hidden
-        border-r border-slate-200
-        bg-slate-50 p-10
-        lg:flex xl:p-12
+      <aside className="
+        relative hidden w-[42%] flex-col
+        overflow-hidden border-r border-slate-200
+        bg-slate-50 p-10 lg:flex xl:p-14
       ">
-
-        {/* Background grid */}
 
         <div
           aria-hidden="true"
-          className="
-            pointer-events-none absolute inset-0
-            opacity-[0.035]
-          "
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage: `
               linear-gradient(rgba(220,38,38,1) 1px, transparent 1px),
               linear-gradient(90deg, rgba(220,38,38,1) 1px, transparent 1px)
             `,
-            backgroundSize: '50px 50px',
+            backgroundSize: '48px 48px',
           }}
         />
 
-        {/* Decorative glow */}
-
         <div
           aria-hidden="true"
           className="
-            pointer-events-none absolute
-            left-1/2 top-1/3
-            h-80 w-80
-            -translate-x-1/2
-            -translate-y-1/2
-            rounded-full bg-red-100
-            opacity-70 blur-3xl
+            pointer-events-none absolute -right-32
+            top-1/4 h-96 w-96 rounded-full
+            bg-red-100 blur-3xl opacity-70
           "
         />
 
-        <div
-          aria-hidden="true"
-          className="
-            pointer-events-none absolute
-            bottom-12 right-0
-            h-48 w-48
-            rounded-full bg-red-100
-            opacity-60 blur-3xl
-          "
-        />
+        {/* BRAND */}
 
-        {/* =================================================
-            BRAND
-        ================================================= */}
-
-        <Link
-          to="/"
-          className="
-            relative flex w-fit
-            items-center gap-3
-          "
-        >
+        <Link to="/" className="relative flex w-fit items-center gap-3">
           <div className="
-            flex h-11 w-11
-            items-center justify-center
-            rounded-xl bg-red-600
-            shadow-lg shadow-red-600/20
+            flex h-12 w-12 items-center justify-center
+            rounded-xl bg-red-600 text-white
+            font-display font-bold shadow-lg shadow-red-600/20
           ">
-            <span className="
-              font-display text-sm
-              font-bold tracking-wider text-white
-            ">
-              EMS
-            </span>
+            EMS
           </div>
 
           <div>
-            <div className="
-              text-sm font-bold leading-tight
-              text-slate-900
-            ">
+            <p className="text-sm font-bold text-slate-900">
               EMS Kenya
-            </div>
+            </p>
 
-            <div className="
-              mt-0.5 text-xs text-slate-500
-            ">
-              Emergency System
-            </div>
+            <p className="text-xs text-slate-500">
+              Emergency Medical System
+            </p>
           </div>
         </Link>
 
-        {/* =================================================
-            HERO CONTENT
-        ================================================= */}
+        {/* HERO */}
 
-        <div className="
-          relative mt-14 space-y-7
-        ">
-
-          {/* Network badge */}
+        <div className="relative mt-auto mb-auto space-y-8 pt-20">
 
           <div className="
-            inline-flex w-fit items-center
-            gap-2 rounded-full
-            border border-red-200
+            inline-flex items-center gap-2
+            rounded-full border border-red-200
             bg-red-50 px-3 py-2
           ">
             <span className="
-              h-2 w-2 rounded-full
-              bg-red-600 animate-pulse
+              h-2 w-2 rounded-full bg-red-600 animate-pulse
             " />
 
             <span className="
               text-xs font-bold uppercase
-              tracking-wider text-red-700
+              tracking-widest text-red-700
             ">
               Join the Network
             </span>
           </div>
 
-          {/* Heading */}
+          <div>
+            <h2 className="
+              font-display text-4xl
+              leading-tight tracking-tight
+              text-slate-950 xl:text-6xl
+            ">
+              BE READY.
+              <span className="block text-red-600">
+                SAVE LIVES.
+              </span>
+            </h2>
 
-          <h2 className="
-            font-display text-4xl
-            leading-[1.05] tracking-tight
-            text-slate-950
-            xl:text-5xl
-          ">
-            JOIN{' '}
-            <span className="text-red-600">
-              EMS KENYA
-            </span>
-          </h2>
+            <p className="
+              mt-6 max-w-sm text-sm
+              leading-relaxed text-slate-600
+            ">
+              Join Kenya's emergency medical response network.
+              Create your account and access essential emergency
+              services when every second matters.
+            </p>
+          </div>
 
-          {/* Description */}
+          {/* BENEFITS */}
 
-          <p className="
-            max-w-sm text-sm
-            leading-relaxed text-slate-600
-          ">
-            Create your emergency profile in seconds
-            and get instant access to life-saving services.
-          </p>
-
-          {/* Benefits */}
-
-          <ul className="space-y-4 pt-2">
-            {perks.map(({ icon, text }) => (
-              <li
-                key={text}
-                className="
-                  flex items-center gap-3
-                  text-sm text-slate-600
-                "
+          <div className="space-y-4">
+            {PERKS.map((perk) => (
+              <div
+                key={perk.text}
+                className="flex items-center gap-4"
               >
-                <span className="
-                  flex h-9 w-9 shrink-0
-                  items-center justify-center
-                  rounded-xl border border-slate-200
-                  bg-white text-base shadow-sm
+                <div className="
+                  flex h-10 w-10 shrink-0 items-center
+                  justify-center rounded-xl border
+                  border-slate-200 bg-white shadow-sm text-lg
                 ">
-                  {icon}
-                </span>
+                  {perk.icon}
+                </div>
 
-                <span>{text}</span>
-              </li>
+                <p className="text-sm font-medium text-slate-600">
+                  {perk.text}
+                </p>
+              </div>
             ))}
-          </ul>
+          </div>
+
+          {/* TRUST CARD */}
+
+          <div className="
+            flex items-center gap-3 rounded-2xl
+            border border-green-200 bg-green-50 p-4
+          ">
+            <FiShield size={22} className="shrink-0 text-green-600" />
+
+            <div>
+              <p className="text-sm font-bold text-green-900">
+                Your safety matters
+              </p>
+
+              <p className="mt-1 text-xs text-green-700">
+                Your account information is handled with care.
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* =================================================
-            LEFT PANEL FOOTER
-        ================================================= */}
+        {/* FOOTER */}
 
         <div className="
-          relative mt-auto flex
-          items-center justify-between
-          gap-3 border-t border-slate-200
-          pt-8
+          relative flex items-center justify-between
+          gap-3 border-t border-slate-200 pt-7
         ">
-          <p className="
-            text-xs text-slate-500
-          ">
-            Regulated by KMPDC
+          <p className="text-xs text-slate-500">
+            EMS Kenya
           </p>
 
-          <p className="
-            text-xs text-slate-500
-          ">
-            24/7 Emergency System
+          <p className="text-xs text-slate-500">
+            24/7 Emergency Support
           </p>
         </div>
-      </div>
+      </aside>
 
-      {/* =====================================================
-          RIGHT PANEL — REGISTRATION FORM
-      ===================================================== */}
+      {/* =================================================
+          REGISTRATION FORM PANEL
+      ================================================= */}
 
-      <div className="
-        flex flex-1 items-start
-        justify-center overflow-y-auto
-        bg-white px-5 py-8
-        sm:px-8 sm:py-10
-        lg:px-10 lg:py-12
+      <main className="
+        flex flex-1 items-start justify-center
+        overflow-y-auto bg-white px-5 py-8
+        sm:px-8 sm:py-12 lg:px-12
       ">
 
-        <div className="
-          w-full max-w-lg
-        ">
+        <div className="w-full max-w-xl">
 
-          {/* =================================================
-              MOBILE BRAND
-          ================================================= */}
+          {/* MOBILE BRAND */}
 
           <Link
             to="/"
-            className="
-              mb-9 flex w-fit
-              items-center gap-3 lg:hidden
-            "
+            className="mb-10 flex w-fit items-center gap-3 lg:hidden"
           >
             <div className="
-              flex h-10 w-10
-              items-center justify-center
-              rounded-xl bg-red-600
-              shadow-md shadow-red-600/20
+              flex h-11 w-11 items-center justify-center
+              rounded-xl bg-red-600 text-white font-bold
             ">
-              <span className="
-                font-display text-xs
-                font-bold tracking-wider text-white
-              ">
-                EMS
-              </span>
+              EMS
             </div>
 
             <div>
-              <div className="
-                text-sm font-bold text-slate-900
-              ">
+              <p className="text-sm font-bold text-slate-900">
                 EMS Kenya
-              </div>
+              </p>
 
-              <div className="
-                text-xs text-slate-500
-              ">
-                Emergency System
-              </div>
+              <p className="text-xs text-slate-500">
+                Emergency Medical System
+              </p>
             </div>
           </Link>
 
-          {/* =================================================
-              FORM HEADING
-          ================================================= */}
+          {/* HEADING */}
 
           <div className="mb-8">
+            <div className="
+              mb-3 flex items-center gap-2
+              text-xs font-bold uppercase
+              tracking-widest text-red-600
+            ">
+              <FiZap size={14} />
+              Get started today
+            </div>
+
             <h1 className="
-              mb-2 font-display
-              text-4xl tracking-tight
-              text-slate-950 sm:text-5xl
+              font-display text-4xl
+              tracking-tight text-slate-950 sm:text-5xl
             ">
               CREATE ACCOUNT
             </h1>
 
-            <p className="
-              text-sm text-slate-500
-            ">
-              Fill in your details to get started
+            <p className="mt-3 text-sm text-slate-500">
+              Enter your details to join the EMS Kenya network.
             </p>
           </div>
 
-          {/* =================================================
-              REGISTRATION FORM
-          ================================================= */}
+          {/* FORM */}
 
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-5"
             noValidate
+            className="space-y-5"
           >
 
-            {/* =================================================
-                NAME ROW
-            ================================================= */}
+            {/* NAME */}
 
-            <div className="
-              grid grid-cols-1 gap-4
-              sm:grid-cols-2
-            ">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-              {/* FIRST NAME */}
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="firstName"
-                  className="
-                    block text-sm font-bold
-                    text-slate-800
-                  "
-                >
-                  First Name
-                </label>
-
-                <div className="relative">
-                  <FiUser
-                    aria-hidden="true"
+              {[
+                {
+                  name: 'firstName',
+                  label: 'First Name',
+                  placeholder: 'John',
+                  autoComplete: 'given-name',
+                },
+                {
+                  name: 'lastName',
+                  label: 'Last Name',
+                  placeholder: 'Doe',
+                  autoComplete: 'family-name',
+                },
+              ].map((field) => (
+                <div key={field.name}>
+                  <label
+                    htmlFor={field.name}
                     className="
-                      absolute left-3.5 top-1/2
-                      -translate-y-1/2
-                      text-slate-400
+                      mb-2 block text-sm font-bold text-slate-800
                     "
-                    size={16}
-                  />
-
-                  <input
-                    id="firstName"
-                    type="text"
-                    autoComplete="given-name"
-                    placeholder="First name"
-                    aria-invalid={Boolean(errors.firstName)}
-                    {...register('firstName', {
-                      required: 'First name is required',
-                    })}
-                    className={`
-                      ems-input w-full pl-10
-                      transition-colors
-                      ${
-                        errors.firstName
-                          ? 'border-red-500 focus:border-red-600'
-                          : ''
-                      }
-                    `}
-                  />
-                </div>
-
-                {errors.firstName && (
-                  <p
-                    role="alert"
-                    className="text-xs text-red-600"
                   >
-                    {errors.firstName.message}
-                  </p>
-                )}
-              </div>
+                    {field.label}
+                  </label>
 
-              {/* LAST NAME */}
+                  <div className="relative">
+                    <FiUser className="
+                      absolute left-4 top-1/2
+                      -translate-y-1/2 text-slate-400
+                    " />
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="lastName"
-                  className="
-                    block text-sm font-bold
-                    text-slate-800
-                  "
-                >
-                  Last Name
-                </label>
+                    <input
+                      id={field.name}
+                      type="text"
+                      placeholder={field.placeholder}
+                      autoComplete={field.autoComplete}
+                      aria-invalid={Boolean(errors[field.name])}
+                      {...register(field.name, {
+                        required: `${field.label} is required`,
+                        minLength: {
+                          value: 2,
+                          message: `${field.label} must contain at least 2 characters`,
+                        },
+                        validate: (value) =>
+                          value.trim().length >= 2 ||
+                          `${field.label} cannot contain only spaces`,
+                      })}
+                      className={inputClass(
+                        errors[field.name],
+                        'pl-11 pr-4'
+                      )}
+                    />
+                  </div>
 
-                <div className="relative">
-                  <FiUser
-                    aria-hidden="true"
-                    className="
-                      absolute left-3.5 top-1/2
-                      -translate-y-1/2
-                      text-slate-400
-                    "
-                    size={16}
-                  />
-
-                  <input
-                    id="lastName"
-                    type="text"
-                    autoComplete="family-name"
-                    placeholder="Last name"
-                    aria-invalid={Boolean(errors.lastName)}
-                    {...register('lastName', {
-                      required: 'Last name is required',
-                    })}
-                    className={`
-                      ems-input w-full pl-10
-                      transition-colors
-                      ${
-                        errors.lastName
-                          ? 'border-red-500 focus:border-red-600'
-                          : ''
-                      }
-                    `}
-                  />
+                  {errors[field.name] && (
+                    <p role="alert" className="mt-1.5 text-xs text-red-600">
+                      {errors[field.name].message}
+                    </p>
+                  )}
                 </div>
-
-                {errors.lastName && (
-                  <p
-                    role="alert"
-                    className="text-xs text-red-600"
-                  >
-                    {errors.lastName.message}
-                  </p>
-                )}
-              </div>
+              ))}
             </div>
 
-            {/* =================================================
-                EMAIL
-            ================================================= */}
+            {/* EMAIL */}
 
-            <div className="space-y-2">
+            <div>
               <label
-                htmlFor="register-email"
-                className="
-                  block text-sm font-bold
-                  text-slate-800
-                "
+                htmlFor="email"
+                className="mb-2 block text-sm font-bold text-slate-800"
               >
                 Email Address
               </label>
 
               <div className="relative">
-                <FiMail
-                  aria-hidden="true"
-                  className="
-                    absolute left-4 top-1/2
-                    -translate-y-1/2
-                    text-slate-400
-                  "
-                  size={16}
-                />
+                <FiMail className="
+                  absolute left-4 top-1/2
+                  -translate-y-1/2 text-slate-400
+                " />
 
                 <input
-                  id="register-email"
+                  id="email"
                   type="email"
-                  autoComplete="email"
                   placeholder="you@example.com"
+                  autoComplete="email"
                   aria-invalid={Boolean(errors.email)}
                   {...register('email', {
-                    required: 'Email is required',
+                    required: 'Email address is required',
                     pattern: {
-                      value: /^\S+@\S+\.\S+$/,
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
                       message: 'Enter a valid email address',
                     },
+                    setValueAs: (value) => value.trim().toLowerCase(),
                   })}
-                  className={`
-                    ems-input w-full pl-11
-                    transition-colors
-                    ${
-                      errors.email
-                        ? 'border-red-500 focus:border-red-600'
-                        : ''
-                    }
-                  `}
+                  className={inputClass(errors.email, 'pl-11 pr-4')}
                 />
               </div>
 
               {errors.email && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-600"
-                >
+                <p role="alert" className="mt-1.5 text-xs text-red-600">
                   {errors.email.message}
                 </p>
               )}
             </div>
 
-            {/* =================================================
-                PHONE NUMBER
-            ================================================= */}
+            {/* PHONE */}
 
-            <div className="space-y-2">
+            <div>
               <label
-                htmlFor="register-phone"
-                className="
-                  block text-sm font-bold
-                  text-slate-800
-                "
+                htmlFor="phone"
+                className="mb-2 block text-sm font-bold text-slate-800"
               >
                 Phone Number
               </label>
 
               <div className="relative">
-                <FiPhone
-                  aria-hidden="true"
-                  className="
-                    absolute left-4 top-1/2
-                    -translate-y-1/2
-                    text-slate-400
-                  "
-                  size={16}
-                />
+                <FiPhone className="
+                  absolute left-4 top-1/2
+                  -translate-y-1/2 text-slate-400
+                " />
 
                 <input
-                  id="register-phone"
+                  id="phone"
                   type="tel"
+                  placeholder="0712345678 or +254712345678"
                   autoComplete="tel"
-                  placeholder="0712345678"
                   aria-invalid={Boolean(errors.phone)}
                   {...register('phone', {
                     required: 'Phone number is required',
-                    pattern: {
-                      value: /^0[0-9]{9}$/,
-                      message:
-                        'Enter a valid Kenyan number (e.g. 0712345678)',
-                    },
+                    validate: validatePhone,
                   })}
-                  className={`
-                    ems-input w-full pl-11
-                    transition-colors
-                    ${
-                      errors.phone
-                        ? 'border-red-500 focus:border-red-600'
-                        : ''
-                    }
-                  `}
+                  className={inputClass(errors.phone, 'pl-11 pr-4')}
                 />
               </div>
 
               {errors.phone && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-600"
-                >
+                <p role="alert" className="mt-1.5 text-xs text-red-600">
                   {errors.phone.message}
                 </p>
               )}
+
+              <p className="mt-1.5 text-xs text-slate-400">
+                Kenyan mobile numbers are supported.
+              </p>
             </div>
 
-            {/* =================================================
-                COUNTY
-            ================================================= */}
+            {/* COUNTY */}
 
-            <div className="space-y-2">
+            <div className="relative">
               <label
-                htmlFor="register-county"
-                className="
-                  block text-sm font-bold
-                  text-slate-800
-                "
+                htmlFor="county-search"
+                className="mb-2 block text-sm font-bold text-slate-800"
               >
                 County
               </label>
 
               <div className="relative">
-                <FiMapPin
-                  aria-hidden="true"
-                  className="
-                    pointer-events-none
-                    absolute left-4 top-1/2
-                    -translate-y-1/2
-                    text-slate-400
-                  "
-                  size={16}
+                <FiMapPin className="
+                  absolute left-4 top-1/2
+                  -translate-y-1/2 text-slate-400
+                " />
+
+                <input
+                  id="county-search"
+                  type="text"
+                  value={showCountyList ? countySearch : selectedCounty}
+                  placeholder="Search or select your county"
+                  autoComplete="off"
+                  onFocus={() => {
+                    setCountySearch('');
+                    setShowCountyList(true);
+                  }}
+                  onChange={(e) => {
+                    setCountySearch(e.target.value);
+                    setShowCountyList(true);
+
+                    if (selectedCounty) {
+                      setValue('address.county', '', {
+                        shouldValidate: true,
+                      });
+                    }
+                  }}
+                  className={inputClass(
+                    errors.address?.county,
+                    'pl-11 pr-11'
+                  )}
+                  role="combobox"
+                  aria-expanded={showCountyList}
+                  aria-controls="county-options"
+                  aria-autocomplete="list"
                 />
 
-                <select
-                  id="register-county"
-                  autoComplete="address-level1"
-                  {...register('address.county')}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCountyList((previous) => !previous);
+                    setCountySearch('');
+                  }}
                   className="
-                    ems-input w-full
-                    cursor-pointer appearance-none
-                    pl-11 pr-4
+                    absolute right-4 top-1/2
+                    -translate-y-1/2 text-slate-400
                   "
+                  aria-label="Toggle county list"
                 >
-                  <option value="">
-                    Select your county
-                  </option>
-
-                  {KENYAN_COUNTIES.map((county) => (
-                    <option
-                      key={county}
-                      value={county}
-                    >
-                      {county}
-                    </option>
-                  ))}
-                </select>
+                  {showCountyList ? <FiX /> : <FiSearch />}
+                </button>
               </div>
+
+              {showCountyList && (
+                <div
+                  id="county-options"
+                  className="
+                    absolute z-30 mt-2 max-h-52
+                    w-full overflow-y-auto
+                    rounded-xl border border-slate-200
+                    bg-white p-2 shadow-xl
+                  "
+                  role="listbox"
+                >
+                  {filteredCounties.length > 0 ? (
+                    filteredCounties.map((county) => (
+                      <button
+                        type="button"
+                        key={county}
+                        role="option"
+                        aria-selected={selectedCounty === county}
+                        onClick={() => selectCounty(county)}
+                        className="
+                          flex w-full items-center justify-between
+                          rounded-lg px-3 py-2.5 text-left
+                          text-sm text-slate-700
+                          hover:bg-red-50 hover:text-red-700
+                        "
+                      >
+                        {county}
+
+                        {selectedCounty === county && (
+                          <FiCheck className="text-red-600" />
+                        )}
+                      </button>
+                    ))
+                  ) : (
+                    <p className="p-4 text-center text-xs text-slate-500">
+                      No counties found.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {errors.address?.county && (
+                <p role="alert" className="mt-1.5 text-xs text-red-600">
+                  {errors.address.county.message}
+                </p>
+              )}
             </div>
 
-            {/* =================================================
-                ACCOUNT TYPE
-            ================================================= */}
+            {/* ACCOUNT ROLE */}
 
-            <div className="space-y-3">
+            <div>
               <label className="
-                block text-sm font-bold
-                text-slate-800
+                mb-3 block text-sm font-bold text-slate-800
               ">
-                Account Type
+                Choose Your Account Type
               </label>
 
-              <div className="
-                grid grid-cols-2 gap-3
-              ">
-                {roles.map((role) => {
-                  const Icon = role.icon;
-                  const isSelected =
-                    selectedRole === role.value;
+              <div className="grid grid-cols-2 gap-3">
+                {ROLES.map(({ value, label, description, Icon }) => {
+                  const active = selectedRole === value;
 
                   return (
                     <button
-                      key={role.value}
+                      key={value}
                       type="button"
-                      onClick={() => setSelectedRole(role.value)}
-                      aria-pressed={isSelected}
+                      onClick={() => {
+                        setSelectedRole(value);
+                        clearErrors('role');
+                      }}
+                      aria-pressed={active}
                       className={`
-                        flex min-w-0
-                        flex-col items-center
-                        gap-2 rounded-xl
-                        border p-4 text-center
+                        relative flex flex-col items-center
+                        rounded-2xl border p-4 text-center
                         transition-all duration-200
-                        focus:outline-none
-                        focus-visible:ring-2
-                        focus-visible:ring-red-500
-                        focus-visible:ring-offset-2
                         ${
-                          isSelected
-                            ? 'border-red-500 bg-red-50 text-red-700 shadow-sm'
-                            : 'border-slate-200 bg-white text-slate-600 hover:border-red-300 hover:bg-red-50/50'
+                          active
+                            ? 'border-red-500 bg-red-50 shadow-md shadow-red-100'
+                            : 'border-slate-200 bg-white hover:border-red-200 hover:bg-red-50/30'
                         }
                       `}
                     >
+                      {active && (
+                        <span className="
+                          absolute right-3 top-3
+                          flex h-5 w-5 items-center justify-center
+                          rounded-full bg-red-600 text-white
+                        ">
+                          <FiCheck size={12} />
+                        </span>
+                      )}
+
                       <Icon
-                        size={22}
-                        className={
-                          isSelected
-                            ? 'text-red-600'
-                            : 'text-slate-500'
-                        }
+                        size={24}
+                        className={active ? 'text-red-600' : 'text-slate-400'}
                       />
 
                       <span className="
-                        text-xs font-extrabold
-                        uppercase tracking-wide
+                        mt-3 text-xs font-extrabold
+                        uppercase tracking-wider text-slate-900
                       ">
-                        {role.label}
+                        {label}
                       </span>
 
                       <span className="
-                        text-xs leading-relaxed
-                        text-slate-500
+                        mt-1 text-xs leading-relaxed text-slate-500
                       ">
-                        {role.description}
+                        {description}
                       </span>
                     </button>
                   );
@@ -926,153 +1002,177 @@ export default function Register() {
               </div>
 
               {!selectedRole && (
-                <p className="
-                  text-xs text-slate-500
-                ">
-                  Select the role that best describes you.
+                <p className="mt-2 text-xs text-slate-400">
+                  Select an account type to continue.
                 </p>
+              )}
+
+              {selectedRole === 'emt' && (
+                <div className="
+                  mt-3 flex gap-2 rounded-xl
+                  border border-blue-100 bg-blue-50 p-3
+                ">
+                  <FiShield className="mt-0.5 shrink-0 text-blue-600" />
+
+                  <p className="text-xs leading-relaxed text-blue-700">
+                    EMT accounts may require additional verification
+                    and administrative approval before accessing
+                    emergency response operations.
+                  </p>
+                </div>
               )}
             </div>
 
-            {/* =================================================
-                PASSWORD
-            ================================================= */}
+            {/* PASSWORD */}
 
-            <div className="space-y-2">
+            <div>
               <label
-                htmlFor="register-password"
-                className="
-                  block text-sm font-bold
-                  text-slate-800
-                "
+                htmlFor="password"
+                className="mb-2 block text-sm font-bold text-slate-800"
               >
                 Password
               </label>
 
               <div className="relative">
-                <FiLock
-                  aria-hidden="true"
-                  className="
-                    absolute left-4 top-1/2
-                    -translate-y-1/2
-                    text-slate-400
-                  "
-                  size={16}
-                />
+                <FiLock className="
+                  absolute left-4 top-1/2
+                  -translate-y-1/2 text-slate-400
+                " />
 
                 <input
-                  id="register-password"
+                  id="password"
                   type={showPass ? 'text' : 'password'}
+                  placeholder="Create a strong password"
                   autoComplete="new-password"
-                  placeholder="Min. 8 characters"
                   aria-invalid={Boolean(errors.password)}
                   {...register('password', {
                     required: 'Password is required',
-                    minLength: {
-                      value: 8,
-                      message:
-                        'Password must be at least 8 characters',
-                    },
+                    validate: (value) =>
+                      PASSWORD_RULES.every((rule) => rule.test(value)) ||
+                      'Please meet all password requirements',
                   })}
-                  className={`
-                    ems-input w-full
-                    pl-11 pr-12
-                    transition-colors
-                    ${
-                      errors.password
-                        ? 'border-red-500 focus:border-red-600'
-                        : ''
-                    }
-                  `}
+                  className={inputClass(errors.password, 'pl-11 pr-12')}
                 />
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setShowPass((previous) => !previous)
-                  }
-                  aria-label={
-                    showPass ? 'Hide password' : 'Show password'
-                  }
+                  onClick={() => setShowPass((previous) => !previous)}
+                  aria-label={showPass ? 'Hide password' : 'Show password'}
                   className="
                     absolute right-4 top-1/2
-                    -translate-y-1/2
-                    rounded text-slate-400
-                    transition-colors
+                    -translate-y-1/2 text-slate-400
                     hover:text-slate-800
-                    focus:outline-none
-                    focus-visible:ring-2
-                    focus-visible:ring-red-500
                   "
                 >
-                  {showPass ? (
-                    <FiEyeOff size={16} />
-                  ) : (
-                    <FiEye size={16} />
-                  )}
+                  {showPass ? <FiEyeOff size={17} /> : <FiEye size={17} />}
                 </button>
               </div>
 
+              {password && (
+                <div className="mt-3 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-500">
+                      Password strength
+                    </span>
+
+                    <span className={`
+                      text-xs font-bold
+                      ${
+                        passwordStrength.score <= 2
+                          ? 'text-red-600'
+                          : passwordStrength.score <= 3
+                            ? 'text-amber-600'
+                            : 'text-green-600'
+                      }
+                    `}>
+                      {passwordStrength.label}
+                    </span>
+                  </div>
+
+                  <div className="
+                    h-1.5 overflow-hidden rounded-full bg-slate-100
+                  ">
+                    <div
+                      className={`
+                        h-full rounded-full transition-all duration-300
+                        ${
+                          passwordStrength.score <= 2
+                            ? 'bg-red-500'
+                            : passwordStrength.score <= 3
+                              ? 'bg-amber-500'
+                              : 'bg-green-500'
+                        }
+                      `}
+                      style={{
+                        width: `${passwordStrength.percentage}%`,
+                      }}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {PASSWORD_RULES.map((rule) => {
+                      const passed = rule.test(password);
+
+                      return (
+                        <div
+                          key={rule.label}
+                          className={`
+                            flex items-center gap-2 text-xs
+                            ${passed ? 'text-green-600' : 'text-slate-400'}
+                          `}
+                        >
+                          {passed ? (
+                            <FiCheckCircle size={13} />
+                          ) : (
+                            <FiAlertCircle size={13} />
+                          )}
+
+                          {rule.label}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {errors.password && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-600"
-                >
+                <p role="alert" className="mt-2 text-xs text-red-600">
                   {errors.password.message}
                 </p>
               )}
             </div>
 
-            {/* =================================================
-                CONFIRM PASSWORD
-            ================================================= */}
+            {/* CONFIRM PASSWORD */}
 
-            <div className="space-y-2">
+            <div>
               <label
-                htmlFor="register-confirm-password"
-                className="
-                  block text-sm font-bold
-                  text-slate-800
-                "
+                htmlFor="confirmPassword"
+                className="mb-2 block text-sm font-bold text-slate-800"
               >
                 Confirm Password
               </label>
 
               <div className="relative">
-                <FiLock
-                  aria-hidden="true"
-                  className="
-                    absolute left-4 top-1/2
-                    -translate-y-1/2
-                    text-slate-400
-                  "
-                  size={16}
-                />
+                <FiLock className="
+                  absolute left-4 top-1/2
+                  -translate-y-1/2 text-slate-400
+                " />
 
                 <input
-                  id="register-confirm-password"
-                  type={
-                    showConfirmPass ? 'text' : 'password'
-                  }
+                  id="confirmPassword"
+                  type={showConfirmPass ? 'text' : 'password'}
+                  placeholder="Re-enter your password"
                   autoComplete="new-password"
-                  placeholder="Repeat your password"
                   aria-invalid={Boolean(errors.confirmPassword)}
                   {...register('confirmPassword', {
                     required: 'Please confirm your password',
                     validate: (value) =>
-                      value === password ||
-                      'Passwords do not match',
+                      value === password || 'Passwords do not match',
                   })}
-                  className={`
-                    ems-input w-full
-                    pl-11 pr-12
-                    transition-colors
-                    ${
-                      errors.confirmPassword
-                        ? 'border-red-500 focus:border-red-600'
-                        : ''
-                    }
-                  `}
+                  className={inputClass(
+                    errors.confirmPassword,
+                    'pl-11 pr-12'
+                  )}
                 />
 
                 <button
@@ -1081,90 +1181,139 @@ export default function Register() {
                     setShowConfirmPass((previous) => !previous)
                   }
                   aria-label={
-                    showConfirmPass
-                      ? 'Hide password'
-                      : 'Show password'
+                    showConfirmPass ? 'Hide password' : 'Show password'
                   }
                   className="
                     absolute right-4 top-1/2
-                    -translate-y-1/2
-                    rounded text-slate-400
-                    transition-colors
+                    -translate-y-1/2 text-slate-400
                     hover:text-slate-800
-                    focus:outline-none
-                    focus-visible:ring-2
-                    focus-visible:ring-red-500
                   "
                 >
                   {showConfirmPass ? (
-                    <FiEyeOff size={16} />
+                    <FiEyeOff size={17} />
                   ) : (
-                    <FiEye size={16} />
+                    <FiEye size={17} />
                   )}
                 </button>
               </div>
 
+              {confirmPassword && (
+                <p className={`
+                  mt-2 flex items-center gap-2 text-xs
+                  ${
+                    password === confirmPassword
+                      ? 'text-green-600'
+                      : 'text-red-500'
+                  }
+                `}>
+                  {password === confirmPassword ? (
+                    <FiCheckCircle />
+                  ) : (
+                    <FiAlertCircle />
+                  )}
+
+                  {password === confirmPassword
+                    ? 'Passwords match'
+                    : 'Passwords do not match'}
+                </p>
+              )}
+
               {errors.confirmPassword && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-600"
-                >
+                <p role="alert" className="mt-2 text-xs text-red-600">
                   {errors.confirmPassword.message}
                 </p>
               )}
             </div>
 
-            {/* =================================================
-                SUBMIT BUTTON
-            ================================================= */}
+            {/* PRIVACY NOTICE */}
+
+            <div className="
+              flex items-start gap-3 rounded-xl
+              border border-slate-200 bg-slate-50 p-4
+            ">
+              <FiShield className="mt-0.5 shrink-0 text-green-600" />
+
+              <p className="text-xs leading-relaxed text-slate-500">
+                Your information is handled in accordance with our{' '}
+                <Link
+                  to="/privacy"
+                  className="font-bold text-red-600 hover:underline"
+                >
+                  Privacy Policy
+                </Link>
+                . By creating an account, you acknowledge that you
+                have read our privacy practices and agree to our{' '}
+                <Link
+                  to="/terms"
+                  className="font-bold text-red-600 hover:underline"
+                >
+                  Terms of Service
+                </Link>
+                .
+              </p>
+            </div>
+
+            {/* SUBMIT */}
 
             <button
               type="submit"
               disabled={loading}
               className="
-                btn-emergency mt-2
-                flex w-full items-center
-                justify-center gap-2
-                py-3.5
-                transition-all
-                disabled:cursor-not-allowed
-                disabled:opacity-60
+                flex w-full items-center justify-center
+                gap-3 rounded-xl bg-red-600
+                px-5 py-4 text-sm font-bold text-white
+                shadow-lg shadow-red-600/20
+                transition-all duration-200
+                hover:-translate-y-0.5 hover:bg-red-700
+                hover:shadow-xl hover:shadow-red-600/20
+                focus:outline-none focus:ring-4 focus:ring-red-500/20
+                disabled:cursor-not-allowed disabled:opacity-60
+                disabled:hover:translate-y-0
               "
             >
               {loading ? (
-                <Loader size="sm" />
+                <>
+                  <Loader size="sm" />
+                  Creating your account...
+                </>
               ) : (
                 <>
-                  <span>Create Account</span>
+                  Create Account
                   <FiArrowRight size={17} />
                 </>
               )}
             </button>
           </form>
 
-          {/* =================================================
-              LOGIN LINK
-          ================================================= */}
+          {/* LOGIN */}
+
+          <div className="
+            mt-8 border-t border-slate-100 pt-7
+            text-center
+          ">
+            <p className="text-sm text-slate-500">
+              Already have an account?{' '}
+              <Link
+                to="/login"
+                className="font-bold text-red-600 hover:text-red-700"
+              >
+                Sign in
+              </Link>
+            </p>
+          </div>
+
+          {/* FOOTER */}
 
           <p className="
-            mt-8 text-center
-            text-sm text-slate-500
+            mt-8 text-center text-xs
+            leading-relaxed text-slate-400
           ">
-            Already have an account?{' '}
-
-            <Link
-              to="/login"
-              className="
-                font-bold text-red-600
-                transition-colors
-                hover:text-red-700
-              "
-            >
-              Sign in
-            </Link>
+            © {new Date().getFullYear()} EMS Kenya.
+            <br />
+            Emergency Medical Response Network.
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
