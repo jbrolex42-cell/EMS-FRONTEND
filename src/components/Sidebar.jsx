@@ -3,7 +3,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useCallback,
 } from 'react';
 
 import {
@@ -35,10 +34,9 @@ import {
   FiClock,
   FiCheckCircle,
   FiCalendar,
-  FiHospital,
-  FiUser,
 } from 'react-icons/fi';
 
+import { FaHospital } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
 // ============================================================
@@ -51,14 +49,6 @@ const ROLE_LABELS = {
   admin: 'Administrator',
   superadmin: 'Super Administrator',
   hospital: 'Hospital',
-};
-
-const ROLE_COLORS = {
-  patient: 'text-blue-400 bg-blue-500/10',
-  emt: 'text-cyan-400 bg-cyan-500/10',
-  admin: 'text-purple-400 bg-purple-500/10',
-  superadmin: 'text-red-400 bg-red-500/10',
-  hospital: 'text-green-400 bg-green-500/10',
 };
 
 // ============================================================
@@ -91,7 +81,7 @@ const PATIENT_LINKS = [
   },
   {
     to: '/hospitals',
-    icon: FiActivity,
+    icon: FaHospital,
     label: 'Hospitals',
   },
   {
@@ -131,7 +121,7 @@ const ADMIN_LINKS = [
   },
   {
     to: '/admin/hospitals',
-    icon: FiActivity,
+    icon: FaHospital,
     label: 'Hospitals',
   },
   {
@@ -166,7 +156,7 @@ const EMT_LINKS = [
   },
   {
     to: '/hospitals',
-    icon: FiHospital,
+    icon: FaHospital,
     label: 'Hospitals',
   },
   {
@@ -237,9 +227,7 @@ function getMembershipExpiry(expiryDate) {
 
   const date = new Date(expiryDate);
 
-  if (Number.isNaN(date.getTime())) return null;
-
-  return date;
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function getMembershipState(membership) {
@@ -444,6 +432,10 @@ function MembershipCard({ membership, collapsed }) {
 
   if (!state) return null;
 
+  const statusColor = state.active
+    ? 'text-green-400'
+    : 'text-yellow-400';
+
   if (collapsed) {
     return (
       <div
@@ -454,14 +446,7 @@ function MembershipCard({ membership, collapsed }) {
         "
         title={`${membership.type || 'Membership'} plan: ${state.label}`}
       >
-        <FiShield
-          size={18}
-          className={
-            state.active
-              ? 'text-green-400'
-              : 'text-yellow-400'
-          }
-        />
+        <FiShield size={18} className={statusColor} />
       </div>
     );
   }
@@ -473,38 +458,18 @@ function MembershipCard({ membership, collapsed }) {
       bg-green-500/5 p-3
     ">
       <div className="flex items-center gap-2">
-        <FiShield
-          size={14}
-          className={
-            state.active
-              ? 'shrink-0 text-green-400'
-              : 'shrink-0 text-yellow-400'
-          }
-        />
+        <FiShield size={14} className={`shrink-0 ${statusColor}`} />
 
-        <p className={`
-          truncate text-xs font-semibold
-          ${
-            state.active
-              ? 'text-green-400'
-              : 'text-yellow-400'
-          }
-        `}>
+        <p className={`truncate text-xs font-semibold ${statusColor}`}>
           {(membership.type || 'Membership').replaceAll('_', ' ')} Plan
         </p>
       </div>
 
       <div className="mt-2 flex items-center gap-2">
         {state.active ? (
-          <FiCheckCircle
-            size={12}
-            className="shrink-0 text-green-400"
-          />
+          <FiCheckCircle size={12} className="shrink-0 text-green-400" />
         ) : (
-          <FiClock
-            size={12}
-            className="shrink-0 text-yellow-400"
-          />
+          <FiClock size={12} className="shrink-0 text-yellow-400" />
         )}
 
         <p className="text-[11px] text-ems-muted">
@@ -537,9 +502,7 @@ function UserFooter({
   loggingOut,
 }) {
   return (
-    <div className="
-      shrink-0 border-t border-ems-border p-3
-    ">
+    <div className="shrink-0 border-t border-ems-border p-3">
       <div className={`
         mb-3 flex items-center gap-3
         ${collapsed ? 'justify-center' : 'px-2'}
@@ -555,17 +518,11 @@ function UserFooter({
 
         {!collapsed && (
           <div className="min-w-0 flex-1">
-            <p className="
-              truncate text-xs font-semibold
-              text-ems-white
-            ">
+            <p className="truncate text-xs font-semibold text-ems-white">
               {getFullName(user)}
             </p>
 
-            <p className="
-              mt-0.5 truncate text-[10px]
-              text-ems-muted
-            ">
+            <p className="mt-0.5 truncate text-[10px] text-ems-muted">
               {ROLE_LABELS[role] || 'EMS User'}
             </p>
           </div>
@@ -577,6 +534,7 @@ function UserFooter({
         onClick={onLogout}
         disabled={loggingOut}
         title={collapsed ? 'Sign Out' : undefined}
+        aria-label="Sign out"
         className={`
           flex w-full items-center
           gap-2 rounded-xl px-3 py-2.5
@@ -628,7 +586,6 @@ function SidebarContent({
   const [loggingOut, setLoggingOut] = useState(false);
 
   const role = getUserRole(user);
-
   const links = ROLE_LINKS[role] || PATIENT_LINKS;
 
   const membership = useMemo(
@@ -670,10 +627,7 @@ function SidebarContent({
 
       {/* Emergency shortcut */}
       {role === 'patient' && (
-        <div className={`
-          shrink-0 pt-4
-          ${collapsed ? 'px-3' : 'px-3'}
-        `}>
+        <div className="shrink-0 px-3 pt-4">
           <NavLink
             to="/emergency"
             onClick={onClose}
@@ -752,7 +706,7 @@ function SidebarContent({
         />
       )}
 
-      {/* Footer */}
+      {/* User footer */}
       <UserFooter
         user={user}
         role={role}
@@ -782,16 +736,8 @@ function SidebarContent({
               focus-visible:ring-2
               focus-visible:ring-red-500
             "
-            aria-label={
-              collapsed
-                ? 'Expand sidebar'
-                : 'Collapse sidebar'
-            }
-            title={
-              collapsed
-                ? 'Expand sidebar'
-                : 'Collapse sidebar'
-            }
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? (
               <FiChevronRight size={17} />
@@ -821,13 +767,11 @@ export default function Sidebar({
   width = 256,
 }) {
   const drawerRef = useRef(null);
-
   const location = useLocation();
 
   const [internalCollapsed, setInternalCollapsed] = useState(false);
 
-  const collapsed =
-    controlledCollapsed ?? internalCollapsed;
+  const collapsed = controlledCollapsed ?? internalCollapsed;
 
   const setCollapsed = (value) => {
     const nextValue =
@@ -839,14 +783,14 @@ export default function Sidebar({
     onCollapsedChange?.(nextValue);
   };
 
-  // Close the mobile drawer when the route changes.
+  // Close mobile drawer when the route changes.
   useEffect(() => {
     onClose?.();
   }, [location.pathname, onClose]);
 
-  // Escape closes the mobile drawer.
+  // Escape key closes the mobile drawer.
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -861,9 +805,9 @@ export default function Sidebar({
     };
   }, [mobileOpen, onClose]);
 
-  // Lock background scrolling while the mobile drawer is open.
+  // Prevent background scrolling while drawer is open.
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) return undefined;
 
     const previousOverflow = document.body.style.overflow;
 
@@ -874,9 +818,9 @@ export default function Sidebar({
     };
   }, [mobileOpen]);
 
-  // Close the drawer when clicking outside it.
+  // Close drawer when clicking outside it.
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) return undefined;
 
     const handleOutsideClick = (event) => {
       if (
