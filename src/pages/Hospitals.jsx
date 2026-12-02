@@ -1,15 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import MainLayout from '../layouts/MainLayout';
-
 import { KENYAN_COUNTIES } from '../utils/constants';
-
-import {
-  ALL_HOSPITALS,
-  LEVEL_LABEL,
-  HOSPITAL_TYPE_LABELS,
-  HOSPITAL_CAPABILITY_LABELS,
-} from '../data/hospitalsData';
+import api from '../services/api';
 
 import {
   FiPhone,
@@ -30,6 +23,39 @@ import {
 
 import { FaBuilding } from 'react-icons/fa';
 
+// ======================================================
+// CONSTANTS
+// ======================================================
+
+const LEVEL_LABEL = {
+  level_2: 'Dispensary',
+  level_3: 'Health Centre',
+  level_4: 'Sub-County',
+  level_5: 'County',
+  level_6: 'National Referral',
+};
+
+const HOSPITAL_TYPE_LABELS = {
+  public: 'Public Hospital',
+  private: 'Private Hospital',
+  faith_based: 'Faith-Based / Mission Hospital',
+  mission: 'Faith-Based / Mission Hospital',
+  NGO: 'NGO Hospital',
+};
+
+const HOSPITAL_CAPABILITY_LABELS = {
+  icu: 'Intensive Care Unit',
+  emergency: 'Emergency Services',
+  surgery: 'Surgical Services',
+  maternity: 'Maternity Services',
+  bloodBank: 'Blood Bank',
+  dialysis: 'Dialysis',
+};
+
+// ======================================================
+// HELPERS
+// ======================================================
+
 const normalize = (value) =>
   String(value ?? '')
     .normalize('NFD')
@@ -38,7 +64,7 @@ const normalize = (value) =>
     .trim();
 
 const formatCapability = (capability) =>
-  HOSPITAL_CAPABILITY_LABELS?.[capability] ||
+  HOSPITAL_CAPABILITY_LABELS[capability] ||
   String(capability ?? '')
     .replace(/([A-Z])/g, ' $1')
     .replace(/[_-]/g, ' ')
@@ -46,10 +72,10 @@ const formatCapability = (capability) =>
     .trim();
 
 const getHospitalLevel = (level) =>
-  LEVEL_LABEL?.[level] || level || 'Level not specified';
+  LEVEL_LABEL[level] || level || 'Level not specified';
 
 const getHospitalType = (type) =>
-  HOSPITAL_TYPE_LABELS?.[type] || type || 'Type not specified';
+  HOSPITAL_TYPE_LABELS[type] || type || 'Type not specified';
 
 const getDirectionsUrl = (hospital) => {
   const destination = [
@@ -69,6 +95,10 @@ const getPhoneUrl = (phone) => {
 
   return cleaned ? `tel:${cleaned}` : null;
 };
+
+// ======================================================
+// FILTER SELECT
+// ======================================================
 
 function FilterSelect({
   label,
@@ -116,6 +146,10 @@ function FilterSelect({
   );
 }
 
+// ======================================================
+// HOSPITAL CARD
+// ======================================================
+
 function HospitalCard({ hospital }) {
   const capabilities = Object.entries(
     hospital.capabilities || {}
@@ -138,7 +172,6 @@ function HospitalCard({ hospital }) {
         sm:p-6
       "
     >
-
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div
@@ -192,8 +225,7 @@ function HospitalCard({ hospital }) {
             <span
               className="
                 rounded-full bg-ems-dark
-                px-3 py-1 text-xs
-                text-ems-muted
+                px-3 py-1 text-xs text-ems-muted
               "
             >
               {getHospitalType(hospital.type)}
@@ -336,6 +368,10 @@ function HospitalCard({ hospital }) {
   );
 }
 
+// ======================================================
+// LOADING SKELETON
+// ======================================================
+
 function HospitalSkeleton() {
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -359,6 +395,10 @@ function HospitalSkeleton() {
     </div>
   );
 }
+
+// ======================================================
+// EMPTY STATE
+// ======================================================
 
 function EmptyState({ onClear, filtered }) {
   return (
@@ -416,9 +456,14 @@ function EmptyState({ onClear, filtered }) {
   );
 }
 
+// ======================================================
+// MAIN HOSPITALS PAGE
+// ======================================================
+
 export default function Hospitals() {
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [search, setSearch] = useState('');
   const [county, setCounty] = useState('');
@@ -429,18 +474,83 @@ export default function Hospitals() {
 
   const [showFilters, setShowFilters] = useState(false);
 
+  // ====================================================
+  // FETCH HOSPITALS FROM DATABASE
+  // ====================================================
+
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const validHospitals = Array.isArray(ALL_HOSPITALS)
-        ? ALL_HOSPITALS
-        : [];
+    let cancelled = false;
 
-      setHospitals(validHospitals);
-      setLoading(false);
-    }, 200);
+    const fetchHospitals = async () => {
+      setLoading(true);
+      setLoadError('');
 
-    return () => window.clearTimeout(timer);
+      try {
+        const allHospitals = [];
+
+        let page = 1;
+        let totalPages = 1;
+
+        do {
+          const response = await api.get('/hospitals', {
+            params: {
+              page,
+              limit: 100,
+            },
+          });
+
+          const data = response.data;
+
+          if (
+            !data?.success ||
+            !Array.isArray(data.hospitals)
+          ) {
+            throw new Error('Invalid hospital API response');
+          }
+
+          allHospitals.push(...data.hospitals);
+
+          totalPages = Math.max(
+            1,
+            Number(data.pages) || 1
+          );
+
+          page += 1;
+        } while (page <= totalPages);
+
+        if (!cancelled) {
+          setHospitals(allHospitals);
+        }
+      } catch (error) {
+        console.error(
+          'Failed to load hospitals:',
+          error.response?.data || error.message
+        );
+
+        if (!cancelled) {
+          setHospitals([]);
+          setLoadError(
+            error.response?.data?.message ||
+            'Unable to load hospitals. Please check your connection and try again.'
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchHospitals();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  // ====================================================
+  // HOSPITAL TYPES
+  // ====================================================
 
   const hospitalTypes = useMemo(() => {
     return [
@@ -451,6 +561,10 @@ export default function Hospitals() {
       ),
     ].sort();
   }, [hospitals]);
+
+  // ====================================================
+  // HOSPITAL CAPABILITIES
+  // ====================================================
 
   const capabilities = useMemo(() => {
     return [
@@ -464,34 +578,44 @@ export default function Hospitals() {
     ].sort();
   }, [hospitals]);
 
+  // ====================================================
+  // SEARCH, FILTER AND SORT
+  // ====================================================
+
   const filteredHospitals = useMemo(() => {
     const terms = normalize(search)
       .split(/\s+/)
       .filter(Boolean);
 
     const results = hospitals.filter((hospital) => {
+      const enabledCapabilities = Object.entries(
+        hospital.capabilities || {}
+      )
+        .filter(([, enabled]) => enabled === true)
+        .flatMap(([key]) => [
+          key,
+          HOSPITAL_CAPABILITY_LABELS[key],
+        ]);
+
       const searchableText = normalize([
         hospital.name,
         hospital.address,
         hospital.county,
         hospital.type,
+        getHospitalType(hospital.type),
         hospital.level,
-        LEVEL_LABEL?.[hospital.level],
+        getHospitalLevel(hospital.level),
         hospital.phone,
-        ...Object.entries(hospital.capabilities || {})
-          .filter(([, enabled]) => enabled === true)
-          .flatMap(([key]) => [
-            key,
-            HOSPITAL_CAPABILITY_LABELS?.[key],
-          ]),
-      ].join(' '));
+        ...enabledCapabilities,
+      ].filter(Boolean).join(' '));
 
       const matchesSearch = terms.every((term) =>
         searchableText.includes(term)
       );
 
       const matchesCounty =
-        !county || normalize(hospital.county) === normalize(county);
+        !county ||
+        normalize(hospital.county) === normalize(county);
 
       const matchesType =
         !type || hospital.type === type;
@@ -526,8 +650,10 @@ export default function Hospitals() {
         const levelB =
           Number(String(b.level || '').replace('level_', '')) || 0;
 
-        return levelB - levelA ||
-          normalize(a.name).localeCompare(normalize(b.name));
+        return (
+          levelB - levelA ||
+          normalize(a.name).localeCompare(normalize(b.name))
+        );
       }
 
       return normalize(a.name).localeCompare(
@@ -543,6 +669,10 @@ export default function Hospitals() {
     capability,
     sort,
   ]);
+
+  // ====================================================
+  // FILTER HELPERS
+  // ====================================================
 
   const activeFilterCount = [
     county,
@@ -563,6 +693,10 @@ export default function Hospitals() {
     setSort('name');
   };
 
+  // ====================================================
+  // PAGE UI
+  // ====================================================
+
   return (
     <MainLayout>
       <section
@@ -573,6 +707,7 @@ export default function Hospitals() {
           lg:px-8
         "
       >
+        {/* PAGE HEADER */}
 
         <div className="mb-10">
           <div className="mb-3 flex items-center gap-2">
@@ -664,7 +799,8 @@ export default function Hospitals() {
                   >
                     {
                       hospitals.filter(
-                        (hospital) => hospital.shaEmpanelled === true
+                        (hospital) =>
+                          hospital.shaEmpanelled === true
                       ).length
                     }
                   </span>
@@ -678,6 +814,40 @@ export default function Hospitals() {
           </div>
         </div>
 
+        {/* ERROR MESSAGE */}
+
+        {loadError && (
+          <div
+            className="
+              mb-6 flex flex-col gap-3
+              rounded-xl border border-red-500/30
+              bg-red-500/10 p-4
+              sm:flex-row sm:items-center
+              sm:justify-between
+            "
+          >
+            <p className="text-sm text-red-300">
+              {loadError}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="
+                inline-flex shrink-0 items-center
+                gap-2 rounded-lg bg-emergency-red
+                px-4 py-2 text-xs font-bold text-white
+                hover:bg-red-700
+              "
+            >
+              <FiRefreshCw size={13} />
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* SEARCH AND FILTERS */}
+
         <div
           className="
             mb-8 rounded-2xl
@@ -686,7 +856,6 @@ export default function Hospitals() {
           "
         >
           <div className="flex flex-col gap-4 lg:flex-row">
-
             <div className="relative min-w-0 flex-1">
               <FiSearch
                 size={17}
@@ -724,7 +893,9 @@ export default function Hospitals() {
 
             <button
               type="button"
-              onClick={() => setShowFilters((previous) => !previous)}
+              onClick={() =>
+                setShowFilters((previous) => !previous)
+              }
               aria-expanded={showFilters}
               className={`
                 inline-flex items-center
@@ -762,6 +933,8 @@ export default function Hospitals() {
               />
             </button>
           </div>
+
+          {/* FILTER OPTIONS */}
 
           {showFilters && (
             <div
@@ -838,7 +1011,9 @@ export default function Hospitals() {
                 <input
                   type="checkbox"
                   checked={shaOnly}
-                  onChange={(event) => setShaOnly(event.target.checked)}
+                  onChange={(event) =>
+                    setShaOnly(event.target.checked)
+                  }
                   className="h-4 w-4 accent-green-500"
                 />
 
@@ -855,6 +1030,8 @@ export default function Hospitals() {
               </label>
             </div>
           )}
+
+          {/* ACTIVE FILTERS */}
 
           {hasFilters && (
             <div
@@ -942,6 +1119,8 @@ export default function Hospitals() {
           )}
         </div>
 
+        {/* RESULTS HEADER */}
+
         <div
           className="
             mb-5 flex flex-wrap
@@ -978,6 +1157,8 @@ export default function Hospitals() {
           )}
         </div>
 
+        {/* HOSPITAL RESULTS */}
+
         {loading ? (
           <HospitalSkeleton />
         ) : filteredHospitals.length > 0 ? (
@@ -995,6 +1176,8 @@ export default function Hospitals() {
             onClear={clearFilters}
           />
         )}
+
+        {/* EMERGENCY NOTICE */}
 
         {!loading && hospitals.length > 0 && (
           <div
@@ -1030,9 +1213,9 @@ export default function Hospitals() {
                   text-ems-muted
                 "
               >
-                If someone is experiencing a medical emergency, contact
-                emergency services immediately rather than relying on
-                this directory to arrange urgent care.
+                If someone is experiencing a medical emergency,
+                contact emergency services immediately rather than
+                relying on this directory to arrange urgent care.
               </p>
             </div>
           </div>

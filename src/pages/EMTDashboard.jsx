@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+
 import DashboardLayout from '../layouts/DashboardLayout';
 import StatsCard from '../components/StatsCard';
+import Loader from '../components/Loader';
+import EMTTracker from '../components/EMT/EMTTracker';
+
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../hooks/useSocket';
+
 import api from '../services/api';
 import { joinUserRoom, getSocket } from '../services/socketService';
+
 import { timeAgo } from '../utils/formatTime';
 import { STATUS_COLORS } from '../utils/constants';
-import HOSPITALS_DATA, { LEVEL_LABEL } from '../data/hospitalsData';
+
 import {
   FiAlertTriangle,
   FiCheckCircle,
@@ -27,12 +33,12 @@ import {
   FiWifiOff,
   FiFilter,
   FiChevronRight,
-  FiCalendar,
   FiShield,
-  FiNavigation,
 } from 'react-icons/fi';
-import Loader from '../components/Loader';
-import EMTTracker from '../components/EMT/EMTTracker';
+
+/* =========================================================
+   CONSTANTS
+========================================================= */
 
 const STATUS_CONFIG = {
   available: {
@@ -85,46 +91,83 @@ const CASE_TYPE_ICONS = {
   unconscious: '🚨',
 };
 
-const getCaseIcon = (type) => CASE_TYPE_ICONS[type] || '🚑';
+const getCaseIcon = (type) =>
+  CASE_TYPE_ICONS[type] || '🚑';
 
 const getStatusColor = (status) =>
   STATUS_COLORS?.[status] || '#9CA3AF';
 
 const formatLabel = (value = '') =>
-  value.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+  String(value)
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+
+/* =========================================================
+   SHARED COMPONENTS
+========================================================= */
 
 function SectionHeader({ title, subtitle, action }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-5">
       <div>
-        <h3 className="text-ems-white font-semibold">{title}</h3>
+        <h3 className="text-ems-white font-semibold">
+          {title}
+        </h3>
+
         {subtitle && (
-          <p className="text-ems-muted text-xs mt-1">{subtitle}</p>
+          <p className="text-ems-muted text-xs mt-1">
+            {subtitle}
+          </p>
         )}
       </div>
+
       {action}
     </div>
   );
 }
 
-function EmptyState({ icon: Icon = FiCheckCircle, title, description, action }) {
+function EmptyState({
+  icon: Icon = FiCheckCircle,
+  title,
+  description,
+  action,
+}) {
   return (
     <div className="text-center py-12 px-4">
       <div className="w-14 h-14 rounded-2xl bg-ems-dark border border-ems-border flex items-center justify-center mx-auto mb-4">
         <Icon size={24} className="text-ems-muted" />
       </div>
-      <p className="text-ems-white text-sm font-medium">{title}</p>
+
+      <p className="text-ems-white text-sm font-medium">
+        {title}
+      </p>
+
       {description && (
-        <p className="text-ems-muted text-xs mt-1">{description}</p>
+        <p className="text-ems-muted text-xs mt-1">
+          {description}
+        </p>
       )}
-      {action && <div className="mt-4">{action}</div>}
+
+      {action && (
+        <div className="mt-4">
+          {action}
+        </div>
+      )}
     </div>
   );
 }
 
+/* =========================================================
+   CASE CARD
+========================================================= */
+
 function CaseCard({ emergency }) {
   const severity = emergency.severity || 'medium';
   const statusColor = getStatusColor(emergency.status);
+
+  const patientName = emergency.patient
+    ? `${emergency.patient.firstName || ''} ${emergency.patient.lastName || ''}`.trim()
+    : 'Patient';
 
   return (
     <Link
@@ -133,7 +176,9 @@ function CaseCard({ emergency }) {
     >
       <div
         className={`w-11 h-11 rounded-xl flex items-center justify-center text-xl bg-ems-black flex-shrink-0 ${
-          severity === 'critical' ? 'ring-1 ring-red-500/60' : ''
+          severity === 'critical'
+            ? 'ring-1 ring-red-500/60'
+            : ''
         }`}
       >
         {getCaseIcon(emergency.type)}
@@ -166,9 +211,7 @@ function CaseCard({ emergency }) {
         <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-ems-muted">
           <span className="flex items-center gap-1">
             <FiUser size={10} />
-            {emergency.patient
-              ? `${emergency.patient.firstName || ''} ${emergency.patient.lastName || ''}`.trim()
-              : 'Patient'}
+            {patientName}
           </span>
 
           <span className="flex items-center gap-1">
@@ -180,7 +223,9 @@ function CaseCard({ emergency }) {
 
           <span className="flex items-center gap-1">
             <FiClock size={10} />
-            {emergency.createdAt ? timeAgo(emergency.createdAt) : 'Recently'}
+            {emergency.createdAt
+              ? timeAgo(emergency.createdAt)
+              : 'Recently'}
           </span>
         </div>
 
@@ -199,6 +244,10 @@ function CaseCard({ emergency }) {
   );
 }
 
+/* =========================================================
+   HOSPITAL CARD
+========================================================= */
+
 function HospitalCard({ hospital }) {
   return (
     <div className="flex items-center justify-between gap-3 p-3 bg-ems-dark rounded-xl border border-transparent hover:border-ems-border transition-colors">
@@ -209,13 +258,16 @@ function HospitalCard({ hospital }) {
 
         <div className="flex items-center gap-2 mt-1 flex-wrap">
           <span className="text-ems-muted text-[11px] flex items-center gap-1">
-            <FiMapPin size={10} className="text-emergency-red" />
+            <FiMapPin
+              size={10}
+              className="text-emergency-red"
+            />
             {hospital.county || 'County unavailable'}
           </span>
 
           {hospital.level && (
             <span className="text-[10px] text-ems-muted bg-ems-black px-2 py-0.5 rounded-full">
-              {LEVEL_LABEL?.[hospital.level] || formatLabel(hospital.level)}
+              {formatLabel(hospital.level)}
             </span>
           )}
 
@@ -240,24 +292,40 @@ function HospitalCard({ hospital }) {
           className="flex items-center gap-1.5 text-emergency-red text-xs hover:underline flex-shrink-0"
         >
           <FiPhone size={12} />
-          <span className="hidden sm:inline">Call</span>
+          <span className="hidden sm:inline">
+            Call
+          </span>
         </a>
       )}
     </div>
   );
 }
 
+/* =========================================================
+   MAIN EMT DASHBOARD
+========================================================= */
+
 export default function EMTDashboard() {
   const { user } = useAuth();
 
+  /* -------------------------
+     STATE
+  ------------------------- */
+
   const [assignedCases, setAssignedCases] = useState([]);
   const [stats, setStats] = useState(null);
+
+  const [hospitals, setHospitals] = useState([]);
+  const [hospitalsLoading, setHospitalsLoading] = useState(true);
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
-  const [status, setStatus] = useState(user?.status || 'available');
+  const [status, setStatus] = useState(
+    user?.status || 'available'
+  );
+
   const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState(null);
   const [socketConnected, setSocketConnected] = useState(false);
@@ -268,12 +336,22 @@ export default function EMTDashboard() {
   const [hospitalSearch, setHospitalSearch] = useState('');
   const [hospitalCounty, setHospitalCounty] = useState('');
 
+  /* -------------------------
+     SYNC EMT STATUS
+  ------------------------- */
+
   useEffect(() => {
     setStatus(user?.status || 'available');
   }, [user?.status]);
 
+  /* -------------------------
+     FETCH DASHBOARD DATA
+  ------------------------- */
+
   const fetchData = useCallback(async (manual = false) => {
-    if (manual) setRefreshing(true);
+    if (manual) {
+      setRefreshing(true);
+    }
 
     try {
       setError('');
@@ -283,21 +361,31 @@ export default function EMTDashboard() {
         api.get('/emt/stats'),
       ]);
 
-      setAssignedCases(casesRes.data?.cases || []);
+      setAssignedCases(
+        casesRes.data?.cases || []
+      );
+
       setStats(statsRes.data || {});
       setLastUpdated(new Date());
     } catch (err) {
-      console.error('Failed to fetch EMT dashboard data:', err);
+      console.error(
+        'Failed to fetch EMT dashboard data:',
+        err
+      );
 
       setError(
         err.response?.data?.message ||
-        'Unable to load dashboard information. Please try again.'
+          'Unable to load dashboard information. Please try again.'
       );
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
   }, []);
+
+  /* -------------------------
+     DASHBOARD POLLING + SOCKET
+  ------------------------- */
 
   useEffect(() => {
     fetchData();
@@ -324,6 +412,7 @@ export default function EMTDashboard() {
 
     if (socket) {
       setSocketConnected(socket.connected);
+
       socket.on('connect', onConnect);
       socket.on('disconnect', onDisconnect);
     }
@@ -342,12 +431,96 @@ export default function EMTDashboard() {
     };
   }, [user?._id, fetchData]);
 
+  /* -------------------------
+     FETCH HOSPITALS FROM DATABASE
+  ------------------------- */
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchHospitals = async () => {
+      setHospitalsLoading(true);
+
+      try {
+        const allHospitals = [];
+
+        let page = 1;
+        let totalPages = 1;
+
+        do {
+          const response = await api.get('/hospitals', {
+            params: {
+              page,
+              limit: 100,
+            },
+          });
+
+          const data = response.data;
+
+          if (
+            !data?.success ||
+            !Array.isArray(data.hospitals)
+          ) {
+            throw new Error(
+              'Invalid hospitals API response'
+            );
+          }
+
+          allHospitals.push(...data.hospitals);
+
+          totalPages = Math.max(
+            1,
+            Number(data.pages) || 1
+          );
+
+          page += 1;
+        } while (page <= totalPages);
+
+        if (!cancelled) {
+          setHospitals(allHospitals);
+        }
+      } catch (err) {
+        console.error(
+          'Failed to load EMT receiving hospitals:',
+          err.response?.data || err.message
+        );
+
+        if (!cancelled) {
+          setHospitals([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setHospitalsLoading(false);
+        }
+      }
+    };
+
+    fetchHospitals();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* -------------------------
+     DISPATCH SOCKET EVENT
+  ------------------------- */
+
   useSocket('dispatch_assigned', () => {
     fetchData();
   }, []);
 
+  /* -------------------------
+     UPDATE EMT AVAILABILITY
+  ------------------------- */
+
   const handleStatusChange = async (newStatus) => {
-    if (newStatus === status || updatingStatus) return;
+    if (
+      newStatus === status ||
+      updatingStatus
+    ) {
+      return;
+    }
 
     const previousStatus = status;
 
@@ -355,21 +528,31 @@ export default function EMTDashboard() {
     setStatus(newStatus);
 
     try {
-      await api.patch('/emt/status', { status: newStatus });
+      await api.patch('/emt/status', {
+        status: newStatus,
+      });
+
       setStatus(newStatus);
     } catch (err) {
-      console.error('Failed to update EMT status:', err);
+      console.error(
+        'Failed to update EMT status:',
+        err
+      );
 
       setStatus(previousStatus);
 
       setError(
         err.response?.data?.message ||
-        'Could not update your availability. Please try again.'
+          'Could not update your availability. Please try again.'
       );
     } finally {
       setUpdatingStatus(false);
     }
   };
+
+  /* -------------------------
+     FILTER CASES
+  ------------------------- */
 
   const filteredCases = useMemo(() => {
     const query = caseSearch.trim().toLowerCase();
@@ -388,56 +571,111 @@ export default function EMTDashboard() {
           emergency.patientLocation?.address,
         ]
           .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(query));
+          .some((value) =>
+            String(value).toLowerCase().includes(query)
+          );
 
       const matchesFilter =
         caseFilter === 'all' ||
-        (caseFilter === 'critical' && emergency.severity === 'critical') ||
-        (caseFilter === 'active' &&
-          !['completed', 'cancelled'].includes(emergency.status));
+        (
+          caseFilter === 'critical' &&
+          emergency.severity === 'critical'
+        ) ||
+        (
+          caseFilter === 'active' &&
+          !['completed', 'cancelled'].includes(
+            emergency.status
+          )
+        );
 
       return matchesSearch && matchesFilter;
     });
   }, [assignedCases, caseSearch, caseFilter]);
 
+  /* -------------------------
+     FILTER HOSPITALS
+  ------------------------- */
+
   const nearbyHospitals = useMemo(() => {
-    return HOSPITALS_DATA.filter((hospital) => {
-      const matchesCounty =
-        !hospitalCounty ||
-        hospital.county?.toLowerCase().includes(hospitalCounty.toLowerCase());
+    const search = hospitalSearch.trim().toLowerCase();
+    const county = hospitalCounty.trim().toLowerCase();
 
-      const matchesSearch =
-        !hospitalSearch ||
-        hospital.name?.toLowerCase().includes(hospitalSearch.toLowerCase());
+    return hospitals
+      .filter((hospital) => {
+        const matchesEmergencyCapability =
+          hospital.capabilities?.emergency === true;
 
-      return (
-        matchesCounty &&
-        matchesSearch &&
-        hospital.capabilities?.emergency
-      );
-    }).slice(0, 8);
-  }, [hospitalCounty, hospitalSearch]);
+        const matchesCounty =
+          !county ||
+          String(hospital.county || '')
+            .toLowerCase()
+            .includes(county);
 
-  const currentStatus = STATUS_CONFIG[status] || STATUS_CONFIG.available;
+        const matchesSearch =
+          !search ||
+          [
+            hospital.name,
+            hospital.county,
+            hospital.address,
+            hospital.phone,
+          ]
+            .filter(Boolean)
+            .some((value) =>
+              String(value).toLowerCase().includes(search)
+            );
+
+        return (
+          matchesEmergencyCapability &&
+          matchesCounty &&
+          matchesSearch
+        );
+      })
+      .slice(0, 8);
+  }, [hospitals, hospitalSearch, hospitalCounty]);
+
+  /* -------------------------
+     DERIVED DATA
+  ------------------------- */
+
+  const currentStatus =
+    STATUS_CONFIG[status] || STATUS_CONFIG.available;
 
   const activeCases = assignedCases.filter(
     (emergency) =>
-      !['completed', 'cancelled'].includes(emergency.status)
+      !['completed', 'cancelled'].includes(
+        emergency.status
+      )
   ).length;
+
+  /* -------------------------
+     CLEAR FILTERS
+  ------------------------- */
 
   const handleClearCaseFilters = () => {
     setCaseSearch('');
     setCaseFilter('all');
   };
 
+  const handleClearHospitalFilters = () => {
+    setHospitalSearch('');
+    setHospitalCounty('');
+  };
+
+  /* =========================================================
+     RENDER
+  ========================================================= */
+
   return (
     <DashboardLayout title="EMT Dashboard">
       <div className="space-y-6">
+
+        {/* HEADER */}
 
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+
               <span className="text-ems-muted text-[10px] uppercase tracking-[0.2em] font-semibold">
                 Emergency Response Portal
               </span>
@@ -472,6 +710,7 @@ export default function EMTDashboard() {
             </div>
 
             <button
+              type="button"
               onClick={() => fetchData(true)}
               disabled={refreshing}
               className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-ems-border text-ems-muted hover:text-white hover:border-ems-muted transition-colors text-xs disabled:opacity-50"
@@ -480,21 +719,32 @@ export default function EMTDashboard() {
                 size={13}
                 className={refreshing ? 'animate-spin' : ''}
               />
-              {refreshing ? 'Refreshing...' : 'Refresh dashboard'}
+
+              {refreshing
+                ? 'Refreshing...'
+                : 'Refresh dashboard'}
             </button>
           </div>
         </div>
 
+        {/* ERROR NOTIFICATION */}
+
         {error && (
           <div className="flex items-start gap-3 p-4 rounded-xl border border-red-500/30 bg-red-500/10">
             <FiAlertCircle className="text-red-400 mt-0.5 flex-shrink-0" />
+
             <div className="flex-1">
               <p className="text-red-400 text-sm font-medium">
                 Dashboard notification
               </p>
-              <p className="text-red-300/80 text-xs mt-1">{error}</p>
+
+              <p className="text-red-300/80 text-xs mt-1">
+                {error}
+              </p>
             </div>
+
             <button
+              type="button"
               onClick={() => setError('')}
               className="text-red-400 hover:text-white"
               aria-label="Dismiss notification"
@@ -504,14 +754,19 @@ export default function EMTDashboard() {
           </div>
         )}
 
+        {/* AVAILABILITY */}
+
         <div className="ems-card">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <div
                   className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: currentStatus.color }}
+                  style={{
+                    backgroundColor: currentStatus.color,
+                  }}
                 />
+
                 <h3 className="text-ems-white font-semibold">
                   Your availability
                 </h3>
@@ -523,27 +778,32 @@ export default function EMTDashboard() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                <button
-                  key={key}
-                  type="button"
-                  disabled={updatingStatus}
-                  onClick={() => handleStatusChange(key)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all disabled:opacity-50 ${
-                    status === key
-                      ? config.classes
-                      : 'border-ems-border text-ems-muted hover:text-white hover:border-ems-muted'
-                  }`}
-                >
-                  {status === key && (
-                    <span
-                      className="inline-block w-1.5 h-1.5 rounded-full mr-2 animate-pulse"
-                      style={{ backgroundColor: config.color }}
-                    />
-                  )}
-                  {config.label}
-                </button>
-              ))}
+              {Object.entries(STATUS_CONFIG).map(
+                ([key, config]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={updatingStatus}
+                    onClick={() => handleStatusChange(key)}
+                    className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all disabled:opacity-50 ${
+                      status === key
+                        ? config.classes
+                        : 'border-ems-border text-ems-muted hover:text-white hover:border-ems-muted'
+                    }`}
+                  >
+                    {status === key && (
+                      <span
+                        className="inline-block w-1.5 h-1.5 rounded-full mr-2 animate-pulse"
+                        style={{
+                          backgroundColor: config.color,
+                        }}
+                      />
+                    )}
+
+                    {config.label}
+                  </button>
+                )
+              )}
             </div>
           </div>
 
@@ -553,6 +813,8 @@ export default function EMTDashboard() {
             </p>
           )}
         </div>
+
+        {/* STATISTICS */}
 
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           <StatsCard
@@ -592,9 +854,13 @@ export default function EMTDashboard() {
           />
         </div>
 
+        {/* MAIN CONTENT */}
+
         <div className="grid lg:grid-cols-3 gap-5">
 
           <div className="lg:col-span-2 space-y-5">
+
+            {/* ASSIGNED CASES */}
 
             <div className="ems-card">
               <SectionHeader
@@ -605,7 +871,8 @@ export default function EMTDashboard() {
                     to="/emt/dispatch"
                     className="flex items-center gap-1 text-xs text-emergency-red hover:underline"
                   >
-                    View dispatch <FiArrowRight size={12} />
+                    View dispatch
+                    <FiArrowRight size={12} />
                   </Link>
                 }
               />
@@ -616,14 +883,19 @@ export default function EMTDashboard() {
                     size={13}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-ems-muted"
                   />
+
                   <input
                     value={caseSearch}
-                    onChange={(event) => setCaseSearch(event.target.value)}
+                    onChange={(event) =>
+                      setCaseSearch(event.target.value)
+                    }
                     placeholder="Search cases, patients, counties..."
                     className="ems-input pl-9 text-xs w-full"
                   />
+
                   {caseSearch && (
                     <button
+                      type="button"
                       onClick={() => setCaseSearch('')}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-ems-muted hover:text-white"
                       aria-label="Clear case search"
@@ -641,7 +913,10 @@ export default function EMTDashboard() {
                   ].map((filter) => (
                     <button
                       key={filter.value}
-                      onClick={() => setCaseFilter(filter.value)}
+                      type="button"
+                      onClick={() =>
+                        setCaseFilter(filter.value)
+                      }
                       className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                         caseFilter === filter.value
                           ? 'bg-emergency-red border-emergency-red text-white'
@@ -671,6 +946,7 @@ export default function EMTDashboard() {
                   description="Try changing your search or filters."
                   action={
                     <button
+                      type="button"
                       onClick={handleClearCaseFilters}
                       className="text-emergency-red text-xs hover:underline"
                     >
@@ -691,7 +967,8 @@ export default function EMTDashboard() {
 
               <div className="flex items-center justify-between mt-4 pt-3 border-t border-ems-border">
                 <span className="text-ems-muted text-[11px]">
-                  Showing {filteredCases.length} of {assignedCases.length} cases
+                  Showing {filteredCases.length} of{' '}
+                  {assignedCases.length} cases
                 </span>
 
                 {lastUpdated && (
@@ -702,6 +979,8 @@ export default function EMTDashboard() {
               </div>
             </div>
 
+            {/* RECEIVING HOSPITALS */}
+
             <div className="ems-card">
               <SectionHeader
                 title="Receiving Hospitals"
@@ -711,7 +990,8 @@ export default function EMTDashboard() {
                     to="/hospitals"
                     className="text-emergency-red text-xs hover:underline flex items-center gap-1"
                   >
-                    All hospitals <FiArrowRight size={12} />
+                    All hospitals
+                    <FiArrowRight size={12} />
                   </Link>
                 }
               />
@@ -722,9 +1002,12 @@ export default function EMTDashboard() {
                     size={12}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-ems-muted"
                   />
+
                   <input
                     value={hospitalSearch}
-                    onChange={(event) => setHospitalSearch(event.target.value)}
+                    onChange={(event) =>
+                      setHospitalSearch(event.target.value)
+                    }
                     placeholder="Search hospital..."
                     className="ems-input text-xs pl-8 py-2 w-full"
                   />
@@ -735,26 +1018,35 @@ export default function EMTDashboard() {
                     size={12}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-ems-muted"
                   />
+
                   <input
                     value={hospitalCounty}
-                    onChange={(event) => setHospitalCounty(event.target.value)}
+                    onChange={(event) =>
+                      setHospitalCounty(event.target.value)
+                    }
                     placeholder="Filter by county..."
                     className="ems-input text-xs pl-8 py-2 w-full"
                   />
                 </div>
               </div>
 
-              {nearbyHospitals.length === 0 ? (
+              {hospitalsLoading ? (
+                <div className="py-8 text-center">
+                  <Loader />
+
+                  <p className="mt-3 text-xs text-ems-muted">
+                    Loading receiving hospitals from the database...
+                  </p>
+                </div>
+              ) : nearbyHospitals.length === 0 ? (
                 <EmptyState
                   icon={FiMapPin}
                   title="No hospitals found"
-                  description="Try another hospital name or county."
+                  description="No emergency-capable hospitals match your search or county."
                   action={
                     <button
-                      onClick={() => {
-                        setHospitalSearch('');
-                        setHospitalCounty('');
-                      }}
+                      type="button"
+                      onClick={handleClearHospitalFilters}
                       className="text-emergency-red text-xs hover:underline"
                     >
                       Clear hospital filters
@@ -778,7 +1070,11 @@ export default function EMTDashboard() {
             </div>
           </div>
 
+          {/* RIGHT SIDEBAR */}
+
           <div className="space-y-5">
+
+            {/* QUICK ACTIONS */}
 
             <div className="ems-card">
               <SectionHeader title="Quick Actions" />
@@ -806,31 +1102,47 @@ export default function EMTDashboard() {
                     sub: 'Manage your EMT details',
                     color: 'text-purple-400',
                   },
-                ].map(({ to, icon: Icon, label, sub, color }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-ems-dark transition-colors group"
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-ems-dark flex items-center justify-center">
-                      <Icon size={17} className={color} />
-                    </div>
+                ].map(
+                  ({
+                    to,
+                    icon: Icon,
+                    label,
+                    sub,
+                    color,
+                  }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-ems-dark transition-colors group"
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-ems-dark flex items-center justify-center">
+                        <Icon
+                          size={17}
+                          className={color}
+                        />
+                      </div>
 
-                    <div className="flex-1 min-w-0">
-                      <p className="text-ems-white text-sm font-medium group-hover:text-emergency-red transition-colors">
-                        {label}
-                      </p>
-                      <p className="text-ems-muted text-xs">{sub}</p>
-                    </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-ems-white text-sm font-medium group-hover:text-emergency-red transition-colors">
+                          {label}
+                        </p>
 
-                    <FiArrowRight
-                      size={14}
-                      className="text-ems-muted group-hover:text-emergency-red transition-colors"
-                    />
-                  </Link>
-                ))}
+                        <p className="text-ems-muted text-xs">
+                          {sub}
+                        </p>
+                      </div>
+
+                      <FiArrowRight
+                        size={14}
+                        className="text-ems-muted group-hover:text-emergency-red transition-colors"
+                      />
+                    </Link>
+                  )
+                )}
               </div>
             </div>
+
+            {/* MY UNIT */}
 
             <div className="ems-card">
               <SectionHeader
@@ -868,7 +1180,10 @@ export default function EMTDashboard() {
                     key={label}
                     className="flex justify-between items-start gap-3 py-3 border-b border-ems-border last:border-0"
                   >
-                    <span className="text-ems-muted text-xs">{label}</span>
+                    <span className="text-ems-muted text-xs">
+                      {label}
+                    </span>
+
                     <span className="text-ems-white text-xs font-medium text-right">
                       {value}
                     </span>
@@ -877,11 +1192,16 @@ export default function EMTDashboard() {
               </div>
 
               <div className="flex items-center gap-2 mt-4 p-3 rounded-xl bg-ems-dark">
-                <FiShield className="text-green-400" size={16} />
+                <FiShield
+                  className="text-green-400"
+                  size={16}
+                />
+
                 <div>
                   <p className="text-ems-white text-xs font-medium">
                     EMT account
                   </p>
+
                   <p className="text-ems-muted text-[10px]">
                     {user?.isVerified
                       ? 'Your account is verified'
@@ -891,17 +1211,27 @@ export default function EMTDashboard() {
               </div>
             </div>
 
+            {/* GPS TRACKING */}
+
             <div className="ems-card">
               <SectionHeader
                 title="GPS Tracking"
                 subtitle="Ambulance location and tracking"
               />
-              <EMTTracker ambulanceId={user?.ambulanceId} />
+
+              <EMTTracker
+                ambulanceId={user?.ambulanceId}
+              />
             </div>
+
+            {/* DISPATCH HOTLINE */}
 
             <div className="p-5 bg-emergency-red/5 border border-emergency-red/20 rounded-2xl text-center">
               <div className="w-10 h-10 rounded-xl bg-emergency-red/10 flex items-center justify-center mx-auto mb-3">
-                <FiPhone size={18} className="text-emergency-red" />
+                <FiPhone
+                  size={18}
+                  className="text-emergency-red"
+                />
               </div>
 
               <p className="text-ems-white text-sm font-semibold">
@@ -923,14 +1253,19 @@ export default function EMTDashboard() {
           </div>
         </div>
 
+        {/* FOOTER */}
+
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 py-3 border-t border-ems-border">
           <div className="flex items-center gap-2 text-ems-muted text-[11px]">
             <FiActivity size={12} />
-            <span>EMS Kenya · EMT Operations Dashboard</span>
+            <span>
+              EMS Kenya · EMT Operations Dashboard
+            </span>
           </div>
 
           <div className="flex items-center gap-2 text-ems-muted text-[11px]">
             <FiClock size={12} />
+
             <span>
               {lastUpdated
                 ? `Last synchronized ${timeAgo(lastUpdated)}`
