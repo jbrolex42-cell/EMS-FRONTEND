@@ -10,7 +10,9 @@ import {
   FiCheckCircle,
   FiHeart,
   FiZap,
+  FiAlertTriangle,
 } from 'react-icons/fi';
+
 import { FaWhatsapp } from 'react-icons/fa';
 import EmergencyButton from './EmergencyButton';
 
