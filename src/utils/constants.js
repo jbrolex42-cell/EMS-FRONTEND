@@ -21,7 +21,6 @@ export const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL ||
   'https://ems-backend-41x3.onrender.com';
 
-// Request configuration.
 export const API_CONFIG = {
   timeout: 30000,
   retries: 2,
@@ -32,7 +31,6 @@ export const API_CONFIG = {
   }
 };
 
-// API response codes.
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,
@@ -46,10 +44,6 @@ export const HTTP_STATUS = {
   SERVER_ERROR: 500,
   SERVICE_UNAVAILABLE: 503
 };
-
-// ============================================================
-// USER ROLES & PERMISSIONS
-// ============================================================
 
 export const USER_ROLES = {
   PATIENT: 'patient',
@@ -78,10 +72,6 @@ export const ACCOUNT_STATUS = {
   PENDING: 'pending',
   BLOCKED: 'blocked'
 };
-
-// ============================================================
-// EMERGENCY TYPES
-// ============================================================
 
 export const EMERGENCY_TYPES = [
   {
@@ -158,7 +148,6 @@ export const EMERGENCY_TYPES = [
   }
 ];
 
-// Emergency severity levels.
 export const EMERGENCY_SEVERITY = {
   CRITICAL: 'critical',
   HIGH: 'high',
@@ -179,10 +168,6 @@ export const EMERGENCY_PRIORITY = {
   MEDIUM: 3,
   LOW: 4
 };
-
-// ============================================================
-// EMERGENCY STATUS
-// ============================================================
 
 export const EMERGENCY_STATUS = {
   PENDING: 'pending',
@@ -230,10 +215,6 @@ export const TERMINAL_EMERGENCY_STATUSES = [
   'completed',
   'cancelled'
 ];
-
-// ============================================================
-// MEMBERSHIP PLANS
-// ============================================================
 
 export const MEMBERSHIP_PLANS = [
   {
@@ -343,7 +324,6 @@ export const MEMBERSHIP_PLANS = [
   }
 ];
 
-// Membership statuses.
 export const MEMBERSHIP_STATUS = {
   ACTIVE: 'active',
   PENDING: 'pending',
@@ -351,10 +331,6 @@ export const MEMBERSHIP_STATUS = {
   CANCELLED: 'cancelled',
   SUSPENDED: 'suspended'
 };
-
-// ============================================================
-// PAYMENT CONFIGURATION
-// ============================================================
 
 export const PAYMENT_METHODS = {
   MPESA: 'mpesa',
@@ -380,10 +356,6 @@ export const PAYMENT_PROVIDER_LABELS = {
   bank: 'Bank Transfer',
   cash: 'Cash'
 };
-
-// ============================================================
-// KENYAN COUNTIES
-// ============================================================
 
 export const KENYAN_COUNTIES = [
   'Nairobi',
@@ -435,10 +407,6 @@ export const KENYAN_COUNTIES = [
   'Vihiga',
   'West Pokot'
 ];
-
-// ============================================================
-// AMBULANCE CONFIGURATION
-// ============================================================
 
 export const AMBULANCE_TYPES = [
   {
@@ -500,10 +468,6 @@ export const AMBULANCE_STATUS_COLORS = {
   offline: '#6B7280'
 };
 
-// ============================================================
-// HOSPITAL CONFIGURATION
-// ============================================================
-
 export const HOSPITAL_TYPES = {
   PUBLIC: 'public',
   PRIVATE: 'private',
@@ -525,10 +489,6 @@ export const HOSPITAL_LEVELS = [
   { value: 5, label: 'Level 5 - Secondary Hospital' },
   { value: 6, label: 'Level 6 - Tertiary Hospital' }
 ];
-
-// ============================================================
-// GPS & LOCATION CONFIGURATION
-// ============================================================
 
 export const GPS_CONFIG = {
   enableHighAccuracy: true,
@@ -556,10 +516,6 @@ export const DISTANCE_UNITS = {
   MILES: 'miles'
 };
 
-// ============================================================
-// ETA CONFIGURATION
-// ============================================================
-
 export const DEFAULT_VEHICLE_SPEEDS = {
   walking: 5,
   cycling: 15,
@@ -573,10 +529,6 @@ export const ETA_CONFIG = {
   minimumETA: 1,
   maximumETA: 180
 };
-
-// ============================================================
-// SOCKET.IO CONFIGURATION
-// ============================================================
 
 export const SOCKET_CONFIG = {
   transports: ['websocket'],
@@ -603,10 +555,6 @@ export const SOCKET_EVENTS = {
   NEW_EMERGENCY: 'new_emergency'
 };
 
-// ============================================================
-// NOTIFICATION CONFIGURATION
-// ============================================================
-
 export const NOTIFICATION_TYPES = {
   EMERGENCY: 'emergency',
   AMBULANCE: 'ambulance',
@@ -630,10 +578,6 @@ export const NOTIFICATION_PRIORITIES = {
   URGENT: 'urgent'
 };
 
-// ============================================================
-// FIRST AID CONFIGURATION
-// ============================================================
-
 export const FIRST_AID_CATEGORIES = [
   'Cardiac Arrest',
   'Bleeding',
@@ -647,10 +591,6 @@ export const FIRST_AID_CATEGORIES = [
   'Road Accidents',
   'Pregnancy Emergencies'
 ];
-
-// ============================================================
-// VALIDATION RULES
-// ============================================================
 
 export const VALIDATION = {
   NAME_MIN_LENGTH: 2,
@@ -680,14 +620,8 @@ export const VALIDATION = {
   ]
 };
 
-// Kenyan phone number validation.
-// Supports 07XXXXXXXX, 01XXXXXXXX, 2547XXXXXXXX and 2541XXXXXXXX.
 export const KENYAN_PHONE_REGEX =
   /^(?:\+?254|0)(?:7\d{8}|1\d{8})$/;
-
-// ============================================================
-// PAGINATION CONFIGURATION
-// ============================================================
 
 export const PAGINATION = {
   DEFAULT_PAGE: 1,
@@ -696,20 +630,12 @@ export const PAGINATION = {
   MAX_LIMIT: 100
 };
 
-// ============================================================
-// DATE & TIME CONFIGURATION
-// ============================================================
-
 export const DATE_CONFIG = {
   LOCALE: 'en-KE',
   TIMEZONE: 'Africa/Nairobi',
   DATE_FORMAT: 'dd/MM/yyyy',
   TIME_FORMAT: 'HH:mm'
 };
-
-// ============================================================
-// FILE UPLOAD CONFIGURATION
-// ============================================================
 
 export const UPLOAD_CONFIG = {
   MAX_IMAGE_SIZE: 5 * 1024 * 1024,
@@ -728,10 +654,6 @@ export const UPLOAD_CONFIG = {
   ]
 };
 
-// ============================================================
-// DASHBOARD CONFIGURATION
-// ============================================================
-
 export const DASHBOARD_REFRESH_INTERVAL = 30000;
 
 export const DASHBOARD_STATS = [
@@ -745,10 +667,6 @@ export const DASHBOARD_STATS = [
   'totalPatients'
 ];
 
-// ============================================================
-// APPLICATION STORAGE KEYS
-// ============================================================
-
 export const STORAGE_KEYS = {
   TOKEN: 'ems_token',
   USER: 'ems_user',
@@ -757,10 +675,6 @@ export const STORAGE_KEYS = {
   LAST_LOCATION: 'ems_last_location',
   EMERGENCY_DRAFT: 'ems_emergency_draft'
 };
-
-// ============================================================
-// THEME CONFIGURATION
-// ============================================================
 
 export const THEME = {
   PRIMARY: '#DC2626',
@@ -772,10 +686,6 @@ export const THEME = {
   LIGHT: '#F8FAFC',
   DARK: '#0F172A'
 };
-
-// ============================================================
-// CURRENCY FORMATTING
-// ============================================================
 
 export const CURRENCY_CONFIG = {
   currency: 'KES',
@@ -797,110 +707,70 @@ export const formatCurrency = (amount) => {
   }).format(Number(amount));
 };
 
-/**
- * Find emergency type by value.
- */
 export const getEmergencyType = (value) => {
   return EMERGENCY_TYPES.find(
     (item) => item.value === value
   ) || null;
 };
 
-/**
- * Get emergency severity color.
- */
 export const getSeverityColor = (severity) => {
   return SEVERITY_COLORS[String(severity).toLowerCase()] ||
     '#6B7280';
 };
 
-/**
- * Get emergency status color.
- */
 export const getStatusColor = (status) => {
   return STATUS_COLORS[String(status).toLowerCase()] ||
     '#6B7280';
 };
 
-/**
- * Get emergency status label.
- */
 export const getStatusLabel = (status) => {
   return STATUS_LABELS[String(status).toLowerCase()] ||
     'Unknown';
 };
 
-/**
- * Find membership plan by type.
- */
 export const getMembershipPlan = (type) => {
   return MEMBERSHIP_PLANS.find(
     (plan) => plan.type === type
   ) || null;
 };
 
-/**
- * Find ambulance type by value.
- */
 export const getAmbulanceType = (value) => {
   return AMBULANCE_TYPES.find(
     (type) => type.value === value
   ) || null;
 };
 
-/**
- * Check whether an emergency is active.
- */
 export const isActiveEmergency = (status) => {
   return ACTIVE_EMERGENCY_STATUSES.includes(
     String(status).toLowerCase()
   );
 };
 
-/**
- * Check whether an emergency is completed.
- */
 export const isCompletedEmergency = (status) => {
   return status === EMERGENCY_STATUS.COMPLETED;
 };
 
-/**
- * Check whether an emergency is cancelled.
- */
 export const isCancelledEmergency = (status) => {
   return status === EMERGENCY_STATUS.CANCELLED;
 };
 
-/**
- * Get county list sorted alphabetically.
- */
 export const getSortedCounties = () => {
   return [...KENYAN_COUNTIES].sort((a, b) =>
     a.localeCompare(b)
   );
 };
 
-/**
- * Validate Kenyan phone number.
- */
 export const isValidKenyanPhone = (phone) => {
   return KENYAN_PHONE_REGEX.test(
     String(phone).replace(/\s+/g, '')
   );
 };
 
-/**
- * Get current application environment.
- */
 export const getAppEnvironment = () => ({
   environment: APP_ENV,
   production: IS_PRODUCTION,
   development: IS_DEVELOPMENT
 });
-
-// ============================================================
-// DEFAULT EXPORT
-// ============================================================
 
 const constants = {
   APP_NAME,

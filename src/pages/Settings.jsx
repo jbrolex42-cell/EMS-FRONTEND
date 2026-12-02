@@ -132,7 +132,6 @@ export default function Settings() {
 
   const avatarRef = useRef(null);
 
-  // Profile and medical information form
   const {
     register,
     handleSubmit,
@@ -157,7 +156,6 @@ export default function Settings() {
     },
   });
 
-  // Password form
   const {
     register: regPass,
     handleSubmit: handlePassSubmit,
@@ -168,7 +166,6 @@ export default function Settings() {
 
   const newPassword = watch('newPassword') || '';
 
-  // Keep forms in sync when the authenticated user loads or refreshes.
   useEffect(() => {
     if (!user) return;
 
@@ -208,10 +205,6 @@ export default function Settings() {
   ], [newPassword]);
 
   const passwordStrength = passwordChecks.filter(check => check.valid).length;
-
-  // --------------------------------------------------
-  // Profile photo
-  // --------------------------------------------------
 
   const handleAvatarChange = async (event) => {
     const file = event.target.files?.[0];
@@ -255,10 +248,6 @@ export default function Settings() {
     }
   };
 
-  // --------------------------------------------------
-  // Profile and medical information
-  // --------------------------------------------------
-
   const onProfileSave = async (data) => {
     setSaving(true);
 
@@ -272,10 +261,6 @@ export default function Settings() {
       setSaving(false);
     }
   };
-
-  // --------------------------------------------------
-  // Emergency contacts
-  // --------------------------------------------------
 
   const resetContactForm = () => {
     setNewContact(EMPTY_CONTACT);
@@ -377,10 +362,6 @@ export default function Settings() {
     }
   };
 
-  // --------------------------------------------------
-  // Password
-  // --------------------------------------------------
-
   const onPasswordChange = async (data) => {
     if (data.newPassword !== data.confirmPassword) {
       toast.error('Your new passwords do not match');
@@ -438,7 +419,6 @@ export default function Settings() {
     <DashboardLayout title="Settings">
       <div className="max-w-5xl mx-auto space-y-6">
 
-        {/* Page introduction */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-ems-white">
@@ -455,7 +435,6 @@ export default function Settings() {
           </div>
         </div>
 
-        {/* Navigation tabs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           {tabs.map(({ name, icon: Icon, description }) => {
             const active = activeTab === name;
@@ -491,13 +470,12 @@ export default function Settings() {
           })}
         </div>
 
-        {/* PROFILE */}
         {activeTab === 'Profile' && (
           <form
             onSubmit={handleSubmit(onProfileSave)}
             className="max-w-3xl space-y-5"
           >
-            {/* Avatar */}
+
             <div className="ems-card">
               <div className="flex flex-col sm:flex-row sm:items-center gap-5">
                 <div className="relative w-fit">
@@ -560,7 +538,6 @@ export default function Settings() {
               </div>
             </div>
 
-            {/* Personal details */}
             <div className="ems-card">
               <SectionHeading
                 icon={FiUser}
@@ -657,7 +634,6 @@ export default function Settings() {
               </div>
             </div>
 
-            {/* Work details */}
             <div className="ems-card">
               <SectionHeading
                 icon={FiActivity}
@@ -718,7 +694,6 @@ export default function Settings() {
           </form>
         )}
 
-        {/* MEDICAL INFORMATION */}
         {activeTab === 'Medical Info' && (
           <form
             onSubmit={handleSubmit(onProfileSave)}
@@ -785,7 +760,6 @@ export default function Settings() {
           </form>
         )}
 
-        {/* EMERGENCY CONTACTS */}
         {activeTab === 'Emergency Contacts' && (
           <div className="max-w-3xl space-y-5">
             <div className="ems-card">
@@ -812,7 +786,6 @@ export default function Settings() {
                 )}
               </div>
 
-              {/* Contact count */}
               <div className="flex items-center justify-between p-3 rounded-xl bg-ems-dark border border-ems-border mb-5">
                 <div className="flex items-center gap-2">
                   <FiUsers className="text-emergency-red" size={17} />
@@ -825,7 +798,6 @@ export default function Settings() {
                 </span>
               </div>
 
-              {/* Contact list */}
               {contacts.length === 0 ? (
                 <div className="text-center py-10 border border-dashed border-ems-border rounded-xl">
                   <div className="w-12 h-12 mx-auto rounded-full bg-ems-dark flex items-center justify-center mb-3">
@@ -897,7 +869,6 @@ export default function Settings() {
                 </div>
               )}
 
-              {/* Add / edit form */}
               {showAddContact && (
                 <div className="mt-6 p-4 sm:p-5 rounded-xl border border-ems-border bg-ems-dark space-y-4">
                   <div className="flex items-center justify-between">
@@ -1006,7 +977,6 @@ export default function Settings() {
           </div>
         )}
 
-        {/* SECURITY */}
         {activeTab === 'Security' && (
           <form
             onSubmit={handlePassSubmit(onPasswordChange)}
@@ -1052,7 +1022,6 @@ export default function Settings() {
                   })}
                 />
 
-                {/* Password strength */}
                 {newPassword.length > 0 && (
                   <div className="p-4 rounded-xl bg-ems-dark border border-ems-border">
                     <div className="flex items-center justify-between mb-2">

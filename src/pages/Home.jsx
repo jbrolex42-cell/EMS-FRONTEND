@@ -27,10 +27,6 @@ import {
 } from 'react-icons/fi';
 import { MEMBERSHIP_PLANS } from '../utils/constants';
 
-// ============================================================
-// SHARED HELPERS
-// ============================================================
-
 const getPosts = (response) => {
   return Array.isArray(response?.data?.posts)
     ? response.data.posts
@@ -53,10 +49,6 @@ const getErrorMessage = (error) => {
     'Unable to load content. Please try again.'
   );
 };
-
-// ============================================================
-// LOADING CARD
-// ============================================================
 
 function ContentSkeleton({ count = 3, type = 'card' }) {
   return (
@@ -90,10 +82,6 @@ function ContentSkeleton({ count = 3, type = 'card' }) {
   );
 }
 
-// ============================================================
-// ERROR STATE
-// ============================================================
-
 function ContentError({ message, onRetry }) {
   return (
     <div className="rounded-2xl border border-red-100 bg-red-50 px-6 py-10 text-center">
@@ -120,10 +108,6 @@ function ContentError({ message, onRetry }) {
     </div>
   );
 }
-
-// ============================================================
-// SECTION HEADING
-// ============================================================
 
 function SectionHeading({
   eyebrow,
@@ -170,10 +154,6 @@ function SectionHeading({
     </div>
   );
 }
-
-// ============================================================
-// LIGHTBOX
-// ============================================================
 
 function Lightbox({ post, onClose }) {
   useEffect(() => {
@@ -284,8 +264,6 @@ function LatestNews() {
       const response = await api.get('/updates?limit=3&type=news');
       let news = getPosts(response);
 
-      // Use the existing general updates endpoint to fill
-      // the section if fewer than three news posts are available.
       if (news.length < 3) {
         try {
           const fallbackResponse = await api.get('/updates?limit=6');
@@ -308,7 +286,7 @@ function LatestNews() {
             )
             .slice(0, 3);
         } catch {
-          // Keep the successfully fetched news posts.
+
         }
       }
 
@@ -472,7 +450,6 @@ function Gallery() {
           linkText="View gallery"
         />
 
-        {/* Gallery filters */}
         {!loading && !error && items.length > 0 && (
           <div className="mb-7 flex flex-wrap items-center gap-2">
             {[
@@ -578,7 +555,7 @@ function HowItWorks() {
       step: '01',
       title: 'Tap SOS or Call',
       description:
-        'One tap on the app, USSD *888#, or call 0700 395 395. Works on any phone, any network.',
+        'One tap on the app, USSD *888#, or call 0757 751 980. Works on any phone, any network.',
       icon: FiPhone,
     },
     {

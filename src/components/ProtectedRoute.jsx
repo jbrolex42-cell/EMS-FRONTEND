@@ -114,23 +114,6 @@ function AccessDenied({ message }) {
   );
 }
 
-/**
- * ProtectedRoute
- *
- * Props:
- * - children: Component or page to protect.
- * - roles: Allowed role or array of roles.
- * - permissions: Optional required permissions.
- * - requireAllPermissions: Require every listed permission.
- * - redirectTo: Where unauthenticated users should be redirected.
- * - unauthorizedRedirectTo: Where authenticated but unauthorized users go.
- * - loadingComponent: Optional custom loading UI.
- * - unauthorizedComponent: Optional custom access-denied UI.
- * - allowMissingRole: Allow authenticated users without a role.
- * - fallbackRoleHome: Default redirect for unauthorized users.
- * - preserveRedirect: Preserve the requested page in login state.
- * - loginState: Additional state passed to the login page.
- */
 export default function ProtectedRoute({
   children,
   roles,
@@ -159,7 +142,6 @@ export default function ProtectedRoute({
     [permissions]
   );
 
-  // Wait for authentication initialization.
   if (loading) {
     return (
       <FullPageLoading
@@ -168,7 +150,6 @@ export default function ProtectedRoute({
     );
   }
 
-  // Check authentication.
   const authenticated = Boolean(
     isAuthenticated ?? user
   );
@@ -196,7 +177,6 @@ export default function ProtectedRoute({
       ? user.role.toLowerCase()
       : '';
 
-  // Check whether the user has a recognized role.
   if (!currentRole && !allowMissingRole) {
     return (
       <Navigate
@@ -206,7 +186,6 @@ export default function ProtectedRoute({
     );
   }
 
-  // Check role access.
   const roleAllowed =
     allowedRoles.length === 0 ||
     allowedRoles.includes(currentRole);
@@ -225,12 +204,10 @@ export default function ProtectedRoute({
     );
   }
 
-  // Read permissions from the authenticated user.
   const userPermissions = Array.isArray(user.permissions)
     ? user.permissions
     : [];
 
-  // Support both string permissions and permission objects.
   const normalizedUserPermissions = userPermissions
     .map((permission) => {
       if (typeof permission === 'string') {
@@ -252,7 +229,6 @@ export default function ProtectedRoute({
   const hasPermission = (permission) =>
     normalizedUserPermissions.includes(permission);
 
-  // Check permission access.
   if (requiredPermissions.length > 0) {
     const permissionAllowed = requireAllPermissions
       ? requiredPermissions.every(hasPermission)

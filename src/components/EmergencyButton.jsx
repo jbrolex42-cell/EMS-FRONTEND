@@ -125,10 +125,8 @@ export default function EmergencyButton({
   const startPress = useCallback((event) => {
     if (disabled || activating || activationRef.current) return;
 
-    // Avoid handling secondary mouse buttons.
     if (event?.button !== undefined && event.button !== 0) return;
 
-    // Prevent duplicate pointer and touch activation.
     if (event?.type === 'mousedown' && event.sourceCapabilities?.firesTouchEvents) {
       return;
     }
@@ -224,7 +222,7 @@ export default function EmergencyButton({
 
   return (
     <div className={`relative flex flex-col items-center justify-center ${className}`}>
-      {/* Emergency pulse rings */}
+
       {showPulse && !disabled && !confirming && (
         <>
           <div
@@ -242,7 +240,6 @@ export default function EmergencyButton({
         </>
       )}
 
-      {/* SOS button */}
       {!confirming ? (
         <button
           type="button"
@@ -313,7 +310,7 @@ export default function EmergencyButton({
           )}
         </button>
       ) : (
-        /* Confirmation panel */
+
         <div className="relative z-20 w-64 max-w-full rounded-2xl bg-ems-dark border border-emergency-red/40 p-4 shadow-xl">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2 text-emergency-red">

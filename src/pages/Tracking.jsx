@@ -577,10 +577,6 @@ function AdminEmergencyList({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* RESPONSE JOURNEY                                                           */
-/* -------------------------------------------------------------------------- */
-
 function ResponseJourney({ emergency, currentStatus, progress }) {
   const currentIndex = STATUS_STEPS.indexOf(currentStatus);
   const isCompleted = currentStatus === 'completed';
@@ -1050,11 +1046,11 @@ function HelpCard() {
         </a>
 
         <a
-          href="tel:0700395395"
+          href="tel:0757751980"
           className="btn-ghost flex w-full items-center justify-center gap-2 py-3"
         >
           <FiPhone size={16} />
-          0700 395 395
+          0757 751 980
         </a>
       </div>
 
@@ -1064,10 +1060,6 @@ function HelpCard() {
     </div>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* MAIN PAGE                                                                  */
-/* -------------------------------------------------------------------------- */
 
 export default function Tracking() {
   const { id } = useParams();
@@ -1102,7 +1094,6 @@ export default function Tracking() {
         let list = [];
         let single = null;
 
-        // Keep all existing service calls and parameters unchanged.
         if (isAdmin && !id) {
           const { data } =
             await emergencyService.getAllAdminEmergencies({
@@ -1152,7 +1143,6 @@ export default function Tracking() {
 
         if (currentRequest !== requestId.current) return;
 
-        // Preserve previously loaded information during silent refreshes.
         if (!silent) {
           setAdminEmergencies([]);
           setEmergency(null);
@@ -1417,7 +1407,7 @@ export default function Tracking() {
   return (
     <DashboardLayout title="Live Tracking">
       <div className="mx-auto max-w-6xl space-y-6 pb-10">
-        {/* Page header */}
+
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <PageTitle
             title="Live Emergency Tracking"
@@ -1458,7 +1448,6 @@ export default function Tracking() {
           </div>
         </div>
 
-        {/* Non-blocking refresh warning */}
         {errorMessage && (
           <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
             <FiAlertCircle className="mt-0.5 flex-shrink-0 text-amber-700" />
@@ -1483,7 +1472,6 @@ export default function Tracking() {
           </div>
         )}
 
-        {/* Status banner */}
         <div className="ems-card border-red-200 bg-gradient-to-br from-red-50 via-white to-white">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="flex min-w-0 items-start gap-4">
@@ -1558,7 +1546,6 @@ export default function Tracking() {
           </div>
         </div>
 
-        {/* Overview statistics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             icon={FiClock}
@@ -1603,7 +1590,6 @@ export default function Tracking() {
           />
         </div>
 
-        {/* Main content */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             <ResponseJourney
@@ -1671,7 +1657,6 @@ export default function Tracking() {
           </div>
         </div>
 
-        {/* Footer */}
         <div className="flex flex-col items-center justify-between gap-3 rounded-xl border border-ems-border bg-ems-dark p-4 sm:flex-row">
           <div className="flex items-center gap-2 text-xs text-ems-muted">
             <FiShield className="text-green-600" size={15} />

@@ -58,17 +58,9 @@ export const ALL_HOSPITALS = (() => {
   return Array.from(hospitals.values());
 })();
 
-/**
- * Preserve the original export name.
- * Only explicitly confirmed emergency capability is included.
- */
 export const EMERGENCY_HOSPITALS = ALL_HOSPITALS.filter(
   (hospital) => hospital.capabilities?.emergency === true
 );
-
-// ============================================================
-// NORMALIZATION AND VALIDATION
-// ============================================================
 
 export const normalizeText = (value) =>
   String(value ?? '')
@@ -100,10 +92,6 @@ export const isValidCapability = (capability) =>
     HOSPITAL_CAPABILITY_LABELS,
     capability
   );
-
-// ============================================================
-// HOSPITAL LOOKUPS
-// ============================================================
 
 export const getHospitalById = (
   id,
@@ -195,10 +183,6 @@ export const searchHospitals = (
   });
 };
 
-/**
- * Search using multiple words.
- * Every word must match somewhere in the hospital record.
- */
 export const advancedSearchHospitals = (
   query,
   hospitals = ALL_HOSPITALS
@@ -223,10 +207,6 @@ export const advancedSearchHospitals = (
     return terms.every((term) => searchable.includes(term));
   });
 };
-
-// ============================================================
-// SHA EMPANELMENT
-// ============================================================
 
 export const getSHAHospitals = (
   hospitals = ALL_HOSPITALS
@@ -273,10 +253,6 @@ export const getHospitalSHAStatus = (hospital) => {
   };
 };
 
-// ============================================================
-// CLINICAL CAPABILITIES
-// ============================================================
-
 export const getHospitalsByCapability = (
   capability,
   hospitals = ALL_HOSPITALS
@@ -303,9 +279,6 @@ export const getHospitalsByCapabilities = (
   );
 };
 
-/**
- * Hospitals supporting at least one requested capability.
- */
 export const getHospitalsByAnyCapability = (
   capabilities = [],
   hospitals = ALL_HOSPITALS
@@ -336,11 +309,7 @@ export const hasHospitalCapability = (
   hospital,
   capability
 ) =>
-  hospital?.capabilities?.[capability] === true;
-
-// ============================================================
-// DISPLAY HELPERS
-// ============================================================
+  hospital?.capabilities?.[capability] === true
 
 export const getHospitalLevelLabel = (level) =>
   LEVEL_LABEL[level] || 'Level not verified';
@@ -390,10 +359,6 @@ export const getHospitalWhatsAppUrl = (hospital) => {
 
   return `https://wa.me/${phone}`;
 };
-
-// ============================================================
-// SORTING
-// ============================================================
 
 export const sortHospitalsByName = (
   hospitals = ALL_HOSPITALS,
@@ -539,10 +504,6 @@ export const filterHospitals = (
   }
 };
 
-// ============================================================
-// PAGINATION
-// ============================================================
-
 export const paginateHospitals = (
   hospitals = ALL_HOSPITALS,
   page = 1,
@@ -585,10 +546,6 @@ export const searchAndPaginateHospitals = (
   };
 };
 
-// ============================================================
-// COUNTY DIRECTORY
-// ============================================================
-
 export const HOSPITAL_COUNTIES = [
   ...new Set(
     ALL_HOSPITALS
@@ -618,10 +575,6 @@ export const getCountyHospitalStatistics = (
 
   return getHospitalStatistics(countyHospitals);
 };
-
-// ============================================================
-// STATISTICS
-// ============================================================
 
 export const getHospitalStatistics = (
   hospitals = ALL_HOSPITALS
@@ -753,10 +706,6 @@ export const validateHospitalDirectory = (
   };
 };
 
-// ============================================================
-// EXPORT UTILITIES
-// ============================================================
-
 export const getEmergencyHospitals = (
   hospitals = ALL_HOSPITALS
 ) =>
@@ -780,5 +729,4 @@ export const getHospitalsWithDialysis = (
   hospitals = ALL_HOSPITALS
 ) => getHospitalsByCapability('dialysis', hospitals);
 
-// Preserve a convenient default import.
 export default ALL_HOSPITALS;

@@ -69,7 +69,7 @@ export default function VerifyEmail() {
     }
 
     try {
-      // Existing API endpoint preserved.
+
       const res = await axios.get(
         `${import.meta.env.VITE_API_URL}/auth/verify/${token}`
       );
@@ -94,7 +94,7 @@ export default function VerifyEmail() {
   }, [token]);
 
   useEffect(() => {
-    // Avoid duplicate requests during React Strict Mode's effect replay.
+    
     if (hasVerifiedRef.current) return;
 
     verifyEmail();
@@ -176,12 +176,12 @@ export default function VerifyEmail() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ems-black px-4 py-12 sm:px-6">
-      {/* Background decoration */}
+
       <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-emergency-red/5 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 h-80 w-80 rounded-full bg-emergency-red/5 blur-3xl" />
 
       <div className="relative w-full max-w-md">
-        {/* Branding */}
+
         <div className="mb-8 text-center">
           <Link
             to="/"
@@ -205,9 +205,8 @@ export default function VerifyEmail() {
           </Link>
         </div>
 
-        {/* Main card */}
         <div className="rounded-2xl border border-ems-border bg-ems-dark p-6 shadow-2xl sm:p-8">
-          {/* Security indicator */}
+
           <div className="mb-8 flex items-center justify-center gap-2">
             <FiShield size={14} className="text-green-500" />
             <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ems-muted">
@@ -215,7 +214,6 @@ export default function VerifyEmail() {
             </span>
           </div>
 
-          {/* Status icon */}
           <div className="text-center">
             <div
               className={`mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border ${current.containerClass} ${
@@ -236,7 +234,6 @@ export default function VerifyEmail() {
             </p>
           </div>
 
-          {/* Loading */}
           {status === 'loading' && (
             <div className="mt-8 space-y-4">
               <div className="h-1.5 overflow-hidden rounded-full bg-ems-surface">
@@ -250,7 +247,6 @@ export default function VerifyEmail() {
             </div>
           )}
 
-          {/* Success */}
           {status === 'success' && (
             <div className="mt-8">
               <div className="rounded-xl border border-green-500/20 bg-green-500/5 p-4">
@@ -302,7 +298,6 @@ export default function VerifyEmail() {
             </div>
           )}
 
-          {/* Error */}
           {status === 'error' && (
             <div className="mt-8 space-y-5">
               <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4">
@@ -363,7 +358,6 @@ export default function VerifyEmail() {
             </div>
           )}
 
-          {/* Footer security note */}
           <div className="mt-8 border-t border-ems-border pt-5">
             <div className="flex items-center justify-center gap-2 text-[10px] text-ems-muted">
               <FiShield size={12} />
@@ -372,7 +366,6 @@ export default function VerifyEmail() {
           </div>
         </div>
 
-        {/* Bottom branding */}
         <div className="mt-7 text-center">
           <p className="text-xs text-ems-muted">
             EMS Kenya — Emergency Response System

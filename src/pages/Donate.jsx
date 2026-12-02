@@ -1123,10 +1123,6 @@ export default function Donate() {
     <div className="donate-root min-h-screen bg-slate-50 text-slate-900">
       <Styles />
 
-      {/* ======================================================
-          HERO
-      ====================================================== */}
-
       <header className="bg-red-900 text-white">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
           <Link
@@ -1173,10 +1169,6 @@ export default function Donate() {
         </div>
       </header>
 
-      {/* ======================================================
-          MAIN
-      ====================================================== */}
-
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
         {!online && (
           <div className="mb-6">
@@ -1191,20 +1183,12 @@ export default function Donate() {
 
         <div className="grid items-start gap-8 lg:grid-cols-[1fr_380px]">
 
-          {/* ==================================================
-              DONATION FORM
-          ================================================== */}
-
           <form
             id="donate-form"
             onSubmit={handleSubmit}
             noValidate
             className="min-w-0 space-y-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8"
           >
-
-            {/* ----------------------------------------------
-                STEP 1: AMOUNT
-            ---------------------------------------------- */}
 
             <section aria-labelledby="amount-heading">
               <Step
@@ -1296,10 +1280,6 @@ export default function Donate() {
               </div>
             </section>
 
-            {/* ----------------------------------------------
-                STEP 2: PURPOSE
-            ---------------------------------------------- */}
-
             <section>
               <Step
                 n="2"
@@ -1360,10 +1340,6 @@ export default function Donate() {
                 })}
               </div>
             </section>
-
-            {/* ----------------------------------------------
-                STEP 3: DONOR DETAILS
-            ---------------------------------------------- */}
 
             <section>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -1458,7 +1434,7 @@ export default function Donate() {
                       onChange={handleChange}
                       onBlur={() => markTouched("phone")}
                       disabled={isLocked}
-                      placeholder="0712 345 678"
+                      placeholder="0700000000"
                       aria-invalid={Boolean(showError("phone"))}
                       className={`${inputClass} pl-11`}
                     />
@@ -1466,10 +1442,6 @@ export default function Donate() {
                 </div>
               </div>
             </section>
-
-            {/* ----------------------------------------------
-                STEP 4: PAYMENT METHOD
-            ---------------------------------------------- */}
 
             <section>
               <Step
@@ -1525,8 +1497,6 @@ export default function Donate() {
                   );
                 })}
               </div>
-
-              {/* PAYMENT INSTRUCTIONS */}
 
               <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-5">
                 <div className="flex items-start gap-3">
@@ -1623,10 +1593,6 @@ export default function Donate() {
               </div>
             </section>
 
-            {/* ----------------------------------------------
-                VALIDATION SUMMARY
-            ---------------------------------------------- */}
-
             {submitted && hasErrors && (
               <Alert type="error">
                 Please correct the highlighted fields before submitting
@@ -1634,10 +1600,6 @@ export default function Donate() {
               </Alert>
             )}
           </form>
-
-          {/* ==================================================
-              DONATION SUMMARY
-          ================================================== */}
 
           <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -1685,8 +1647,6 @@ export default function Donate() {
                   </dd>
                 </div>
               </dl>
-
-              {/* PAYMENT STATUS */}
 
               <div
                 aria-live="polite"
@@ -1764,8 +1724,6 @@ export default function Donate() {
                 )}
               </div>
 
-              {/* SUBMIT */}
-
               <button
                 type="submit"
                 form="donate-form"
@@ -1806,8 +1764,6 @@ export default function Donate() {
               </div>
             </div>
 
-            {/* IMPACT CARD */}
-
             <div className="mt-5 rounded-2xl border border-red-100 bg-red-50 p-5">
               <div className="flex items-center gap-2">
                 <FiHeart className="text-red-700" size={17} />
@@ -1826,10 +1782,6 @@ export default function Donate() {
           </aside>
         </div>
       </main>
-
-      {/* ======================================================
-          MOBILE DONATION BAR
-      ====================================================== */}
 
       <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
@@ -1863,10 +1815,6 @@ export default function Donate() {
           </button>
         </div>
       </div>
-
-      {/* ======================================================
-          FOOTER
-      ====================================================== */}
 
       <footer className="border-t border-slate-200 bg-white pb-20 lg:pb-0">
         <div className="mx-auto max-w-3xl px-4 py-14 text-center">

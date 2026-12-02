@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DashboardLayout } from '../../layouts/DashboardLayout';
+import DashboardLayout from '../../layouts/DashboardLayout';
 import api from '../../services/api';
 import { useSocket } from '../../hooks/useSocket';
 import { timeAgo } from '../../utils/formatTime';
@@ -166,7 +166,6 @@ export default function EMTDispatch() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [lastUpdated, setLastUpdated] = useState(null);
 
-  // Keep the selected case ID available to refresh callbacks without stale state.
   const selectedIdRef = useRef(null);
 
   useEffect(() => {
@@ -209,7 +208,6 @@ export default function EMTDispatch() {
     fetchCases();
   }, [fetchCases]);
 
-  // Refresh the dispatch list whenever a new case is assigned.
   useSocket('dispatch_assigned', () => {
     fetchCases();
   }, [fetchCases]);
@@ -298,7 +296,6 @@ export default function EMTDispatch() {
       toast.success(`Status updated to ${formatLabel(nextStatus)}`);
       setShowAdvanceConfirm(false);
 
-      // Refresh to keep the list in sync with the server.
       await fetchCases();
     } catch (error) {
       console.error('Failed to update case status:', error);
@@ -327,7 +324,7 @@ export default function EMTDispatch() {
   return (
     <DashboardLayout title="Dispatch">
       <div className="space-y-5">
-        {/* Header and summary */}
+
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex items-center gap-2">
@@ -363,7 +360,6 @@ export default function EMTDispatch() {
           </div>
         </div>
 
-        {/* Summary cards */}
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           {[
             {
@@ -404,7 +400,7 @@ export default function EMTDispatch() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-3">
-          {/* Case list */}
+
           <section className="ems-card h-fit">
             <div className="mb-4 flex items-center justify-between">
               <div>
@@ -418,7 +414,6 @@ export default function EMTDispatch() {
               </span>
             </div>
 
-            {/* Search */}
             <div className="relative mb-3">
               <FiSearch
                 size={15}
@@ -443,7 +438,6 @@ export default function EMTDispatch() {
               )}
             </div>
 
-            {/* Filters */}
             <div className="mb-4 grid grid-cols-2 gap-2">
               <div className="relative">
                 <FiFilter
@@ -563,7 +557,6 @@ export default function EMTDispatch() {
             )}
           </section>
 
-          {/* Case details */}
           <section className="min-w-0 space-y-4 lg:col-span-2">
             {!selected ? (
               <div className="ems-card">
@@ -575,7 +568,7 @@ export default function EMTDispatch() {
               </div>
             ) : (
               <>
-                {/* Selected case heading */}
+
                 <div className="ems-card">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                     <div className="min-w-0">
@@ -617,7 +610,6 @@ export default function EMTDispatch() {
                   </div>
                 </div>
 
-                {/* Progress */}
                 <div className="ems-card">
                   <div className="mb-5 flex items-center justify-between gap-3">
                     <div>
@@ -717,7 +709,6 @@ export default function EMTDispatch() {
                   )}
                 </div>
 
-                {/* Patient details */}
                 <div className="ems-card">
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="font-semibold text-ems-white">
@@ -803,7 +794,6 @@ export default function EMTDispatch() {
                   )}
                 </div>
 
-                {/* Medical alerts */}
                 {(selected.patient?.allergies?.length > 0 ||
                   selected.patient?.medicalConditions?.length > 0) && (
                   <div className="ems-card border border-orange-500/20 bg-orange-500/5">
@@ -865,7 +855,6 @@ export default function EMTDispatch() {
         </div>
       </div>
 
-      {/* Confirm status update */}
       {showAdvanceConfirm && selected && nextStatus && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"

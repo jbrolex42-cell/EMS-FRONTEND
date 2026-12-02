@@ -76,10 +76,6 @@ export default function Login() {
     },
   });
 
-  // =========================================================
-  // SWITCH LOGIN MODE
-  // =========================================================
-
   const switchMode = (mode) => {
     if (loading || mode === loginMode) return;
 
@@ -93,10 +89,6 @@ export default function Login() {
 
     setTimeout(() => setFocus('identifier'), 0);
   };
-
-  // =========================================================
-  // REMEMBER LOGIN IDENTIFIER
-  // =========================================================
 
   const updateRememberedLogin = (identifier) => {
     try {
@@ -112,13 +104,8 @@ export default function Login() {
         localStorage.removeItem(REMEMBER_KEY);
       }
     } catch {
-      // Local storage may be unavailable.
     }
   };
-
-  // =========================================================
-  // IDENTIFIER VALIDATION
-  // =========================================================
 
   const validateIdentifier = (value) => {
     const identifier = normalizeIdentifier(value);
@@ -144,10 +131,6 @@ export default function Login() {
     );
   };
 
-  // =========================================================
-  // LOGIN SUBMISSION
-  // =========================================================
-
   const onSubmit = async (data) => {
     if (loading) return;
 
@@ -156,7 +139,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      // Preserve the existing API payload structure.
+
       const payload =
         loginMode === 'phone'
           ? {
@@ -209,10 +192,6 @@ export default function Login() {
     }
   };
 
-  // =========================================================
-  // INPUT STYLES
-  // =========================================================
-
   const inputClasses = (hasError, extra = '') => `
     ems-input w-full
     transition-all duration-200
@@ -227,17 +206,11 @@ export default function Login() {
     ${extra}
   `;
 
-  // =========================================================
-  // COMPONENT
-  // =========================================================
-
   return (
     <main className="
       relative flex min-h-screen w-full
       overflow-hidden bg-white text-slate-800
     ">
-
-      {/* LEFT PANEL — DESKTOP */}
 
       <aside className="
         relative hidden w-1/2
@@ -246,8 +219,6 @@ export default function Login() {
         bg-slate-50 p-10
         lg:flex xl:p-14
       ">
-
-        {/* Background grid */}
 
         <div
           aria-hidden="true"
@@ -260,8 +231,6 @@ export default function Login() {
             backgroundSize: '50px 50px',
           }}
         />
-
-        {/* Decorative backgrounds */}
 
         <div
           aria-hidden="true"
@@ -283,8 +252,6 @@ export default function Login() {
             opacity-60 blur-3xl
           "
         />
-
-        {/* Brand */}
 
         <Link
           to="/"
@@ -320,8 +287,6 @@ export default function Login() {
             </p>
           </div>
         </Link>
-
-        {/* Promotional content */}
 
         <div className="relative space-y-7">
 
@@ -362,8 +327,6 @@ export default function Login() {
             Sign in to access Kenya's emergency response
             network and coordinate life-saving operations.
           </p>
-
-          {/* Features */}
 
           <div className="space-y-4 pt-3">
 
@@ -410,8 +373,6 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Footer */}
-
         <div className="
           relative mt-auto flex items-center
           justify-between gap-4
@@ -428,8 +389,6 @@ export default function Login() {
 
       </aside>
 
-      {/* RIGHT PANEL — LOGIN FORM */}
-
       <section className="
         flex flex-1 items-center
         justify-center bg-white
@@ -438,8 +397,6 @@ export default function Login() {
       ">
 
         <div className="w-full max-w-md">
-
-          {/* Mobile brand */}
 
           <Link
             to="/"
@@ -476,8 +433,6 @@ export default function Login() {
             </div>
           </Link>
 
-          {/* Heading */}
-
           <div className="mb-7">
             <div className="
               mb-3 inline-flex items-center gap-2
@@ -500,8 +455,6 @@ export default function Login() {
               Sign in to your account to continue.
             </p>
           </div>
-
-          {/* Login mode toggle */}
 
           <div
             className="
@@ -562,8 +515,6 @@ export default function Login() {
             </button>
           </div>
 
-          {/* Login form */}
-
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="space-y-5"
@@ -574,8 +525,6 @@ export default function Login() {
               disabled={loading}
               className="space-y-5 disabled:opacity-80"
             >
-
-              {/* Email or phone */}
 
               <div className="space-y-2">
 
@@ -653,8 +602,6 @@ export default function Login() {
                 )}
 
               </div>
-
-              {/* Password */}
 
               <div className="space-y-2">
 
@@ -752,8 +699,6 @@ export default function Login() {
 
             </fieldset>
 
-            {/* Remember me */}
-
             <div className="flex items-center justify-between gap-3">
 
               <label className="
@@ -773,7 +718,7 @@ export default function Login() {
                       try {
                         localStorage.removeItem(REMEMBER_KEY);
                       } catch {
-                        // Storage may be unavailable.
+
                       }
                     }
                   }}
@@ -794,8 +739,6 @@ export default function Login() {
               </span>
 
             </div>
-
-            {/* Submit button */}
 
             <button
               type="submit"
@@ -829,8 +772,6 @@ export default function Login() {
 
           </form>
 
-          {/* Register link */}
-
           <p className="mt-8 text-center text-sm text-slate-500">
             Don't have an account?{' '}
 
@@ -847,8 +788,6 @@ export default function Login() {
               Create one
             </Link>
           </p>
-
-          {/* Emergency contact */}
 
           <div className="
             mt-7 rounded-xl border
@@ -888,8 +827,6 @@ export default function Login() {
             </p>
           </div>
 
-          {/* Security note */}
-
           <p className="
             mt-6 flex items-center
             justify-center gap-2
@@ -898,8 +835,6 @@ export default function Login() {
             <FiShield size={13} />
             Protect your account by keeping your password private.
           </p>
-
-          {/* Footer */}
 
           <div className="
             mt-8 border-t border-slate-100

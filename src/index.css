@@ -6,36 +6,25 @@
 
 :root {
   color-scheme: light;
-
-  /* Emergency Branding */
   --red: #FF3B30;
   --red-dark: #CC0000;
   --red-light: #FFF1F0;
   --red-hover: #E52E25;
-
-  /* Backgrounds */
   --black: #FFFFFF;
   --dark: #F8FAFC;
   --card: #FFFFFF;
   --surface: #F1F5F9;
   --surface-hover: #E2E8F0;
-
-  /* Borders */
   --border: #E5E7EB;
   --border-light: #F1F5F9;
   --border-dark: #CBD5E1;
-
-  /* Typography */
   --white: #1F2937;
   --muted: #64748B;
   --text-primary: #1F2937;
   --text-secondary: #64748B;
   --text-light: #94A3B8;
-
-  /* Status Colours */
   --success: #16A34A;
   --success-light: #DCFCE7;
-
   --warning: #D97706;
   --warning-light: #FEF3C7;
 
@@ -45,7 +34,6 @@
   --danger: #DC2626;
   --danger-light: #FEE2E2;
 
-  /* Shadows */
   --shadow-sm:
     0 1px 2px rgba(15, 23, 42, 0.05);
 
@@ -58,22 +46,18 @@
   --shadow-xl:
     0 20px 40px rgba(15, 23, 42, 0.12);
 
-  /* Border Radius */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  /* Layout */
   --container-width: 1440px;
   --header-height: 70px;
 
-  /* Transitions */
   --transition-fast: 150ms ease;
   --transition-normal: 200ms ease;
   --transition-slow: 300ms ease;
 
-  /* Typography */
   --font-body: 'DM Sans', sans-serif;
   --font-display: 'Bebas Neue', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;

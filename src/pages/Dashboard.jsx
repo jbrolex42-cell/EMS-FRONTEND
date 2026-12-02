@@ -446,10 +446,6 @@ export default function Dashboard() {
     <DashboardLayout title="My Dashboard">
       <div className="space-y-7">
 
-        {/* ====================================================
-            WELCOME HEADER
-        ==================================================== */}
-
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-slate-500">
@@ -481,10 +477,6 @@ export default function Dashboard() {
             Refresh
           </button>
         </section>
-
-        {/* ====================================================
-            MEMBERSHIP NOTICE
-        ==================================================== */}
 
         {membershipActive ? (
           <section
@@ -568,10 +560,6 @@ export default function Dashboard() {
           </section>
         )}
 
-        {/* ====================================================
-            EMERGENCY CTA
-        ==================================================== */}
-
         <section className="relative overflow-hidden rounded-2xl border border-red-200 bg-red-50 p-5 shadow-sm sm:p-7">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-red-100/70" />
 
@@ -594,7 +582,7 @@ export default function Dashboard() {
 
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-700">
                 <a href="tel:0700395395" className="inline-flex items-center gap-1.5 font-semibold hover:text-red-600">
-                  <FiPhone size={13} /> 0700 395 395
+                  <FiPhone size={13} /> 0757 751 980
                 </a>
 
                 <a href="tel:1514" className="inline-flex items-center gap-1.5 font-semibold hover:text-red-600">
@@ -616,10 +604,6 @@ export default function Dashboard() {
             </Link>
           </div>
         </section>
-
-        {/* ====================================================
-            DASHBOARD STATISTICS
-        ==================================================== */}
 
         <section>
           <SectionHeading
@@ -665,10 +649,6 @@ export default function Dashboard() {
             />
           </div>
         </section>
-
-        {/* ====================================================
-            ADDITIONAL ACTIVITY SUMMARY
-        ==================================================== */}
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -726,10 +706,6 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* ====================================================
-            ERROR MESSAGE
-        ==================================================== */}
-
         {loadError && (
           <section className="flex flex-col justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-2">
@@ -755,13 +731,7 @@ export default function Dashboard() {
           </section>
         )}
 
-        {/* ====================================================
-            MAIN DASHBOARD GRID
-        ==================================================== */}
-
         <div className="grid items-start gap-5 lg:grid-cols-3">
-
-          {/* RECENT EMERGENCIES */}
 
           <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
             <SectionHeading
@@ -776,8 +746,6 @@ export default function Dashboard() {
                 </Link>
               }
             />
-
-            {/* SEARCH AND FILTER */}
 
             <div className="mb-5 flex flex-col gap-2 sm:flex-row">
               <SearchInput
@@ -902,11 +870,7 @@ export default function Dashboard() {
             )}
           </section>
 
-          {/* RIGHT COLUMN */}
-
           <aside className="min-w-0 space-y-5">
-
-            {/* QUICK ACTIONS */}
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <SectionHeading
@@ -943,8 +907,6 @@ export default function Dashboard() {
                 ))}
               </div>
             </section>
-
-            {/* MEDICAL PROFILE */}
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <SectionHeading
@@ -1011,8 +973,6 @@ export default function Dashboard() {
               )}
             </section>
 
-            {/* MEMBERSHIP CARD */}
-
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="font-bold text-slate-900">
@@ -1063,8 +1023,6 @@ export default function Dashboard() {
               </Link>
             </section>
 
-            {/* EMERGENCY CONTACT */}
-
             <section className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center">
               <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-red-100">
                 <FiPhone size={19} className="text-red-600" />
@@ -1082,15 +1040,11 @@ export default function Dashboard() {
               </a>
 
               <p className="mt-1 text-[10px] text-slate-500">
-                You can also call 0700 395 395
+                You can also call 0757 751 980
               </p>
             </section>
           </aside>
         </div>
-
-        {/* ====================================================
-            FOOTER
-        ==================================================== */}
 
         <footer className="flex flex-col justify-between gap-2 border-t border-slate-200 pt-4 text-[10px] text-slate-400 sm:flex-row sm:items-center">
           <span>

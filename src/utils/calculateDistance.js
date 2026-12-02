@@ -47,7 +47,6 @@ export const getCoordinates = (location) => {
     return null;
   }
 
-  // Support GeoJSON Point coordinates: [longitude, latitude].
   const geoJSON = location.type === 'Point' &&
     Array.isArray(location.coordinates);
 
@@ -94,7 +93,6 @@ export const calculateDistance = (
       Math.cos(latitude2) *
       Math.sin(dLon / 2) ** 2;
 
-  // Clamp against floating-point rounding errors.
   const safeA = Math.min(1, Math.max(0, a));
 
   const c =

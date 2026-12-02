@@ -25,10 +25,6 @@ import {
   FiLock,
 } from 'react-icons/fi';
 
-// =========================================================
-// FAQ DATA
-// =========================================================
-
 const FAQS = [
   {
     question: 'How does SHA ECCIF integrate with membership?',
@@ -62,10 +58,6 @@ const FAQS = [
   },
 ];
 
-// =========================================================
-// COMPONENT
-// =========================================================
-
 export default function Membership() {
   const [loading, setLoading] = useState(null);
   const [selectedPlan, setSelectedPlan] = useState(null);
@@ -86,10 +78,6 @@ export default function Membership() {
     (plan) => plan.type === currentMembership?.type
   );
 
-  // =========================================================
-  // PLAN HELPERS
-  // =========================================================
-
   const formatPrice = (price) => {
     const amount = Number(price);
 
@@ -108,10 +96,6 @@ export default function Membership() {
   const isSelectedPlan = (plan) => (
     selectedPlan === plan.type
   );
-
-  // =========================================================
-  // SUBSCRIPTION
-  // =========================================================
 
   const handleSubscribe = async (type) => {
     if (!isAuthenticated) {
@@ -139,7 +123,7 @@ export default function Membership() {
     setLoading(type);
 
     try {
-      // Existing endpoint and payload preserved.
+
       const { data } = await api.post('/users/membership', {
         type,
       });
@@ -170,34 +154,20 @@ export default function Membership() {
     }
   };
 
-  // =========================================================
-  // FAQ TOGGLE
-  // =========================================================
-
   const toggleFaq = (index) => {
     setOpenFaq((previous) => (
       previous === index ? null : index
     ));
   };
 
-  // =========================================================
-  // RENDER
-  // =========================================================
-
   return (
     <MainLayout>
       <div className="min-h-screen bg-ems-dark">
-
-        {/* =================================================
-            HERO SECTION
-        ================================================= */}
 
         <section className="
           relative isolate overflow-hidden
           px-4 py-20 text-center sm:py-24
         ">
-
-          {/* Background grid */}
 
           <div
             aria-hidden="true"
@@ -213,8 +183,6 @@ export default function Membership() {
               backgroundSize: '50px 50px',
             }}
           />
-
-          {/* Decorative glow */}
 
           <div
             aria-hidden="true"
@@ -299,10 +267,6 @@ export default function Membership() {
 
           </div>
         </section>
-
-        {/* =================================================
-            CURRENT MEMBERSHIP
-        ================================================= */}
 
         {isAuthenticated && (
           <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -393,10 +357,6 @@ export default function Membership() {
 
           </section>
         )}
-
-        {/* =================================================
-            MEMBERSHIP PLANS
-        ================================================= */}
 
         <section
           id="membership-plans"
@@ -502,8 +462,6 @@ export default function Membership() {
                     `}
                   >
 
-                    {/* Plan status */}
-
                     <div className="
                       mb-5 flex min-h-7
                       items-center justify-between gap-2
@@ -556,8 +514,6 @@ export default function Membership() {
                       )}
                     </div>
 
-                    {/* Plan icon */}
-
                     <div className="
                       mb-4 flex h-14 w-14
                       items-center justify-center
@@ -568,8 +524,6 @@ export default function Membership() {
                     ">
                       {plan.icon || '🛡️'}
                     </div>
-
-                    {/* Plan title */}
 
                     <h3 className="
                       text-lg font-bold text-ems-white
@@ -585,8 +539,6 @@ export default function Membership() {
                         {plan.description}
                       </p>
                     )}
-
-                    {/* Price */}
 
                     <div className="
                       mb-6 mt-5 border-b
@@ -605,8 +557,6 @@ export default function Membership() {
                         Per year
                       </p>
                     </div>
-
-                    {/* Features */}
 
                     <div className="flex-1">
 
@@ -652,8 +602,6 @@ export default function Membership() {
                       )}
 
                     </div>
-
-                    {/* Select plan */}
 
                     <button
                       type="button"
@@ -717,8 +665,6 @@ export default function Membership() {
             </div>
           )}
 
-          {/* Selection helper */}
-
           {selectedPlan && (
             <p className="
               mt-6 text-center text-xs
@@ -732,10 +678,6 @@ export default function Membership() {
           )}
 
         </section>
-
-        {/* =================================================
-            SHA INFORMATION
-        ================================================= */}
 
         <section className="
           mx-auto max-w-7xl
@@ -846,8 +788,6 @@ export default function Membership() {
 
               </div>
 
-              {/* SHA highlights */}
-
               <div className="
                 grid grid-cols-1 gap-4
                 sm:grid-cols-2
@@ -940,10 +880,6 @@ export default function Membership() {
 
           </div>
         </section>
-
-        {/* =================================================
-            HOW IT WORKS
-        ================================================= */}
 
         <section className="
           mx-auto max-w-7xl
@@ -1049,10 +985,6 @@ export default function Membership() {
 
           </div>
         </section>
-
-        {/* =================================================
-            FAQ
-        ================================================= */}
 
         <section
           id="membership-faq"
@@ -1171,10 +1103,6 @@ export default function Membership() {
           </div>
 
         </section>
-
-        {/* =================================================
-            CONTACT CTA
-        ================================================= */}
 
         <section className="
           mx-auto max-w-7xl

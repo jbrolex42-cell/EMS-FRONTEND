@@ -175,8 +175,6 @@ export default function EMTTracker({ user }) {
       mountedRef.current = false;
     };
   }, [fetchMyAmbulances]);
-
-  // Track how long the current GPS session has been active.
   useEffect(() => {
     if (isTracking && !previousTrackingRef.current) {
       setTrackingStartedAt(Date.now());
@@ -242,8 +240,6 @@ export default function EMTTracker({ user }) {
     setShiftStatus(newStatus);
     setStatusError('');
 
-    // The status is also passed to the existing GPS tracking hook.
-    // The location endpoint is updated when coordinates are available.
     if (!coords) return;
 
     statusRequestRef.current = true;
@@ -297,7 +293,7 @@ export default function EMTTracker({ user }) {
 
   return (
     <div className="ems-card border border-ems-border space-y-4">
-      {/* Header */}
+
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-emergency-red/10 flex items-center justify-center shrink-0">
@@ -340,7 +336,6 @@ export default function EMTTracker({ user }) {
         </div>
       </div>
 
-      {/* Tracking status */}
       <div className="flex items-center justify-between gap-3 rounded-xl bg-ems-dark border border-ems-border p-3">
         <div className="flex items-center gap-2">
           {isTracking ? (
@@ -372,7 +367,6 @@ export default function EMTTracker({ user }) {
         </span>
       </div>
 
-      {/* Ambulance selector */}
       {!isTracking && (
         <div className="space-y-3">
           <div>
@@ -449,7 +443,6 @@ export default function EMTTracker({ user }) {
         </div>
       )}
 
-      {/* Active ambulance information */}
       {isTracking && selectedAmb && (
         <div className="rounded-xl bg-ems-dark border border-ems-border p-4 space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-ems-border">
@@ -581,7 +574,6 @@ export default function EMTTracker({ user }) {
         </div>
       )}
 
-      {/* GPS information */}
       {isTracking && (
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-ems-border p-3">
@@ -606,7 +598,6 @@ export default function EMTTracker({ user }) {
         </div>
       )}
 
-      {/* Errors */}
       {(trackingError || statusError) && (
         <div
           role="alert"
@@ -621,7 +612,6 @@ export default function EMTTracker({ user }) {
         </div>
       )}
 
-      {/* Tracking button */}
       <button
         type="button"
         onClick={handleToggleTracking}
@@ -648,7 +638,6 @@ export default function EMTTracker({ user }) {
         )}
       </button>
 
-      {/* Footer */}
       <div className="flex items-start gap-2 text-ems-muted text-xs">
         <FiShield size={14} className="shrink-0 mt-0.5" />
 

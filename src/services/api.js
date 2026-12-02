@@ -12,8 +12,6 @@ const api = axios.create({
   }
 });
 
-// Separate Axios instance for refreshing tokens.
-// This prevents refresh requests from triggering the same interceptor.
 const refreshApi = axios.create({
   baseURL: API_URL,
   headers: {
@@ -45,7 +43,6 @@ const logout = () => {
   }
 };
 
-// Attach the access token to every request.
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -60,7 +57,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Handle expired access tokens.
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -74,8 +70,6 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Do not attempt to refresh if the failed request was itself
-    // an authentication or token refresh request.
     if (
       originalRequest.url?.includes('/auth/refresh-token') ||
       originalRequest.url?.includes('/auth/login')
@@ -83,8 +77,6 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // If another request is already refreshing the token,
-    // wait for it to finish.
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject });
@@ -117,16 +109,12 @@ api.interceptors.response.use(
         throw new Error('Invalid refresh response');
       }
 
-      // Save the new access token.
       localStorage.setItem(TOKEN_KEY, data.token);
 
-      // Update the default authorization header.
       api.defaults.headers.common.Authorization = `Bearer ${data.token}`;
 
-      // Release requests waiting for the refresh.
       processQueue(null, data.token);
 
-      // Retry the original request.
       originalRequest.headers = originalRequest.headers || {};
       originalRequest.headers.Authorization = `Bearer ${data.token}`;
 

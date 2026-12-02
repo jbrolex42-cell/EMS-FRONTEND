@@ -93,7 +93,7 @@ function isValidCoordinate(lat, lng) {
 
 function normalizeCoordinates(value) {
   if (Array.isArray(value) && value.length >= 2) {
-    // Leaflet uses [latitude, longitude].
+
     const [lat, lng] = value;
 
     return isValidCoordinate(lat, lng)
@@ -162,8 +162,6 @@ export default function MapView({
   markers = [],
   className = 'h-96 w-full rounded-2xl overflow-hidden',
   onMapClick,
-
-  // Additional options
   onMarkerClick,
   onMapReady,
   routeCoordinates = [],
@@ -195,14 +193,12 @@ export default function MapView({
   const centerRef = useRef(center);
   const zoomRef = useRef(zoom);
 
-  // Keep callbacks up to date without recreating the map.
   useEffect(() => {
     onMapClickRef.current = onMapClick;
     onMarkerClickRef.current = onMarkerClick;
     onMapReadyRef.current = onMapReady;
   }, [onMapClick, onMarkerClick, onMapReady]);
 
-  // Initialize Leaflet once.
   useEffect(() => {
     let cancelled = false;
     let map = null;
@@ -214,7 +210,6 @@ export default function MapView({
 
         if (cancelled || !mapRef.current) return;
 
-        // Prevent duplicate initialization.
         if (mapInstanceRef.current) return;
 
         const initialCenter =
@@ -237,21 +232,18 @@ export default function MapView({
 
         mapInstanceRef.current = map;
 
-        // Map tiles.
         L.tileLayer(TILE_LAYER_URL, {
           attribution: TILE_ATTRIBUTION,
           maxZoom: 19,
           subdomains: 'abc',
         }).addTo(map);
 
-        // Zoom controls.
         if (showZoomControls) {
           L.control.zoom({
             position: 'topright',
           }).addTo(map);
         }
 
-        // Scale control.
         if (showScale) {
           L.control.scale({
             imperial: false,
@@ -260,13 +252,10 @@ export default function MapView({
           }).addTo(map);
         }
 
-        // Dedicated marker layer.
         markersLayerRef.current = L.layerGroup().addTo(map);
 
-        // Dedicated route layer.
         routeLayerRef.current = L.layerGroup().addTo(map);
 
-        // Map click handler.
         map.on('click', (event) => {
           onMapClickRef.current?.({
             lat: event.latlng.lat,
@@ -274,14 +263,11 @@ export default function MapView({
           });
         });
 
-        // Initial rendering.
         renderMarkersRef.current?.();
         renderRouteRef.current?.();
 
-        // Notify parent.
         onMapReadyRef.current?.(map);
 
-        // Handle responsive containers.
         if (typeof ResizeObserver !== 'undefined') {
           resizeObserver = new ResizeObserver(() => {
             map?.invalidateSize({ pan: false });
@@ -321,7 +307,6 @@ export default function MapView({
     };
   }, []);
 
-  // Update center and zoom when props change.
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -338,7 +323,6 @@ export default function MapView({
     });
   }, [center, zoom]);
 
-  // Update map interaction settings.
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -359,7 +343,6 @@ export default function MapView({
     map.setMaxZoom(maxZoom);
   }, [scrollWheelZoom, dragging, minZoom, maxZoom]);
 
-  // Render and update markers.
   useEffect(() => {
     const renderMarkers = async () => {
       const map = mapInstanceRef.current;
@@ -414,7 +397,6 @@ export default function MapView({
         validMarkers.push(coordinates);
       });
 
-      // Fit all markers into view if requested.
       if (autoFitMarkers && validMarkers.length > 0) {
         const bounds = L.latLngBounds(validMarkers);
 
@@ -434,7 +416,6 @@ export default function MapView({
     };
   }, [markers, autoFitMarkers, fitBoundsPadding, zoom]);
 
-  // Render route or ambulance movement path.
   useEffect(() => {
     const renderRoute = async () => {
       const map = mapInstanceRef.current;
@@ -493,7 +474,6 @@ export default function MapView({
         }}
       />
 
-      {/* Marker legend */}
       {markers.length > 0 && (
         <div className="
           absolute bottom-3 right-3 z-[400]
@@ -534,7 +514,6 @@ export default function MapView({
         </div>
       )}
 
-      {/* Marker animation */}
       <style>
         {`
           @keyframes ems-marker-pulse {

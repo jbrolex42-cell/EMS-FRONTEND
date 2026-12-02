@@ -241,7 +241,6 @@ export default function TermsOfService() {
     <MainLayout>
       <section className="pt-28 sm:pt-32 pb-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Hero */}
         <div className="relative overflow-hidden rounded-2xl border border-ems-border bg-ems-dark p-6 sm:p-10 mb-8">
           <div className="absolute -right-16 -top-16 w-64 h-64 bg-emergency-red/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -276,7 +275,6 @@ export default function TermsOfService() {
           </div>
         </div>
 
-        {/* Introduction */}
         <div className="ems-card mb-8">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-emergency-red/10 flex items-center justify-center flex-shrink-0">
@@ -300,7 +298,6 @@ export default function TermsOfService() {
           </div>
         </div>
 
-        {/* Important notice */}
         <div className="ems-card mb-10 border border-amber-500/20">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0">
@@ -323,7 +320,6 @@ export default function TermsOfService() {
           </div>
         </div>
 
-        {/* Table of contents */}
         <div className="ems-card mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
             <div>
@@ -359,7 +355,6 @@ export default function TermsOfService() {
           </div>
         </div>
 
-        {/* Search and controls */}
         <div className="mb-6">
           <div className="relative">
             <FiSearch
@@ -413,7 +408,6 @@ export default function TermsOfService() {
           </div>
         </div>
 
-        {/* Legal sections */}
         <div className="space-y-4">
           {filteredSections.length === 0 ? (
             <div className="ems-card text-center py-10">
@@ -485,7 +479,6 @@ export default function TermsOfService() {
           )}
         </div>
 
-        {/* FAQs */}
         <div className="mt-14">
           <div className="mb-6">
             <p className="text-emergency-red text-xs uppercase tracking-widest font-semibold mb-2">
@@ -546,7 +539,6 @@ export default function TermsOfService() {
           </div>
         </div>
 
-        {/* Contact */}
         <div className="ems-card mt-12">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-emergency-red/10 flex items-center justify-center flex-shrink-0">
@@ -573,7 +565,6 @@ export default function TermsOfService() {
           </div>
         </div>
 
-        {/* Footer note */}
         <div className="mt-8 text-center">
           <div className="flex items-center justify-center gap-2 mb-3">
             <FiCheckCircle className="text-green-400" size={16} />

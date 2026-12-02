@@ -16,51 +16,37 @@ import {
 
 export default function MainLayout({
   children,
-
-  // Page information
   title,
   description,
-
-  // Layout options
   showNavbar = true,
   showFooter = true,
   fullWidth = true,
   centered = false,
   maxWidth = "max-w-7xl",
 
-  // Navigation spacing
   headerOffset = "pt-[72px]",
 
-  // Optional content styling
   className = "",
   mainClassName = "",
   contentClassName = "",
 
-  // Loading state
   loading = false,
   loadingText = "Loading page...",
 
-  // Accessibility
   mainId = "main-content",
   skipLinkText = "Skip to main content",
 
-  // Scroll behavior
   scrollToTop = true,
   scrollBehavior = "instant",
 
-  // Optional page header
   showPageHeader = false,
   pageHeader,
 
-  // Optional page footer content
   bottomContent,
 }) {
   const location = useLocation();
   const mainRef = useRef(null);
 
-  /**
-   * Update browser document title when a page title is supplied.
-   */
   useEffect(() => {
     if (!title) return undefined;
 
@@ -73,9 +59,6 @@ export default function MainLayout({
     };
   }, [title]);
 
-  /**
-   * Update the page description when provided.
-   */
   useEffect(() => {
     if (!description) return undefined;
 
@@ -102,9 +85,6 @@ export default function MainLayout({
     };
   }, [description]);
 
-  /**
-   * Return the user to the top when navigating to another route.
-   */
   useEffect(() => {
     if (!scrollToTop) return;
 
@@ -118,9 +98,6 @@ export default function MainLayout({
     });
   }, [location.pathname, scrollToTop, scrollBehavior]);
 
-  /**
-   * Focus the main content after using the skip link.
-   */
   const handleSkipToContent = (event) => {
     event.preventDefault();
 
@@ -148,7 +125,7 @@ export default function MainLayout({
         ${className}
       `}
     >
-      {/* Accessibility skip link */}
+
       <a
         href={`#${mainId}`}
         onClick={handleSkipToContent}
@@ -177,10 +154,8 @@ export default function MainLayout({
         {skipLinkText}
       </a>
 
-      {/* Global navigation */}
       {showNavbar && <Navbar />}
 
-      {/* Main page content */}
       <main
         ref={mainRef}
         id={mainId}
@@ -201,7 +176,7 @@ export default function MainLayout({
           ${mainClassName}
         `}
       >
-        {/* Optional page heading */}
+
         {showPageHeader && (
           <section
             className="
@@ -254,7 +229,6 @@ export default function MainLayout({
           </section>
         )}
 
-        {/* Page content */}
         <div
           className={`
             relative
@@ -269,14 +243,12 @@ export default function MainLayout({
           {children}
         </div>
 
-        {/* Optional bottom content */}
         {bottomContent && (
           <div className="w-full">
             {bottomContent}
           </div>
         )}
 
-        {/* Loading overlay */}
         {loading && (
           <div
             className="
@@ -320,7 +292,6 @@ export default function MainLayout({
         )}
       </main>
 
-      {/* Global footer */}
       {showFooter && <Footer />}
     </div>
   );

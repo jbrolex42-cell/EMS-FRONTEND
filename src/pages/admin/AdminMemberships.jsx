@@ -182,7 +182,6 @@ export default function AdminMemberships() {
         if (value) params.append(key, value);
       });
 
-      // Existing API endpoint preserved.
       const res = await api.get(
         `/admin/memberships?${params.toString()}`
       );
@@ -212,7 +211,6 @@ export default function AdminMemberships() {
     fetchMemberships();
   }, [fetchMemberships]);
 
-  // Client-side search for the currently loaded page.
   const filteredMemberships = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -283,7 +281,6 @@ export default function AdminMemberships() {
   return (
     <AdminLayout title="Memberships">
 
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <h2 className="text-ems-white text-xl font-bold">
@@ -309,7 +306,6 @@ export default function AdminMemberships() {
         </button>
       </div>
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 
         <StatCard
@@ -346,7 +342,6 @@ export default function AdminMemberships() {
 
       </div>
 
-      {/* Filters */}
       <div className="ems-card mb-6">
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -371,7 +366,6 @@ export default function AdminMemberships() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
 
-          {/* Search */}
           <div className="relative">
             <FiSearch
               className="absolute left-3 top-1/2 -translate-y-1/2 text-ems-muted"
@@ -387,7 +381,6 @@ export default function AdminMemberships() {
             />
           </div>
 
-          {/* Status */}
           <select
             value={filters.status}
             onChange={(e) => updateFilter('status', e.target.value)}
@@ -399,7 +392,6 @@ export default function AdminMemberships() {
             <option value="cancelled">Cancelled</option>
           </select>
 
-          {/* Membership type */}
           <select
             value={filters.type}
             onChange={(e) => updateFilter('type', e.target.value)}
@@ -429,7 +421,6 @@ export default function AdminMemberships() {
         </div>
       </div>
 
-      {/* Membership Table */}
       <div className="ems-card">
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
@@ -448,7 +439,6 @@ export default function AdminMemberships() {
           </span>
         </div>
 
-        {/* Error state */}
         {error && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 mb-4 rounded-xl bg-red-500/10 border border-red-500/20">
             <div className="flex items-center gap-2 text-red-400 text-sm">
@@ -527,7 +517,6 @@ export default function AdminMemberships() {
                         className="hover:bg-ems-dark/70 transition-colors"
                       >
 
-                        {/* Member */}
                         <td className="py-4 pr-4">
                           <div className="flex items-center gap-3">
 
@@ -549,26 +538,22 @@ export default function AdminMemberships() {
                           </div>
                         </td>
 
-                        {/* Type */}
                         <td className="py-4 pr-4">
                           <span className="text-ems-white capitalize font-medium">
                             {membership.type?.replace(/_/g, ' ') || '—'}
                           </span>
                         </td>
 
-                        {/* Status */}
                         <td className="py-4 pr-4">
                           <StatusBadge status={membership.status} />
                         </td>
 
-                        {/* Fee */}
                         <td className="py-4 pr-4">
                           <span className="text-ems-white font-semibold">
                             {formatCurrency(membership.annualFee)}
                           </span>
                         </td>
 
-                        {/* Expiry */}
                         <td className="py-4 pr-4">
                           <div className="flex flex-col gap-1">
                             <span className={`text-xs font-medium ${expiry.color}`}>
@@ -583,7 +568,6 @@ export default function AdminMemberships() {
                           </div>
                         </td>
 
-                        {/* Registered */}
                         <td className="py-4">
                           <div className="flex items-center gap-1.5 text-ems-muted text-xs">
                             <FiCalendar size={12} />
@@ -602,7 +586,6 @@ export default function AdminMemberships() {
 
               </table>
 
-              {/* Empty state */}
               {filteredMemberships.length === 0 && (
                 <div className="py-16 text-center">
 
@@ -634,7 +617,6 @@ export default function AdminMemberships() {
 
             </div>
 
-            {/* Pagination */}
             {total > LIMIT && (
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-5 pt-5 border-t border-ems-border">
 

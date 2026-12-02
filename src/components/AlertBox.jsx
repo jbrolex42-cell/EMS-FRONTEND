@@ -195,5 +195,4 @@ export default function AlertBox({
   );
 }
 
-// Optional reusable alert type definitions.
 export { ALERT_TYPES };

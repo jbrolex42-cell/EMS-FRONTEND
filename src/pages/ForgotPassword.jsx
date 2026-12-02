@@ -95,12 +95,12 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen bg-ems-black flex items-center justify-center px-5 py-10 relative overflow-hidden">
-      {/* Background decoration */}
+
       <div className="absolute top-0 left-0 w-72 h-72 bg-emergency-red/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-80 h-80 bg-emergency-red/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
-        {/* Back navigation */}
+
         <Link
           to="/login"
           className="inline-flex items-center gap-2 text-ems-muted hover:text-white text-sm mb-8 transition-colors group"
@@ -112,7 +112,6 @@ export default function ForgotPassword() {
           Back to Sign In
         </Link>
 
-        {/* Brand icon */}
         <div className="w-14 h-14 bg-emergency-red/10 border border-emergency-red/20 rounded-2xl flex items-center justify-center mb-6">
           {sent ? (
             <FiCheckCircle size={25} className="text-green-400" />
@@ -122,7 +121,7 @@ export default function ForgotPassword() {
         </div>
 
         {sent ? (
-          /* Success screen */
+
           <div className="space-y-6">
             <div>
               <span className="text-green-400 text-xs font-bold tracking-[0.2em] uppercase">
@@ -139,7 +138,6 @@ export default function ForgotPassword() {
               </p>
             </div>
 
-            {/* Submitted email */}
             <div className="bg-ems-dark border border-ems-border rounded-xl p-4 flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center shrink-0">
                 <FiMail size={18} className="text-green-400" />
@@ -167,7 +165,6 @@ export default function ForgotPassword() {
               </button>
             </div>
 
-            {/* Instructions */}
             <div className="bg-ems-dark/70 border border-ems-border rounded-xl p-4 space-y-3">
               <div className="flex items-center gap-2 text-ems-white text-sm font-medium">
                 <FiShield size={16} className="text-emergency-red" />
@@ -193,7 +190,6 @@ export default function ForgotPassword() {
               </div>
             </div>
 
-            {/* Actions */}
             <div className="space-y-3">
               <button
                 type="button"
@@ -228,7 +224,7 @@ export default function ForgotPassword() {
             </p>
           </div>
         ) : (
-          /* Password reset request form */
+
           <>
             <div className="mb-8">
               <span className="text-emergency-red text-xs font-bold tracking-[0.2em] uppercase">
@@ -245,7 +241,6 @@ export default function ForgotPassword() {
               </p>
             </div>
 
-            {/* Security notice */}
             <div className="flex items-start gap-3 bg-emergency-red/5 border border-emergency-red/10 rounded-xl p-4 mb-6">
               <FiShield
                 size={18}
@@ -258,7 +253,6 @@ export default function ForgotPassword() {
               </p>
             </div>
 
-            {/* Form */}
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
@@ -348,7 +342,6 @@ export default function ForgotPassword() {
               </button>
             </form>
 
-            {/* Footer */}
             <div className="mt-8 pt-6 border-t border-ems-border text-center">
               <p className="text-ems-muted text-sm">
                 Remember your password?{' '}

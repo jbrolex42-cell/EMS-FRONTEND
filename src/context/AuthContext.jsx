@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -16,10 +15,6 @@ import {
   disconnectSocket,
   joinUserRoom,
 } from '../services/socketService';
-
-// ============================================================
-// CONFIGURATION
-// ============================================================
 
 const TOKEN_KEY = 'ems_token';
 const REFRESH_TOKEN_KEY = 'ems_refresh';
@@ -39,10 +34,6 @@ const normalizeRole = (role) => {
 
   return role.trim().toLowerCase();
 };
-
-// ============================================================
-// STORAGE HELPERS
-// ============================================================
 
 function getStoredToken() {
   try {
@@ -82,10 +73,6 @@ function removeStoredSession() {
   }
 }
 
-// ============================================================
-// SOCKET HELPERS
-// ============================================================
-
 function connectUserSocket(user) {
   const userId = user?._id || user?.id;
 
@@ -97,7 +84,7 @@ function connectUserSocket(user) {
 
     return true;
   } catch (error) {
-    // Socket failures should not invalidate a valid login.
+
     console.error('Unable to initialize user socket:', error);
 
     return false;
@@ -112,10 +99,6 @@ function safelyDisconnectSocket() {
   }
 }
 
-// ============================================================
-// PROVIDER
-// ============================================================
-
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
 
@@ -125,15 +108,9 @@ export const AuthProvider = ({ children }) => {
 
   const [authError, setAuthError] = useState(null);
 
-  // Prevent stale asynchronous requests from changing auth state.
   const requestIdRef = useRef(0);
 
-  // Prevent state updates after unmount.
   const mountedRef = useRef(false);
-
-  // ==========================================================
-  // SAFE STATE HELPERS
-  // ==========================================================
 
   const updateAuthState = useCallback((callback) => {
     if (mountedRef.current) {
@@ -142,7 +119,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const clearAuth = useCallback(() => {
-    // Invalidate pending getMe requests.
+
     requestIdRef.current += 1;
 
     removeStoredSession();
@@ -162,10 +139,8 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Authentication response did not contain user information.');
     }
 
-    // Save credentials before updating authenticated state.
     saveSession(data);
 
-    // Invalidate any previous session restoration request.
     requestIdRef.current += 1;
 
     setUser(data.user);
@@ -177,10 +152,6 @@ export const AuthProvider = ({ children }) => {
 
     return data;
   }, []);
-
-  // ==========================================================
-  // FETCH CURRENT USER
-  // ==========================================================
 
   const fetchMe = useCallback(async ({ silent = false } = {}) => {
     const token = getStoredToken();
@@ -201,7 +172,6 @@ export const AuthProvider = ({ children }) => {
     try {
       const { data } = await authService.getMe();
 
-      // Ignore stale requests.
       if (
         !mountedRef.current ||
         requestId !== requestIdRef.current
@@ -220,7 +190,7 @@ export const AuthProvider = ({ children }) => {
 
       return data.user;
     } catch (error) {
-      // Ignore errors from requests belonging to an older session.
+
       if (
         !mountedRef.current ||
         requestId !== requestIdRef.current
@@ -234,9 +204,6 @@ export const AuthProvider = ({ children }) => {
         'Your session has expired. Please sign in again.';
 
       setAuthError(message);
-
-      // Preserve the original behavior: failed session
-      // restoration clears invalid or unavailable sessions.
       removeStoredSession();
       safelyDisconnectSocket();
 
@@ -253,10 +220,6 @@ export const AuthProvider = ({ children }) => {
       }
     }
   }, [clearAuth, updateAuthState]);
-
-  // ==========================================================
-  // INITIAL SESSION RESTORATION
-  // ==========================================================
 
   useEffect(() => {
     mountedRef.current = true;
@@ -278,14 +241,9 @@ export const AuthProvider = ({ children }) => {
     return () => {
       mountedRef.current = false;
 
-      // Invalidate requests still running during unmount.
       requestIdRef.current += 1;
     };
   }, [fetchMe]);
-
-  // ==========================================================
-  // CROSS-TAB SESSION SYNCHRONIZATION
-  // ==========================================================
 
   useEffect(() => {
     const handleStorageChange = (event) => {
@@ -296,7 +254,6 @@ export const AuthProvider = ({ children }) => {
         return;
       }
 
-      // Another tab removed the access token.
       if (event.key === TOKEN_KEY && !event.newValue) {
         requestIdRef.current += 1;
 
@@ -310,7 +267,6 @@ export const AuthProvider = ({ children }) => {
         return;
       }
 
-      // Another tab established or replaced a session.
       if (event.key === TOKEN_KEY && event.newValue) {
         fetchMe({ silent: true });
       }
@@ -322,10 +278,6 @@ export const AuthProvider = ({ children }) => {
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [fetchMe]);
-
-  // ==========================================================
-  // LOGIN
-  // ==========================================================
 
   const login = useCallback(async (credentials) => {
     if (!credentials) {
@@ -350,10 +302,6 @@ export const AuthProvider = ({ children }) => {
     }
   }, [establishSession]);
 
-  // ==========================================================
-  // REGISTER
-  // ==========================================================
-
   const register = useCallback(async (userData) => {
     if (!userData) {
       throw new Error('Registration information is required.');
@@ -377,32 +325,20 @@ export const AuthProvider = ({ children }) => {
     }
   }, [establishSession]);
 
-  // ==========================================================
-  // LOGOUT
-  // ==========================================================
-
   const logout = useCallback(async () => {
     try {
       await authService.logout();
     } catch (error) {
-      // Local logout should still work if the server is unavailable.
+
       console.warn('Server logout request failed:', error);
     } finally {
       clearAuth();
     }
   }, [clearAuth]);
 
-  // ==========================================================
-  // REFRESH USER
-  // ==========================================================
-
   const refreshUser = useCallback(async () => {
     return fetchMe({ silent: true });
   }, [fetchMe]);
-
-  // ==========================================================
-  // UPDATE USER
-  // ==========================================================
 
   const updateUser = useCallback((updates) => {
     setUser((previousUser) => {
@@ -427,10 +363,6 @@ export const AuthProvider = ({ children }) => {
       };
     });
   }, []);
-
-  // ==========================================================
-  // ROLE HELPERS
-  // ==========================================================
 
   const hasRole = useCallback((role) => {
     if (!user) return false;
@@ -473,55 +405,40 @@ export const AuthProvider = ({ children }) => {
     [hasRole]
   );
 
-  // ==========================================================
-  // AUTHENTICATION STATE
-  // ==========================================================
-
   const isAuthenticated = Boolean(user);
 
   const role = normalizeRole(user?.role);
 
   const homeRoute = ROLE_HOME[role] || '/dashboard';
 
-  // ==========================================================
-  // CONTEXT VALUE
-  // ==========================================================
-
   const contextValue = useMemo(() => ({
-    // User
+
     user,
     role,
 
-    // Authentication
     loading,
     refreshing,
     authError,
     isAuthenticated,
 
-    // Convenience role flags
     isAdmin,
     isSuperAdmin,
     isEMT,
     isPatient,
     isHospital,
 
-    // Navigation
     homeRoute,
     ROLE_HOME,
 
-    // Authentication methods
     login,
     register,
     logout,
 
-    // User management
     updateUser,
     refreshUser,
 
-    // Session management
     clearAuth,
 
-    // Role utilities
     hasRole,
     hasAnyRole,
   }), [
@@ -553,10 +470,6 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
-// ============================================================
-// AUTH HOOK
-// ============================================================
 
 export const useAuth = () => {
   const context = useContext(AuthContext);

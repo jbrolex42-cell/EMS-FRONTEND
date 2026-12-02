@@ -8,9 +8,6 @@ import {
 
 import { getSocket } from "../services/socketService";
 
-/**
- * Safely normalize event names.
- */
 const normalizeEvents = (events) => {
   if (!events) return [];
 
@@ -28,9 +25,6 @@ const normalizeEvents = (events) => {
   ];
 };
 
-/**
- * Get a safe socket connection state.
- */
 const getConnectionState = (socket) => {
   if (!socket) return "unavailable";
 
@@ -81,7 +75,6 @@ export const useSocket = (
     [Array.isArray(event) ? event.join("|") : event]
   );
 
-  // Keep callbacks up to date without resubscribing.
   useEffect(() => {
     callbackRef.current = callback;
   }, [callback]);
@@ -102,9 +95,6 @@ export const useSocket = (
     onDisconnectRef.current = onDisconnect;
   }, [onDisconnect]);
 
-  /**
-   * Update connection state.
-   */
   const updateConnectionState = useCallback((socket) => {
     if (!mountedRef.current) return;
 
@@ -114,9 +104,6 @@ export const useSocket = (
     setConnected(state === "connected");
   }, []);
 
-  /**
-   * Remove all listeners registered by this hook.
-   */
   const unsubscribe = useCallback(() => {
     const socket = socketRef.current;
 
@@ -134,9 +121,6 @@ export const useSocket = (
     subscribedRef.current = false;
   }, []);
 
-  /**
-   * Socket lifecycle handlers.
-   */
   const handleConnectRef = useRef(null);
   const handleDisconnectRef = useRef(null);
   const handleConnectErrorRef = useRef(null);
@@ -174,9 +158,6 @@ export const useSocket = (
     updateConnectionState(socketRef.current);
   };
 
-  /**
-   * Register event listeners.
-   */
   const subscribe = useCallback(() => {
     if (!enabled || !events.length || !mountedRef.current) {
       return false;
@@ -202,7 +183,6 @@ export const useSocket = (
       return false;
     }
 
-    // Avoid registering duplicate listeners on the same socket.
     if (
       subscribedRef.current &&
       socketRef.current === socket
@@ -210,7 +190,6 @@ export const useSocket = (
       return true;
     }
 
-    // Remove old subscriptions before switching sockets.
     unsubscribe();
 
     socketRef.current = socket;
@@ -233,7 +212,6 @@ export const useSocket = (
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleConnectError);
 
-    // Keep lifecycle handlers in the same cleanup map.
     handlersRef.current.set("connect", handleConnect);
     handlersRef.current.set("disconnect", handleDisconnect);
     handlersRef.current.set("connect_error", handleConnectError);
@@ -300,9 +278,6 @@ export const useSocket = (
     updateConnectionState,
   ]);
 
-  /**
-   * Mount and subscription lifecycle.
-   */
   useEffect(() => {
     mountedRef.current = true;
 
@@ -315,30 +290,18 @@ export const useSocket = (
     };
   }, [subscribe, unsubscribe, ...deps]);
 
-  /**
-   * Manually clear the last event.
-   */
   const clearLastEvent = useCallback(() => {
     setLastEvent(null);
   }, []);
 
-  /**
-   * Reset the event counter.
-   */
   const resetEventCount = useCallback(() => {
     setEventCount(0);
   }, []);
 
-  /**
-   * Clear the latest socket error.
-   */
   const clearError = useCallback(() => {
     setLastError(null);
   }, []);
 
-  /**
-   * Manually check the current connection.
-   */
   const checkConnection = useCallback(() => {
     const socket = getSocket();
 
@@ -356,21 +319,17 @@ export const useSocket = (
   }, [updateConnectionState]);
 
   return {
-    // Connection information
+
     connected,
     connectionState,
 
-    // Event information
     lastEvent,
     eventCount,
     lastError,
 
-    // Subscription controls
-    subscribe,
     unsubscribe,
     checkConnection,
 
-    // Utility actions
     clearLastEvent,
     resetEventCount,
     clearError,

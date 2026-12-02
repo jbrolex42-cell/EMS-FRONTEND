@@ -207,7 +207,6 @@ export default function AdminUsers() {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState('');
 
-  // Debounced search
   useEffect(() => {
     const timer = setTimeout(() => {
       setFilters((prev) => {
@@ -220,7 +219,6 @@ export default function AdminUsers() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Fetch users
   const fetchUsers = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
@@ -261,7 +259,6 @@ export default function AdminUsers() {
     fetchUsers();
   }, [fetchUsers]);
 
-  // Statistics from currently loaded records
   const stats = {
     active: users.filter((u) => u.isActive).length,
     inactive: users.filter((u) => !u.isActive).length,
@@ -270,7 +267,6 @@ export default function AdminUsers() {
     ).length,
   };
 
-  // Account permissions
   const canToggle = (u) => {
     if (String(u._id) === String(currentUser?._id)) return false;
 
@@ -281,7 +277,6 @@ export default function AdminUsers() {
     return true;
   };
 
-  // Confirm and update account status
   const toggleActive = async () => {
     if (!confirmUser || updating) return;
 
@@ -332,7 +327,6 @@ export default function AdminUsers() {
   return (
     <AdminLayout title="Users">
 
-      {/* Confirmation modal */}
       {confirmUser && (
         <ConfirmModal
           user={confirmUser}
@@ -342,7 +336,6 @@ export default function AdminUsers() {
         />
       )}
 
-      {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-ems-white text-lg font-semibold">
@@ -368,7 +361,6 @@ export default function AdminUsers() {
         </div>
       </div>
 
-      {/* Superadmin shortcut */}
       {isSuperAdmin && (
         <Link
           to="/admin/manage-admins"
@@ -396,7 +388,6 @@ export default function AdminUsers() {
         </Link>
       )}
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard
           icon={FiUsers}
@@ -431,7 +422,6 @@ export default function AdminUsers() {
         />
       </div>
 
-      {/* Filters */}
       <div className="ems-card mb-5">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -452,7 +442,7 @@ export default function AdminUsers() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-          {/* Search */}
+
           <div className="relative">
             <FiSearch
               className="absolute left-3 top-1/2 -translate-y-1/2 text-ems-muted"
@@ -468,7 +458,6 @@ export default function AdminUsers() {
             />
           </div>
 
-          {/* Role */}
           <select
             value={filters.role}
             onChange={(e) => updateFilter('role', e.target.value)}
@@ -482,7 +471,6 @@ export default function AdminUsers() {
             ))}
           </select>
 
-          {/* Status */}
           <select
             value={filters.status}
             onChange={(e) => updateFilter('status', e.target.value)}
@@ -513,7 +501,6 @@ export default function AdminUsers() {
         )}
       </div>
 
-      {/* Users table */}
       <div className="ems-card">
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
@@ -594,7 +581,7 @@ export default function AdminUsers() {
                         key={u._id}
                         className="hover:bg-ems-dark/60 transition-colors group"
                       >
-                        {/* User */}
+
                         <td className="py-4 pr-4">
                           <div className="flex items-center gap-3">
                             <UserAvatar user={u} />
@@ -616,7 +603,6 @@ export default function AdminUsers() {
                           </div>
                         </td>
 
-                        {/* Contact */}
                         <td className="py-4 pr-4">
                           <div className="space-y-1.5">
                             <p className="flex items-center gap-1.5 text-ems-muted text-[11px]">
@@ -631,7 +617,6 @@ export default function AdminUsers() {
                           </div>
                         </td>
 
-                        {/* Role */}
                         <td className="py-4 pr-4">
                           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-medium ${role.bg} ${role.color}`}>
                             {['admin', 'superadmin'].includes(u.role) && (
@@ -641,7 +626,6 @@ export default function AdminUsers() {
                           </span>
                         </td>
 
-                        {/* Status */}
                         <td className="py-4 pr-4">
                           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-medium border ${
                             u.isActive
@@ -655,7 +639,6 @@ export default function AdminUsers() {
                           </span>
                         </td>
 
-                        {/* Emergencies */}
                         <td className="py-4 pr-4">
                           <div className="flex items-center gap-2 text-ems-muted text-xs">
                             <FiActivity size={13} />
@@ -663,7 +646,6 @@ export default function AdminUsers() {
                           </div>
                         </td>
 
-                        {/* Joined */}
                         <td className="py-4 pr-4">
                           <div className="flex flex-col gap-1">
                             <span className="text-ems-muted text-[11px]">
@@ -677,7 +659,6 @@ export default function AdminUsers() {
                           </div>
                         </td>
 
-                        {/* Actions */}
                         <td className="py-4">
                           {canToggle(u) ? (
                             <button
@@ -721,7 +702,6 @@ export default function AdminUsers() {
                 </tbody>
               </table>
 
-              {/* Empty state */}
               {users.length === 0 && (
                 <div className="text-center py-16">
                   <div className="w-14 h-14 rounded-2xl bg-ems-dark flex items-center justify-center mx-auto mb-4">
@@ -750,7 +730,6 @@ export default function AdminUsers() {
           </>
         )}
 
-        {/* Pagination */}
         {!loading && !error && total > LIMIT && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-5 pt-4 border-t border-ems-border">
             <p className="text-ems-muted text-xs">
@@ -794,7 +773,6 @@ export default function AdminUsers() {
         )}
       </div>
 
-      {/* Footer */}
       <div className="flex items-center gap-2 mt-4 text-ems-muted text-[10px]">
         <FiLock size={11} />
         Account permissions are enforced by your administrator role.

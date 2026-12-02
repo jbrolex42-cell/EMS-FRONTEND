@@ -46,17 +46,12 @@ const getErrorMessage = (
   );
 };
 
-// ============================================================
-// PROVIDER
-// ============================================================
-
 export const EmergencyProvider = ({ children }) => {
-  // Main emergency state
+
   const [activeEmergency, setActiveEmergency] = useState(null);
 
   const [emergencies, setEmergencies] = useState([]);
 
-  // Independent loading states
   const [loading, setLoading] = useState(false);
 
   const [creating, setCreating] = useState(false);
@@ -67,26 +62,19 @@ export const EmergencyProvider = ({ children }) => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  // Error states
   const [error, setError] = useState(null);
 
   const [createError, setCreateError] = useState(null);
 
   const [fetchError, setFetchError] = useState(null);
 
-  // List metadata
   const [pagination, setPagination] = useState(null);
 
-  // Prevent stale asynchronous responses from replacing newer data.
   const activeRequestRef = useRef(0);
 
   const listRequestRef = useRef(0);
 
   const mountedRef = useRef(false);
-
-  // ==========================================================
-  // LIFECYCLE
-  // ==========================================================
 
   useEffect(() => {
     mountedRef.current = true;
@@ -98,10 +86,6 @@ export const EmergencyProvider = ({ children }) => {
       listRequestRef.current += 1;
     };
   }, []);
-
-  // ==========================================================
-  // STATE HELPERS
-  // ==========================================================
 
   const updateActiveEmergency = useCallback((emergency) => {
     if (!mountedRef.current) return;
@@ -145,10 +129,6 @@ export const EmergencyProvider = ({ children }) => {
     setPagination(null);
   }, []);
 
-  // ==========================================================
-  // CREATE EMERGENCY
-  // ==========================================================
-
   const createEmergency = useCallback(async (emergencyData) => {
     if (
       !emergencyData ||
@@ -175,7 +155,7 @@ export const EmergencyProvider = ({ children }) => {
       }
 
       if (mountedRef.current) {
-        // Invalidate any older active-emergency request.
+
         activeRequestRef.current += 1;
 
         setActiveEmergency(response.emergency);
@@ -222,10 +202,6 @@ export const EmergencyProvider = ({ children }) => {
     }
   }, []);
 
-  // ==========================================================
-  // FETCH SINGLE EMERGENCY
-  // ==========================================================
-
   const fetchEmergency = useCallback(async (id) => {
     if (!id) {
       throw new Error('Emergency ID is required.');
@@ -247,7 +223,6 @@ export const EmergencyProvider = ({ children }) => {
         );
       }
 
-      // Ignore outdated responses.
       if (
         !mountedRef.current ||
         requestId !== activeRequestRef.current
@@ -301,10 +276,6 @@ export const EmergencyProvider = ({ children }) => {
     }
   }, []);
 
-  // ==========================================================
-  // FETCH MY EMERGENCIES
-  // ==========================================================
-
   const fetchMyEmergencies = useCallback(async (params = {}) => {
     const requestId = ++listRequestRef.current;
 
@@ -329,7 +300,6 @@ export const EmergencyProvider = ({ children }) => {
 
       setEmergencies(records);
 
-      // Preserve pagination metadata if supplied by the API.
       setPagination(
         response?.pagination ||
         response?.meta ||
@@ -362,10 +332,6 @@ export const EmergencyProvider = ({ children }) => {
     }
   }, []);
 
-  // ==========================================================
-  // REFRESH HELPERS
-  // ==========================================================
-
   const refreshEmergency = useCallback(async () => {
     const id = getEmergencyId(activeEmergency);
 
@@ -390,10 +356,6 @@ export const EmergencyProvider = ({ children }) => {
     },
     [fetchMyEmergencies]
   );
-
-  // ==========================================================
-  // LOCAL EMERGENCY UPDATES
-  // ==========================================================
 
   const updateEmergency = useCallback((id, updates) => {
     if (!id || !updates) return;
@@ -457,10 +419,6 @@ export const EmergencyProvider = ({ children }) => {
     }
   }, [emergencies]);
 
-  // ==========================================================
-  // STATUS HELPERS
-  // ==========================================================
-
   const activeStatus = normalizeStatus(
     activeEmergency?.status
   );
@@ -477,10 +435,6 @@ export const EmergencyProvider = ({ children }) => {
     'cancelled',
     'canceled',
   ].includes(activeStatus);
-
-  // ==========================================================
-  // DERIVED VALUES
-  // ==========================================================
 
   const activeEmergencies = useMemo(() => {
     return emergencies.filter((emergency) =>
@@ -502,58 +456,45 @@ export const EmergencyProvider = ({ children }) => {
 
   const activeEmergencyCount = activeEmergencies.length;
 
-  // ==========================================================
-  // CONTEXT VALUE
-  // ==========================================================
-
   const contextValue = useMemo(() => ({
-    // Main state
+
     activeEmergency,
     emergencies,
     activeEmergencies,
     completedEmergencies,
 
-    // Loading
     loading,
     creating,
     fetchingEmergency,
     fetchingEmergencies,
     refreshing,
 
-    // Errors
     error,
     createError,
     fetchError,
 
-    // Pagination
     pagination,
 
-    // Counts
     emergencyCount,
     activeEmergencyCount,
 
-    // Status
     activeStatus,
     isEmergencyActive,
     isEmergencyResolved,
     isEmergencyCancelled,
 
-    // Main operations
     createEmergency,
     fetchEmergency,
     fetchMyEmergencies,
 
-    // Refresh operations
     refreshEmergency,
     refreshEmergencies,
 
-    // State updates
     setActiveEmergency: updateActiveEmergency,
     updateEmergency,
     setActiveById,
     removeEmergency,
 
-    // Cleanup
     clearActive,
     clearErrors,
     resetEmergencyState,
@@ -597,10 +538,6 @@ export const EmergencyProvider = ({ children }) => {
     </EmergencyContext.Provider>
   );
 };
-
-// ============================================================
-// CUSTOM HOOK
-// ============================================================
 
 export const useEmergency = () => {
   const context = useContext(EmergencyContext);

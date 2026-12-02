@@ -25,15 +25,13 @@ import Loader from '../components/Loader';
 import AlertBox from '../components/AlertBox';
 
 const EMERGENCY_TYPES = [
-  // Critical
+
   { value: 'cardiac_arrest', label: 'Cardiac Arrest', icon: '💔', severity: 'critical', color: '#FF3B30' },
   { value: 'stroke', label: 'Stroke', icon: '🧠', severity: 'critical', color: '#FF3B30' },
   { value: 'severe_bleeding', label: 'Severe Bleeding', icon: '🩸', severity: 'critical', color: '#FF3B30' },
   { value: 'choking', label: 'Choking', icon: '🫁', severity: 'critical', color: '#FF3B30' },
   { value: 'drowning', label: 'Drowning', icon: '🌊', severity: 'critical', color: '#FF3B30' },
   { value: 'anaphylaxis', label: 'Severe Allergy / Anaphylaxis', icon: '⚠️', severity: 'critical', color: '#FF3B30' },
-
-  // High
   { value: 'trauma', label: 'Trauma / Accident', icon: '🩹', severity: 'high', color: '#F59E0B' },
   { value: 'road_accident', label: 'Road Traffic Accident', icon: '🚗', severity: 'high', color: '#F59E0B' },
   { value: 'cardiac', label: 'Chest Pain / Cardiac', icon: '❤️', severity: 'high', color: '#F59E0B' },
@@ -47,7 +45,6 @@ const EMERGENCY_TYPES = [
   { value: 'electrocution', label: 'Electrocution', icon: '⚡', severity: 'high', color: '#F59E0B' },
   { value: 'assault', label: 'Assault / Violence', icon: '🆘', severity: 'high', color: '#F59E0B' },
 
-  // Medium
   { value: 'fracture', label: 'Fracture / Broken Bone', icon: '🦴', severity: 'medium', color: '#3B82F6' },
   { value: 'fall', label: 'Fall / Slip', icon: '🧍', severity: 'medium', color: '#3B82F6' },
   { value: 'diabetic', label: 'Diabetic Emergency', icon: '🩺', severity: 'medium', color: '#3B82F6' },
@@ -57,7 +54,6 @@ const EMERGENCY_TYPES = [
   { value: 'heat_stroke', label: 'Heat Stroke / Dehydration', icon: '🌡️', severity: 'medium', color: '#3B82F6' },
   { value: 'industrial', label: 'Industrial / Work Accident', icon: '🏭', severity: 'medium', color: '#3B82F6' },
 
-  // Lower
   { value: 'abdominal_pain', label: 'Severe Abdominal Pain', icon: '🤢', severity: 'low', color: '#22C55E' },
   { value: 'allergic', label: 'Allergic Reaction', icon: '🤧', severity: 'low', color: '#22C55E' },
   { value: 'headache', label: 'Severe Headache / Migraine', icon: '🤕', severity: 'low', color: '#22C55E' },
@@ -128,7 +124,6 @@ export default function EmergencyRequest() {
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
 
-  // Keep the online indicator current.
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -241,9 +236,7 @@ export default function EmergencyRequest() {
       toast.error('You appear to be offline. Reconnect before dispatching.');
       return;
     }
-
-    // Coordinates are [longitude, latitude], as expected by the existing API.
-    // Never send made-up coordinates when GPS is unavailable.
+    
     const coordinates = hasValidGPS
       ? [Number(location.lng), Number(location.lat)]
       : null;
@@ -294,7 +287,7 @@ export default function EmergencyRequest() {
       toast.error(
         error.response?.data?.message ||
         error.message ||
-        'Failed to dispatch. Please call 0700 395 395.'
+        'Failed to dispatch. Please call 0757 751 980.'
       );
     } finally {
       setSubmitting(false);
@@ -369,7 +362,7 @@ export default function EmergencyRequest() {
   return (
     <DashboardLayout title="Emergency Request">
       <div className="space-y-6">
-        {/* Emergency contact warning */}
+
         <div className="flex items-start gap-4 rounded-2xl bg-emergency-red p-4 text-white shadow-lg">
           <FiAlertTriangle
             size={25}
@@ -383,7 +376,7 @@ export default function EmergencyRequest() {
 
             <p className="mt-1 text-sm leading-relaxed opacity-95">
               Call <strong>1514 (Toll Free)</strong> or{' '}
-              <strong>0700 395 395</strong> immediately for urgent assistance.
+              <strong>0757 751 980</strong> immediately for urgent assistance.
               Do not wait for this form if someone is in immediate danger.
             </p>
           </div>
@@ -392,12 +385,12 @@ export default function EmergencyRequest() {
         {!isOnline && (
           <AlertBox
             type="warning"
-            message="You are currently offline. Reconnect to the internet before submitting an emergency request. If this is life-threatening, call 1514 or 0700 395 395."
+            message="You are currently offline. Reconnect to the internet before submitting an emergency request. If this is life-threatening, call 1514 or 0757 751 980."
           />
         )}
 
         <div className="mx-auto max-w-3xl">
-          {/* Progress */}
+
           <div className="mb-8">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-wider text-ems-muted">
@@ -462,7 +455,6 @@ export default function EmergencyRequest() {
             </div>
           </div>
 
-          {/* STEP 1: Emergency type */}
           {step === 1 && (
             <section className="space-y-5">
               <div>
@@ -476,7 +468,6 @@ export default function EmergencyRequest() {
                 </p>
               </div>
 
-              {/* Search and filters */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_170px]">
                 <div className="relative">
                   <FiSearch
@@ -520,7 +511,6 @@ export default function EmergencyRequest() {
                 </select>
               </div>
 
-              {/* Selected emergency */}
               {selectedTypeInfo && (
                 <div className="flex items-center gap-3 rounded-xl border border-emergency-red/40 bg-emergency-red/10 px-4 py-3">
                   <span className="text-2xl">
@@ -549,7 +539,6 @@ export default function EmergencyRequest() {
                 </div>
               )}
 
-              {/* Emergency type groups */}
               <div className="max-h-[480px] space-y-5 overflow-y-auto pr-1">
                 {Object.entries(groupedTypes).map(([severity, types]) => {
                   const severityInfo = SEVERITY_LABELS[severity];
@@ -648,7 +637,6 @@ export default function EmergencyRequest() {
                 )}
               </div>
 
-              {/* Additional details */}
               <div>
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <label
@@ -697,7 +685,6 @@ export default function EmergencyRequest() {
             </section>
           )}
 
-          {/* STEP 2: Location */}
           {step === 2 && (
             <section className="space-y-6">
               <div>
@@ -711,7 +698,6 @@ export default function EmergencyRequest() {
                 </p>
               </div>
 
-              {/* GPS card */}
               <div className="ems-card space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -773,7 +759,6 @@ export default function EmergencyRequest() {
                 )}
               </div>
 
-              {/* Manual location */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
                   <FiMapPin className="text-emergency-red" />
@@ -867,7 +852,6 @@ export default function EmergencyRequest() {
                 </div>
               </div>
 
-              {/* Location validation */}
               {!canContinueToReview && (
                 <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
                   <FiInfo className="mt-0.5 flex-shrink-0 text-amber-400" />
@@ -902,7 +886,6 @@ export default function EmergencyRequest() {
             </section>
           )}
 
-          {/* STEP 3: Review and dispatch */}
           {step === 3 && (
             <section className="space-y-6">
               <div>
@@ -916,7 +899,6 @@ export default function EmergencyRequest() {
                 </p>
               </div>
 
-              {/* Emergency summary */}
               <div className="ems-card space-y-4">
                 <div className="flex items-center justify-between border-b border-ems-border pb-3">
                   <h3 className="font-semibold text-ems-white">
@@ -1042,7 +1024,6 @@ export default function EmergencyRequest() {
                 </button>
               </div>
 
-              {/* Important notice */}
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
                 <div className="flex items-start gap-3">
                   <FiShield
@@ -1071,7 +1052,6 @@ export default function EmergencyRequest() {
                 />
               )}
 
-              {/* Dispatch actions */}
               <div className="flex flex-col-reverse gap-3 sm:flex-row">
                 <button
                   type="button"

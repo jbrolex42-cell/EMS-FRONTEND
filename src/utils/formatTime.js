@@ -28,10 +28,6 @@ import {
 
 import { enGB } from 'date-fns/locale';
 
-// ============================================================
-// CONFIGURATION
-// ============================================================
-
 export const DATE_LOCALE = enGB;
 
 export const DEFAULT_DATE_FORMAT = 'dd MMM yyyy';
@@ -66,21 +62,12 @@ export const toDate = (date) => {
   }
 };
 
-/**
- * Check whether a date is valid.
- */
 export const isValidDate = (date) => {
   return toDate(date) !== null;
 };
 
-/**
- * Get current date.
- */
 export const getCurrentDate = () => new Date();
 
-/**
- * Get current Unix timestamp in milliseconds.
- */
 export const getCurrentTimestamp = () => Date.now();
 
 export const timeAgo = (date) => {
@@ -130,9 +117,6 @@ export const smartDate = (date) => {
   }
 };
 
-/**
- * Return a readable date and relative time.
- */
 export const formatDateWithRelativeTime = (date) => {
   const parsed = toDate(date);
 
@@ -285,9 +269,6 @@ export const minutesToHumanReadable = (minutes) => {
     : `${hours}h`;
 };
 
-/**
- * Convert seconds into readable duration.
- */
 export const secondsToHumanReadable = (seconds) => {
   if (
     !Number.isFinite(Number(seconds)) ||
@@ -305,9 +286,6 @@ export const secondsToHumanReadable = (seconds) => {
   return minutesToHumanReadable(totalSeconds / 60);
 };
 
-/**
- * Convert milliseconds into readable duration.
- */
 export const millisecondsToHumanReadable = (milliseconds) => {
   if (
     !Number.isFinite(Number(milliseconds)) ||
@@ -321,9 +299,6 @@ export const millisecondsToHumanReadable = (milliseconds) => {
   );
 };
 
-/**
- * Calculate readable duration between two dates.
- */
 export const getDurationBetween = (start, end = new Date()) => {
   const startDate = toDate(start);
   const endDate = toDate(end);
@@ -337,9 +312,6 @@ export const getDurationBetween = (start, end = new Date()) => {
   return minutesToHumanReadable(minutes);
 };
 
-/**
- * Get detailed duration breakdown.
- */
 export const getDurationBreakdown = (start, end = new Date()) => {
   const startDate = toDate(start);
   const endDate = toDate(end);
@@ -354,9 +326,6 @@ export const getDurationBreakdown = (start, end = new Date()) => {
   });
 };
 
-/**
- * Format duration object.
- */
 export const formatDurationBreakdown = (duration) => {
   if (!duration) return '—';
 
@@ -382,9 +351,6 @@ export const getEmergencyElapsedTime = (createdAt) => {
   return minutesToHumanReadable(elapsed);
 };
 
-/**
- * Calculate ambulance response time.
- */
 export const getResponseTime = (createdAt, dispatchedAt) => {
   const start = toDate(createdAt);
   const end = toDate(dispatchedAt);
@@ -396,9 +362,6 @@ export const getResponseTime = (createdAt, dispatchedAt) => {
   );
 };
 
-/**
- * Calculate ambulance arrival time.
- */
 export const getArrivalTime = (dispatchedAt, arrivedAt) => {
   const start = toDate(dispatchedAt);
   const end = toDate(arrivedAt);
@@ -410,9 +373,6 @@ export const getArrivalTime = (dispatchedAt, arrivedAt) => {
   );
 };
 
-/**
- * Calculate total emergency resolution time.
- */
 export const getResolutionTime = (createdAt, completedAt) => {
   const start = toDate(createdAt);
   const end = toDate(completedAt);
@@ -424,9 +384,6 @@ export const getResolutionTime = (createdAt, completedAt) => {
   );
 };
 
-/**
- * Calculate emergency response metrics.
- */
 export const getEmergencyTimeMetrics = (emergency) => {
   if (!emergency) return null;
 
@@ -474,9 +431,6 @@ export const getCountdown = (targetDate) => {
   };
 };
 
-/**
- * Format countdown into readable text.
- */
 export const formatCountdown = (targetDate) => {
   const countdown = getCountdown(targetDate);
 
@@ -494,10 +448,6 @@ export const formatCountdown = (targetDate) => {
 
   return parts.join(' ');
 };
-
-// ============================================================
-// DATE COMPARISON HELPERS
-// ============================================================
 
 export const isDatePast = (date) => {
   const parsed = toDate(date);
@@ -533,9 +483,6 @@ export const getMinutesDifference = (start, end) => {
   return differenceInMinutes(second, first);
 };
 
-/**
- * Get seconds between two dates.
- */
 export const getSecondsDifference = (start, end) => {
   const first = toDate(start);
   const second = toDate(end);
@@ -545,9 +492,6 @@ export const getSecondsDifference = (start, end) => {
   return differenceInSeconds(second, first);
 };
 
-/**
- * Get hours between two dates.
- */
 export const getHoursDifference = (start, end) => {
   const first = toDate(start);
   const second = toDate(end);
@@ -557,9 +501,6 @@ export const getHoursDifference = (start, end) => {
   return differenceInHours(second, first);
 };
 
-/**
- * Get days between two dates.
- */
 export const getDaysDifference = (start, end) => {
   const first = toDate(start);
   const second = toDate(end);
@@ -569,9 +510,6 @@ export const getDaysDifference = (start, end) => {
   return differenceInDays(second, first);
 };
 
-/**
- * Add minutes to a date.
- */
 export const addMinutesToDate = (date, minutes) => {
   const parsed = toDate(date);
 
@@ -580,9 +518,6 @@ export const addMinutesToDate = (date, minutes) => {
   return addMinutes(parsed, minutes);
 };
 
-/**
- * Add hours to a date.
- */
 export const addHoursToDate = (date, hours) => {
   const parsed = toDate(date);
 
@@ -591,9 +526,6 @@ export const addHoursToDate = (date, hours) => {
   return addHours(parsed, hours);
 };
 
-/**
- * Add days to a date.
- */
 export const addDaysToDate = (date, days) => {
   const parsed = toDate(date);
 
@@ -602,9 +534,6 @@ export const addDaysToDate = (date, days) => {
   return addDays(parsed, days);
 };
 
-/**
- * Get beginning and end of a day.
- */
 export const getDayRange = (date = new Date()) => {
   const parsed = toDate(date);
 
@@ -616,10 +545,6 @@ export const getDayRange = (date = new Date()) => {
   };
 };
 
-/**
- * Get beginning and end of a week.
- * Uses Monday as the first day.
- */
 export const getWeekRange = (date = new Date()) => {
   const parsed = toDate(date);
 
@@ -667,9 +592,6 @@ export const sortByDate = (
   });
 };
 
-/**
- * Filter records within a date range.
- */
 export const filterByDateRange = (
   records = [],
   startDate,

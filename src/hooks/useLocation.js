@@ -98,18 +98,12 @@ export const useLocation = (customOptions = {}) => {
 
   latestOptionsRef.current = options;
 
-  /**
-   * Safely update state only while the component is mounted.
-   */
   const updateState = useCallback((callback) => {
     if (mountedRef.current) {
       callback();
     }
   }, []);
 
-  /**
-   * Handle and expose location errors.
-   */
   const handleError = useCallback(
     (geoError) => {
       const message = getGeolocationError(geoError);
@@ -126,9 +120,6 @@ export const useLocation = (customOptions = {}) => {
     [updateState]
   );
 
-  /**
-   * Save a valid GPS position.
-   */
   const savePosition = useCallback(
     (position) => {
       const formattedLocation = formatPosition(position);
@@ -178,11 +169,6 @@ export const useLocation = (customOptions = {}) => {
     [handleError, maximumAccuracy, updateState]
   );
 
-  /**
-   * Get the user's current location once.
-   *
-   * Returns a Promise containing the location or null on failure.
-   */
   const getLocation = useCallback(
     ({ force = false } = {}) => {
       if (
@@ -199,7 +185,6 @@ export const useLocation = (customOptions = {}) => {
         return Promise.resolve(null);
       }
 
-      // Avoid overlapping requests.
       if (loadingRef.current && !force) {
         return Promise.resolve(null);
       }
@@ -250,9 +235,6 @@ export const useLocation = (customOptions = {}) => {
     ]
   );
 
-  /**
-   * Start continuous GPS updates.
-   */
   const startWatching = useCallback(() => {
     if (
       typeof navigator === "undefined" ||
@@ -288,7 +270,6 @@ export const useLocation = (customOptions = {}) => {
 
           handleError(geoError);
 
-          // Permission denial requires user intervention.
           if (geoError.code === 1) {
             stopWatching();
           }
@@ -316,9 +297,6 @@ export const useLocation = (customOptions = {}) => {
     updateState,
   ]);
 
-  /**
-   * Stop continuous GPS updates.
-   */
   const stopWatching = useCallback(() => {
     watchEnabledRef.current = false;
 
@@ -336,9 +314,6 @@ export const useLocation = (customOptions = {}) => {
     });
   }, [updateState]);
 
-  /**
-   * Check the browser's location permission when supported.
-   */
   const checkPermission = useCallback(async () => {
     if (
       typeof navigator === "undefined" ||
@@ -364,36 +339,24 @@ export const useLocation = (customOptions = {}) => {
     }
   }, [updateState]);
 
-  /**
-   * Clear the currently stored location.
-   */
   const clearLocation = useCallback(() => {
     updateState(() => {
       setLocation(null);
     });
   }, [updateState]);
 
-  /**
-   * Clear the current error.
-   */
   const clearError = useCallback(() => {
     updateState(() => {
       setError(null);
     });
   }, [updateState]);
 
-  /**
-   * Get a Google Maps URL for the current location.
-   */
   const getMapsUrl = useCallback(() => {
     if (!location) return null;
 
     return `https://www.google.com/maps?q=${location.lat},${location.lng}`;
   }, [location]);
 
-  /**
-   * Monitor browser connectivity.
-   */
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -407,9 +370,6 @@ export const useLocation = (customOptions = {}) => {
     };
   }, []);
 
-  /**
-   * Mark the hook as mounted and initialize location services.
-   */
   useEffect(() => {
     mountedRef.current = true;
 
@@ -448,18 +408,16 @@ export const useLocation = (customOptions = {}) => {
   ]);
 
   return {
-    // Original properties
+
     location,
     error,
     loading,
     getLocation,
 
-    // Additional state
     watching,
     permission,
     isOnline,
 
-    // Additional actions
     startWatching,
     stopWatching,
     checkPermission,

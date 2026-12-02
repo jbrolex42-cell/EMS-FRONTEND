@@ -333,10 +333,6 @@ function PostCard({ post, onClick }) {
   );
 }
 
-// --------------------------------------------------
-// FEATURED POST
-// --------------------------------------------------
-
 function FeaturedPost({ post, onClick }) {
   if (!post) return null;
 
@@ -418,10 +414,6 @@ function FeaturedPost({ post, onClick }) {
   );
 }
 
-// --------------------------------------------------
-// LOADING SKELETON
-// --------------------------------------------------
-
 function PostSkeleton() {
   return (
     <div className="ems-card animate-pulse">
@@ -444,10 +436,6 @@ function LoadingGrid() {
     </div>
   );
 }
-
-// --------------------------------------------------
-// EMPTY STATE
-// --------------------------------------------------
 
 function EmptyState({ hasFilters, onClear }) {
   return (
@@ -479,10 +467,6 @@ function EmptyState({ hasFilters, onClear }) {
   );
 }
 
-// --------------------------------------------------
-// ERROR STATE
-// --------------------------------------------------
-
 function ErrorState({ onRetry }) {
   return (
     <div className="text-center py-20 px-4">
@@ -510,10 +494,6 @@ function ErrorState({ onRetry }) {
   );
 }
 
-// --------------------------------------------------
-// MAIN PAGE
-// --------------------------------------------------
-
 export default function EMSUpdates() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -531,10 +511,6 @@ export default function EMSUpdates() {
 
   const requestRef = useRef(null);
 
-  // ------------------------------------------------
-  // DEBOUNCED SEARCH
-  // ------------------------------------------------
-
   useEffect(() => {
     const timeout = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -543,10 +519,6 @@ export default function EMSUpdates() {
 
     return () => clearTimeout(timeout);
   }, [search]);
-
-  // ------------------------------------------------
-  // FETCH UPDATES
-  // ------------------------------------------------
 
   useEffect(() => {
     const controller = new AbortController();
@@ -614,10 +586,6 @@ export default function EMSUpdates() {
     };
   }, [page, activeType, debouncedSearch, refreshKey]);
 
-  // ------------------------------------------------
-  // FILTER ACTIONS
-  // ------------------------------------------------
-
   const handleTypeChange = (type) => {
     setActiveType(type);
     setPage(1);
@@ -637,10 +605,6 @@ export default function EMSUpdates() {
   const handleCloseLightbox = useCallback(() => {
     setSelected(null);
   }, []);
-
-  // ------------------------------------------------
-  // DERIVED DATA
-  // ------------------------------------------------
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
 
@@ -671,10 +635,6 @@ export default function EMSUpdates() {
 
   const hasContent = Boolean(featured || gridPosts.length > 0);
 
-  // ------------------------------------------------
-  // PAGINATION
-  // ------------------------------------------------
-
   const handlePrevious = () => {
     setPage((current) => Math.max(1, current - 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -685,10 +645,6 @@ export default function EMSUpdates() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // ------------------------------------------------
-  // RENDER
-  // ------------------------------------------------
-
   return (
     <div className="min-h-screen bg-ems-black text-white">
       {selected && (
@@ -697,8 +653,6 @@ export default function EMSUpdates() {
           onClose={handleCloseLightbox}
         />
       )}
-
-      {/* NAVIGATION */}
 
       <nav className="sticky top-0 z-40 bg-ems-black/90 backdrop-blur-xl border-b border-ems-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -743,8 +697,6 @@ export default function EMSUpdates() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-9 sm:py-12">
 
-        {/* PAGE HEADER */}
-
         <section className="mb-9">
           <div className="flex items-center gap-2 mb-3">
             <span className="relative flex h-2 w-2">
@@ -784,12 +736,8 @@ export default function EMSUpdates() {
           </div>
         </section>
 
-        {/* SEARCH AND FILTERS */}
-
         <section className="mb-8">
           <div className="flex flex-col lg:flex-row gap-4 lg:items-center">
-
-            {/* SEARCH */}
 
             <div className="relative flex-1">
               <FiSearch
@@ -818,15 +766,11 @@ export default function EMSUpdates() {
               )}
             </div>
 
-            {/* FILTER LABEL */}
-
             <div className="flex items-center gap-2 text-ems-muted text-xs font-medium shrink-0">
               <FiFilter size={14} />
               Filter by type
             </div>
           </div>
-
-          {/* TYPE FILTERS */}
 
           <div className="flex gap-2 overflow-x-auto pb-2 mt-4 scrollbar-hide">
             {FILTERS.map((filter) => {
@@ -849,8 +793,6 @@ export default function EMSUpdates() {
               );
             })}
           </div>
-
-          {/* RESULT INFORMATION */}
 
           <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
             <p className="text-ems-muted text-xs">
@@ -875,8 +817,6 @@ export default function EMSUpdates() {
           </div>
         </section>
 
-        {/* CONTENT */}
-
         {loading ? (
           <LoadingGrid />
         ) : error ? (
@@ -888,7 +828,6 @@ export default function EMSUpdates() {
           />
         ) : (
           <>
-            {/* FEATURED */}
 
             {featured && (
               <FeaturedPost
@@ -896,8 +835,6 @@ export default function EMSUpdates() {
                 onClick={setSelected}
               />
             )}
-
-            {/* POST GRID */}
 
             {gridPosts.length > 0 && (
               <section>
@@ -923,8 +860,6 @@ export default function EMSUpdates() {
                 </div>
               </section>
             )}
-
-            {/* PAGINATION */}
 
             {totalPages > 1 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-12 pt-7 border-t border-ems-border">
@@ -962,8 +897,6 @@ export default function EMSUpdates() {
           </>
         )}
       </main>
-
-      {/* FOOTER */}
 
       <footer className="border-t border-ems-border mt-16 bg-ems-dark/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">

@@ -372,7 +372,7 @@ function AddAmbulanceModal({ onClose, onCreated }) {
     }
 
     try {
-      // Keep the existing user-search endpoint and query parameters.
+  
       const response = await api.get(
         `/admin/users?role=emt&search=${encodeURIComponent(trimmed)}&limit=5`
       );
@@ -426,7 +426,7 @@ function AddAmbulanceModal({ onClose, onCreated }) {
 
     setSaving(true);
     try {
-      // Existing create endpoint and payload fields are preserved.
+
       const response = await api.post('/admin/fleet', {
         ...form,
         registrationNumber,
@@ -648,7 +648,7 @@ export default function AdminFleet() {
       const params = new URLSearchParams(
         Object.fromEntries(Object.entries(filters).filter(([, value]) => value))
       );
-      // Existing fleet endpoint and status/county query parameters are unchanged.
+
       const response = await api.get(`/admin/fleet?${params.toString()}`);
       setAmbulances(response.data.ambulances || []);
       setStats(response.data.stats || []);
@@ -685,7 +685,6 @@ export default function AdminFleet() {
     return () => window.clearInterval(interval);
   }, [fetchFleet]);
 
-  // Existing real-time event name and location payload handling are preserved.
   useSocket('ambulance_location_update', data => {
     const ambulanceId = data.ambulanceId || data.id;
     if (!ambulanceId) return;

@@ -461,7 +461,6 @@ export default function NotificationPanel({
     Number(unreadCount) || 0
   );
 
-  // Close when clicking outside.
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -494,7 +493,6 @@ export default function NotificationPanel({
     };
   }, [onClose, confirmClear]);
 
-  // Search and filter notifications.
   const filteredNotifications = useMemo(() => {
     const query = search.trim().toLowerCase();
 
@@ -584,7 +582,7 @@ export default function NotificationPanel({
       "
       style={{ maxHeight: 'min(600px, calc(100dvh - 7rem))' }}
     >
-      {/* Header */}
+
       <div className="
         flex shrink-0 items-center
         justify-between gap-3
@@ -700,7 +698,6 @@ export default function NotificationPanel({
         </div>
       </div>
 
-      {/* Search */}
       <div className="
         shrink-0 border-b border-ems-border
         px-4 py-3
@@ -755,7 +752,6 @@ export default function NotificationPanel({
           )}
         </div>
 
-        {/* Filters */}
         <div className="
           mt-3 flex items-center
           justify-between gap-2
@@ -801,7 +797,6 @@ export default function NotificationPanel({
         </div>
       </div>
 
-      {/* Clear confirmation */}
       {confirmClear && (
         <div className="
           shrink-0 border-b border-red-500/20
@@ -865,7 +860,6 @@ export default function NotificationPanel({
         </div>
       )}
 
-      {/* Notification list */}
       <div
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         aria-live="polite"
@@ -897,7 +891,6 @@ export default function NotificationPanel({
         )}
       </div>
 
-      {/* Footer */}
       {safeNotifications.length > 0 && (
         <div className="
           flex shrink-0 items-center

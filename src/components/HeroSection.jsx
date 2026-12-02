@@ -236,7 +236,7 @@ export default function HeroSection() {
         bg-white pt-24
       "
     >
-      {/* Background grid */}
+
       <div
         aria-hidden="true"
         className="
@@ -252,7 +252,6 @@ export default function HeroSection() {
         }}
       />
 
-      {/* Decorative backgrounds */}
       <div
         aria-hidden="true"
         className="
@@ -281,12 +280,10 @@ export default function HeroSection() {
           lg:grid-cols-2 lg:gap-12
         ">
 
-          {/* LEFT: Hero content */}
           <div className="space-y-8">
 
             <AvailabilityBadge />
 
-            {/* Main heading */}
             <div>
               <p className="
                 mb-4 text-xs font-bold uppercase
@@ -319,7 +316,6 @@ export default function HeroSection() {
               </h1>
             </div>
 
-            {/* Description */}
             <p className="
               max-w-xl text-base leading-8
               text-slate-600 sm:text-lg
@@ -329,7 +325,6 @@ export default function HeroSection() {
               first responders. Help starts with one connection.
             </p>
 
-            {/* Trust indicators */}
             <div className="flex flex-wrap gap-3">
               <span className="
                 inline-flex items-center gap-2
@@ -359,7 +354,6 @@ export default function HeroSection() {
               </span>
             </div>
 
-            {/* Statistics */}
             <div className="
               grid grid-cols-3 gap-3 sm:gap-4
             ">
@@ -371,7 +365,6 @@ export default function HeroSection() {
               ))}
             </div>
 
-            {/* Action buttons */}
             <div className="
               flex flex-col gap-3
               sm:flex-row sm:flex-wrap
@@ -419,17 +412,14 @@ export default function HeroSection() {
               </Link>
             </div>
 
-            {/* Compliance */}
             <ComplianceNote />
           </div>
 
-          {/* RIGHT: Emergency assistance */}
           <div className="
             flex flex-col items-center
             justify-center gap-8
           ">
 
-            {/* SOS introduction */}
             <div className="space-y-3 text-center">
               <div className="
                 inline-flex items-center gap-2
@@ -456,7 +446,6 @@ export default function HeroSection() {
               </p>
             </div>
 
-            {/* SOS button container */}
             <div className="
               relative flex w-full items-center
               justify-center overflow-hidden
@@ -486,7 +475,6 @@ export default function HeroSection() {
               </div>
             </div>
 
-            {/* Direct contact details */}
             <div className="w-full max-w-sm">
               <div className="mb-4 text-center">
                 <p className="
@@ -506,7 +494,6 @@ export default function HeroSection() {
                 ))}
               </div>
 
-              {/* Contact reminder */}
               <div className="
                 mt-4 flex items-start gap-2
                 rounded-xl border border-blue-100
@@ -526,9 +513,8 @@ export default function HeroSection() {
                 </p>
               </div>
 
-              {/* WhatsApp CTA */}
               <a
-                href="https://wa.me/254757751980"
+                href="https://wa.me/qr/WYE74MOMBBA3J1"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="

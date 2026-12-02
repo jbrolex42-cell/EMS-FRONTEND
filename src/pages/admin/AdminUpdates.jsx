@@ -29,11 +29,9 @@ import {
   FiCheck,
   FiSearch,
   FiFilter,
-  FiFile,
   FiCalendar,
   FiChevronLeft,
   FiChevronRight,
-  FiNewspaper,
   FiLayers,
   FiExternalLink,
   FiClock,
@@ -41,17 +39,13 @@ import {
   FiAlertCircle,
 } from 'react-icons/fi';
 
-// ======================================================
-// CONSTANTS
-// ======================================================
-
 const LIMIT = 15;
 
 const TYPE_OPTIONS = [
   {
     value: 'news',
     label: 'News',
-    icon: FiNewspaper,
+    icon: FiFileText,
     color: 'text-blue-400',
     bg: 'bg-blue-500/10',
     border: 'border-blue-500/20',
@@ -105,10 +99,6 @@ const getAuthorName = (author) => {
   ].filter(Boolean).join(' ') || 'Unknown';
 };
 
-// ======================================================
-// STAT CARD
-// ======================================================
-
 function StatCard({
   title,
   value,
@@ -141,10 +131,6 @@ function StatCard({
   );
 }
 
-// ======================================================
-// CONTENT TYPE BADGE
-// ======================================================
-
 function TypeBadge({ type }) {
   const config = getTypeConfig(type);
   const Icon = config.icon;
@@ -158,10 +144,6 @@ function TypeBadge({ type }) {
     </span>
   );
 }
-
-// ======================================================
-// DELETE MODAL
-// ======================================================
 
 function DeleteModal({
   post,
@@ -256,10 +238,6 @@ function DeleteModal({
   );
 }
 
-// ======================================================
-// MEDIA PREVIEW
-// ======================================================
-
 function MediaPreview({
   url,
   isVideo,
@@ -316,10 +294,6 @@ function MediaPreview({
     </div>
   );
 }
-
-// ======================================================
-// POST EDITOR
-// ======================================================
 
 function PostPanel({
   editing,
@@ -382,10 +356,6 @@ function PostPanel({
     };
   }, []);
 
-  // ----------------------------------------------------
-  // Cloudinary cleanup
-  // ----------------------------------------------------
-
   const deleteCloudinaryAsset = async (
     publicId,
     resourceType = 'image'
@@ -407,10 +377,6 @@ function PostPanel({
     }
   };
 
-  // ----------------------------------------------------
-  // Clear media
-  // ----------------------------------------------------
-
   const handleClearMedia = async () => {
     const staged = stagedRef.current;
 
@@ -431,10 +397,6 @@ function PostPanel({
       fileRef.current.value = '';
     }
   };
-
-  // ----------------------------------------------------
-  // Upload file
-  // ----------------------------------------------------
 
   const handleFileChange = async (event) => {
     const file = event.target.files?.[0];
@@ -459,7 +421,6 @@ function PostPanel({
       return;
     }
 
-    // 100 MB frontend limit.
     if (file.size > 100 * 1024 * 1024) {
       toast.error('File size must not exceed 100MB');
       event.target.value = '';
@@ -567,10 +528,6 @@ function PostPanel({
     }
   };
 
-  // ----------------------------------------------------
-  // Change content type
-  // ----------------------------------------------------
-
   const handleTypeChange = (type) => {
     if (uploading || loading) return;
 
@@ -580,10 +537,6 @@ function PostPanel({
       fileRef.current.value = '';
     }
   };
-
-  // ----------------------------------------------------
-  // Submit
-  // ----------------------------------------------------
 
   const onSubmit = async (data) => {
     if (submittedRef.current) return;
@@ -605,7 +558,6 @@ function PostPanel({
 
     try {
       if (editing) {
-        // Existing endpoint preserved.
         await api.put(
           `/updates/${editing._id}`,
           payload
@@ -613,13 +565,13 @@ function PostPanel({
 
         toast.success('Post updated successfully');
       } else {
-        // Existing endpoint preserved.
+
         await api.post('/updates', payload);
 
         toast.success('Post published successfully');
       }
 
-      // The post now owns the uploaded media.
+
       stagedRef.current = null;
 
       onSuccess();
@@ -640,10 +592,6 @@ function PostPanel({
       }
     }
   };
-
-  // ----------------------------------------------------
-  // Close editor
-  // ----------------------------------------------------
 
   const handleClose = async () => {
     if (loading || uploading) return;
@@ -675,7 +623,6 @@ function PostPanel({
 
       <div className="relative w-full max-w-2xl bg-ems-dark border-l border-ems-border h-full flex flex-col shadow-2xl">
 
-        {/* HEADER */}
         <div className="shrink-0 sticky top-0 bg-ems-dark border-b border-ems-border px-5 sm:px-7 py-5 flex items-center justify-between z-10">
 
           <div>
@@ -710,13 +657,11 @@ function PostPanel({
 
         </div>
 
-        {/* FORM */}
         <form
           onSubmit={handleSubmit(onSubmit)}
           className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6"
         >
 
-          {/* CONTENT TYPE */}
           <section>
             <div className="flex items-center justify-between mb-3">
               <label className="text-xs font-semibold uppercase tracking-wider text-ems-muted">
@@ -762,7 +707,6 @@ function PostPanel({
             </div>
           </section>
 
-          {/* TITLE */}
           <section>
             <div className="flex justify-between mb-2">
               <label className="text-xs font-semibold uppercase tracking-wider text-ems-muted">
@@ -799,7 +743,6 @@ function PostPanel({
             )}
           </section>
 
-          {/* SUMMARY */}
           <section>
             <div className="flex justify-between mb-2">
               <label className="text-xs font-semibold uppercase tracking-wider text-ems-muted">
@@ -831,7 +774,6 @@ function PostPanel({
             )}
           </section>
 
-          {/* BODY */}
           <section>
             <label className="block text-xs font-semibold uppercase tracking-wider text-ems-muted mb-2">
               Full Content
@@ -849,7 +791,6 @@ function PostPanel({
             </p>
           </section>
 
-          {/* MEDIA */}
           <section className="border border-ems-border rounded-2xl p-4 sm:p-5">
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -998,7 +939,6 @@ function PostPanel({
 
           </section>
 
-          {/* PREVIEW SUMMARY */}
           <section className="p-4 rounded-xl bg-ems-black border border-ems-border">
 
             <div className="flex items-center gap-2 mb-3">
@@ -1021,7 +961,6 @@ function PostPanel({
 
           </section>
 
-          {/* SUBMIT */}
           <button
             type="submit"
             disabled={loading || uploading}
@@ -1052,10 +991,6 @@ function PostPanel({
   );
 }
 
-// ======================================================
-// MAIN ADMIN UPDATES
-// ======================================================
-
 export default function AdminUpdates() {
   const [posts, setPosts] = useState([]);
 
@@ -1077,10 +1012,6 @@ export default function AdminUpdates() {
 
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
 
-  // ----------------------------------------------------
-  // Fetch posts
-  // ----------------------------------------------------
-
   const fetchPosts = useCallback(async (isRefresh = false) => {
     if (isRefresh) {
       setRefreshing(true);
@@ -1100,7 +1031,6 @@ export default function AdminUpdates() {
         params.append('type', typeFilter);
       }
 
-      // Existing API endpoint preserved.
       const response = await api.get(
         `/updates?${params.toString()}`
       );
@@ -1131,20 +1061,12 @@ export default function AdminUpdates() {
     fetchPosts();
   }, [fetchPosts]);
 
-  // ----------------------------------------------------
-  // Statistics
-  // ----------------------------------------------------
-
   const stats = useMemo(() => ({
     news: posts.filter((p) => p.type === 'news').length,
     articles: posts.filter((p) => p.type === 'article').length,
     photos: posts.filter((p) => p.type === 'photo').length,
     videos: posts.filter((p) => p.type === 'video').length,
   }), [posts]);
-
-  // ----------------------------------------------------
-  // Search current page
-  // ----------------------------------------------------
 
   const filteredPosts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -1163,17 +1085,13 @@ export default function AdminUpdates() {
     });
   }, [posts, search]);
 
-  // ----------------------------------------------------
-  // Delete post
-  // ----------------------------------------------------
-
   const handleDelete = async () => {
     if (!deleteTarget || deleting) return;
 
     setDeleting(true);
 
     try {
-      // Existing API endpoint preserved.
+
       await api.delete(
         `/updates/${deleteTarget._id}`
       );
@@ -1182,7 +1100,6 @@ export default function AdminUpdates() {
 
       setDeleteTarget(null);
 
-      // If deleting the last item on a page, go back.
       if (posts.length === 1 && page > 1) {
         setPage((previous) => previous - 1);
       } else {
@@ -1202,10 +1119,6 @@ export default function AdminUpdates() {
     }
   };
 
-  // ----------------------------------------------------
-  // Panel controls
-  // ----------------------------------------------------
-
   const openEdit = (post) => {
     setEditing(post);
     setShowPanel(true);
@@ -1221,10 +1134,6 @@ export default function AdminUpdates() {
     setEditing(null);
   };
 
-  // ----------------------------------------------------
-  // Clear filters
-  // ----------------------------------------------------
-
   const clearFilters = () => {
     setSearch('');
     setTypeFilter('');
@@ -1232,15 +1141,10 @@ export default function AdminUpdates() {
   };
 
   const hasFilters = Boolean(search || typeFilter);
-
-  // ====================================================
-  // RENDER
-  // ====================================================
-
+  
   return (
     <AdminLayout title="EMS Updates">
 
-      {/* MODALS */}
       {deleteTarget && (
         <DeleteModal
           post={deleteTarget}
@@ -1259,7 +1163,6 @@ export default function AdminUpdates() {
         />
       )}
 
-      {/* HEADER */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-7">
 
         <div>
@@ -1315,7 +1218,6 @@ export default function AdminUpdates() {
 
       </div>
 
-      {/* STATISTICS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
 
         <StatCard
@@ -1352,7 +1254,6 @@ export default function AdminUpdates() {
 
       </div>
 
-      {/* FILTERS */}
       <div className="ems-card mb-6">
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -1379,7 +1280,6 @@ export default function AdminUpdates() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
 
-          {/* SEARCH */}
           <div className="relative">
             <FiSearch
               className="absolute left-3 top-1/2 -translate-y-1/2 text-ems-muted"
@@ -1394,7 +1294,6 @@ export default function AdminUpdates() {
             />
           </div>
 
-          {/* TYPE */}
           <select
             value={typeFilter}
             onChange={(e) => {
@@ -1432,7 +1331,6 @@ export default function AdminUpdates() {
 
       </div>
 
-      {/* CONTENT TABLE */}
       <div className="ems-card">
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
@@ -1453,7 +1351,6 @@ export default function AdminUpdates() {
 
         </div>
 
-        {/* ERROR */}
         {error && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 mb-4 rounded-xl bg-red-500/10 border border-red-500/20">
 
@@ -1531,7 +1428,6 @@ export default function AdminUpdates() {
                       className="group hover:bg-ems-dark/60 transition-colors"
                     >
 
-                      {/* CONTENT */}
                       <td className="py-4 pr-4 max-w-[300px]">
 
                         <div className="flex items-center gap-3">
@@ -1575,12 +1471,10 @@ export default function AdminUpdates() {
 
                       </td>
 
-                      {/* TYPE */}
                       <td className="py-4 pr-4">
                         <TypeBadge type={post.type} />
                       </td>
 
-                      {/* MEDIA */}
                       <td className="py-4 pr-4">
 
                         {post.mediaUrl ? (
@@ -1600,7 +1494,6 @@ export default function AdminUpdates() {
 
                       </td>
 
-                      {/* AUTHOR */}
                       <td className="py-4 pr-4">
 
                         <div className="flex items-center gap-2">
@@ -1617,7 +1510,6 @@ export default function AdminUpdates() {
 
                       </td>
 
-                      {/* DATE */}
                       <td className="py-4 pr-4">
 
                         <div className="flex flex-col gap-1">
@@ -1636,7 +1528,6 @@ export default function AdminUpdates() {
 
                       </td>
 
-                      {/* ACTIONS */}
                       <td className="py-4">
 
                         <div className="flex items-center justify-end gap-1">
@@ -1670,7 +1561,6 @@ export default function AdminUpdates() {
 
             </table>
 
-            {/* EMPTY STATE */}
             {filteredPosts.length === 0 && (
 
               <div className="py-16 text-center">
@@ -1719,7 +1609,6 @@ export default function AdminUpdates() {
 
         )}
 
-        {/* PAGINATION */}
         {!loading && total > LIMIT && (
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-5 pt-5 border-t border-ems-border">

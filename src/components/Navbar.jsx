@@ -52,7 +52,7 @@ const CONTACT = {
   phone: '0757 751 980',
   phoneHref: 'tel:+254757751980',
   ussd: '*888#',
-  whatsapp: 'https://wa.me/254757751980',
+  whatsapp: 'https://wa.me/qr/WYE74MOMBBA3J1',
 };
 
 function getInitials(user) {
@@ -366,7 +366,7 @@ function AccountDropdown({
             duration-150
           "
         >
-          {/* User information */}
+
           <div className="
             border-b border-slate-100
             bg-slate-50 px-4 py-4
@@ -403,7 +403,6 @@ function AccountDropdown({
             </div>
           </div>
 
-          {/* Account navigation */}
           <div className="p-2">
             {dropdownLinks.map(({ to, label, Icon }) => (
               <Link
@@ -434,7 +433,6 @@ function AccountDropdown({
 
           <div className="mx-3 border-t border-slate-100" />
 
-          {/* Logout */}
           <div className="p-2">
             <button
               type="button"
@@ -528,7 +526,7 @@ function MobileMenu({
       border-slate-200 bg-white
       px-4 py-5 shadow-lg md:hidden
     ">
-      {/* Main links */}
+
       <nav aria-label="Mobile navigation" className="space-y-1">
         {NAV_LINKS.map((link) => (
           <NavLink
@@ -558,7 +556,7 @@ function MobileMenu({
       ">
         {isAuthenticated ? (
           <>
-            {/* User profile */}
+
             <div className="
               mb-3 flex items-center gap-3
               rounded-xl bg-slate-50 p-3
@@ -672,7 +670,6 @@ function MobileMenu({
         )}
       </div>
 
-      {/* Mobile emergency contact */}
       <div className="
         mt-5 rounded-2xl border
         border-red-100 bg-red-50 p-4
@@ -729,12 +726,10 @@ export default function Navbar() {
     setDropdownOpen(false);
   }, []);
 
-  // Close menus after route changes.
   useEffect(() => {
     closeMenus();
   }, [location.pathname, closeMenus]);
 
-  // Close mobile navigation with Escape.
   useEffect(() => {
     if (!open) return;
 
@@ -751,7 +746,6 @@ export default function Navbar() {
     };
   }, [open]);
 
-  // Prevent background scrolling while mobile menu is open.
   useEffect(() => {
     if (!open) return;
 
@@ -763,7 +757,6 @@ export default function Navbar() {
     };
   }, [open]);
 
-  // Logout safely.
   const handleLogout = async () => {
     if (loggingOut) return;
 
@@ -798,10 +791,9 @@ export default function Navbar() {
           flex h-16 items-center
           justify-between gap-4
         ">
-          {/* Brand */}
+
           <BrandLogo onClick={closeMenus} />
 
-          {/* Desktop navigation */}
           <nav
             aria-label="Main navigation"
             className="
@@ -818,7 +810,6 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* Desktop authentication */}
           <div className="
             hidden shrink-0 items-center
             gap-3 md:flex
@@ -837,7 +828,6 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile menu toggle */}
           <button
             type="button"
             onClick={() => {
@@ -868,7 +858,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile navigation */}
       <div id="mobile-navigation">
         <MobileMenu
           open={open}

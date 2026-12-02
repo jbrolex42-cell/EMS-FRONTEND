@@ -150,8 +150,6 @@ export default function StatsCard({
   icon: Icon,
   color = '#FF3B30',
   trend,
-
-  // Additional display options
   trendLabel,
   trendDirection,
   invertTrend = false,
@@ -169,13 +167,9 @@ export default function StatsCard({
   footer,
   badge,
   variant = 'default',
-
-  // Interaction
   onClick,
   href,
   disabled = false,
-
-  // Styling
   className = '',
   valueClassName = '',
   titleClassName = '',
@@ -189,8 +183,6 @@ export default function StatsCard({
   hoverable = true,
   rounded = '2xl',
   size = 'default',
-
-  // Accessibility
   ariaLabel,
 }) {
   const hasTrend =
@@ -286,7 +278,7 @@ export default function StatsCard({
 
   const content = (
     <>
-      {/* Accent bar */}
+
       {showAccent && (
         <div
           className="
@@ -297,7 +289,6 @@ export default function StatsCard({
         />
       )}
 
-      {/* Header */}
       <div className="
         mb-4 flex min-w-0
         items-start justify-between gap-3
@@ -357,7 +348,6 @@ export default function StatsCard({
         </div>
       </div>
 
-      {/* Main value */}
       <div
         className={`
           mb-1 break-words
@@ -377,7 +367,6 @@ export default function StatsCard({
         )}
       </div>
 
-      {/* Title */}
       <div
         className={`
           mb-1 text-sm font-bold
@@ -389,7 +378,6 @@ export default function StatsCard({
         {title}
       </div>
 
-      {/* Subtitle */}
       {!compact && subtitle && (
         <p className={`
           text-xs leading-relaxed
@@ -399,7 +387,6 @@ export default function StatsCard({
         </p>
       )}
 
-      {/* Description */}
       {!compact && description && (
         <p className={`
           mt-2 text-xs leading-relaxed
@@ -409,7 +396,6 @@ export default function StatsCard({
         </p>
       )}
 
-      {/* Footer */}
       {footer && (
         <div className="
           mt-4 border-t border-slate-200/70
@@ -419,7 +405,6 @@ export default function StatsCard({
         </div>
       )}
 
-      {/* Interactive indicator */}
       {isInteractive && !isDisabled && (
         <div className="
           pointer-events-none absolute

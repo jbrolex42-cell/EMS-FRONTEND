@@ -280,13 +280,11 @@ export default function AdminDashboard() {
     }
   }, []);
 
-  // Initial load and admin socket room registration.
   useEffect(() => {
     fetchData();
     joinAdminRoom();
   }, [fetchData]);
 
-  // New emergency notifications.
   useSocket(
     "new_emergency",
     (data) => {
@@ -316,7 +314,6 @@ export default function AdminDashboard() {
     []
   );
 
-  // Donation notifications and immediate local list update.
   useSocket(
     "donation_updated",
     (data) => {
@@ -467,7 +464,7 @@ export default function AdminDashboard() {
   return (
     <AdminLayout title="Command Center">
       <div className="space-y-6">
-        {/* Dashboard header */}
+
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -507,7 +504,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Error state */}
         {loadError && (
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
@@ -535,7 +531,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Live emergency alerts */}
         {newAlerts.length > 0 && (
           <section className="rounded-xl border border-emergency-red/30 bg-emergency-red/5 p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
@@ -604,7 +599,6 @@ export default function AdminDashboard() {
           </section>
         )}
 
-        {/* Emergency KPIs */}
         <section>
           <SectionHeading
             title="Emergency operations"
@@ -678,7 +672,6 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Donation KPIs */}
         <section>
           <SectionHeading
             title="Donation performance"
@@ -720,7 +713,6 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Donation completion progress */}
         <section className="ems-card">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -748,9 +740,8 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Charts */}
         <section className="grid gap-6 lg:grid-cols-3">
-          {/* Monthly emergency trend */}
+
           <div className="ems-card min-w-0 lg:col-span-2">
             <SectionHeading
               title="Emergency trend"
@@ -800,7 +791,6 @@ export default function AdminDashboard() {
             )}
           </div>
 
-          {/* Emergency type breakdown */}
           <div className="ems-card min-w-0">
             <SectionHeading
               title="By emergency type"
@@ -865,7 +855,6 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Recent emergencies */}
         <section className="ems-card">
           <SectionHeading
             title="Recent emergencies"
@@ -993,7 +982,6 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Recent donations */}
         <section className="ems-card">
           <SectionHeading
             title="Recent payments"
@@ -1115,7 +1103,6 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Footer update information */}
         <div className="flex flex-col justify-between gap-2 border-t border-ems-border pt-4 text-[10px] text-ems-muted sm:flex-row sm:items-center">
           <span>
             Command Center · Emergency and donation monitoring

@@ -338,7 +338,7 @@ export default function PrivacyPolicy() {
   return (
     <MainLayout>
       <div className="min-h-screen bg-ems-dark">
-        {/* Hero */}
+
         <section className="relative overflow-hidden border-b border-white/5">
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute -top-32 -right-20 w-96 h-96 rounded-full bg-emergency-red/10 blur-3xl" />
@@ -402,9 +402,8 @@ export default function PrivacyPolicy() {
           </div>
         </section>
 
-        {/* Main content */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {/* Introduction */}
+
           <div className="ems-card mb-10 border border-white/10">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-emergency-red/10 border border-emergency-red/20 flex items-center justify-center">
@@ -433,7 +432,6 @@ export default function PrivacyPolicy() {
             </div>
           </div>
 
-          {/* Privacy highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
             {HIGHLIGHTS.map(({ Icon, title, description }) => (
               <div
@@ -455,7 +453,6 @@ export default function PrivacyPolicy() {
             ))}
           </div>
 
-          {/* Important notice */}
           <div className="flex gap-3 p-4 rounded-xl bg-blue-500/5 border border-blue-500/20 mb-10">
             <FiActivity className="text-blue-400 flex-shrink-0 mt-0.5" size={18} />
 
@@ -473,9 +470,8 @@ export default function PrivacyPolicy() {
             </div>
           </div>
 
-          {/* Policy navigation and content */}
           <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-8 items-start">
-            {/* Table of contents */}
+
             <aside className="lg:sticky lg:top-28 print:hidden">
               <div className="ems-card border border-white/5">
                 <h3 className="text-ems-white font-bold text-sm mb-4">
@@ -523,9 +519,8 @@ export default function PrivacyPolicy() {
               </div>
             </aside>
 
-            {/* Policy sections */}
             <div className="min-w-0">
-              {/* Search and controls */}
+
               <div className="flex flex-col sm:flex-row gap-3 mb-6 print:hidden">
                 <div className="relative flex-1">
                   <FiSearch
@@ -577,7 +572,6 @@ export default function PrivacyPolicy() {
                 </p>
               )}
 
-              {/* Sections */}
               <div className="space-y-4">
                 {filteredSections.map((section) => {
                   const isExpanded = expandedSections.includes(section.id);
@@ -658,7 +652,6 @@ export default function PrivacyPolicy() {
                 )}
               </div>
 
-              {/* Contact card */}
               <div className="mt-8 rounded-2xl border border-emergency-red/20 bg-emergency-red/5 p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                   <div>
@@ -700,7 +693,6 @@ export default function PrivacyPolicy() {
                 </div>
               </div>
 
-              {/* Footer */}
               <div className="mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row justify-between gap-3 text-xs text-ems-muted">
                 <p>© {new Date().getFullYear()} EMS Kenya. All rights reserved.</p>
                 <p>Privacy Policy · Kenya Data Protection Act, 2019</p>
@@ -710,7 +702,6 @@ export default function PrivacyPolicy() {
         </section>
       </div>
 
-      {/* Print styles */}
       <style>{`
         @media print {
           body {

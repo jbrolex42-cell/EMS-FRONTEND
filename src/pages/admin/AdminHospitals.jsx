@@ -14,7 +14,8 @@ import {
   FiMapPin,
   FiPhone,
 } from 'react-icons/fi';
-import { HOSPITALS_DATA, LEVEL_LABEL } from '../../data/hospitalsData';
+
+import ALL_HOSPITALS, { LEVEL_LABEL } from '../../data/hospitalsData';
 import { KENYAN_COUNTIES } from '../../utils/constants';
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -105,7 +106,7 @@ export default function AdminHospitals() {
   const [refreshedAt, setRefreshedAt] = useState(() => new Date());
 
   const hospitals = useMemo(
-    () => (Array.isArray(HOSPITALS_DATA) ? [...HOSPITALS_DATA] : []),
+    () => (Array.isArray(ALL_HOSPITALS) ? [...ALL_HOSPITALS] : []),
     [refreshKey]
   );
 
@@ -241,7 +242,7 @@ export default function AdminHospitals() {
   return (
     <AdminLayout title="Hospitals">
       <div className="space-y-5">
-        {/* Overview */}
+
         <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           <StatCard label="Total hospitals" value={stats.total.toLocaleString()} detail="In the local hospital dataset" icon={FiActivity} />
           <StatCard label="SHA empanelled" value={stats.sha.toLocaleString()} detail="Facilities marked as SHA" icon={FiMapPin} tone="green" />
@@ -249,7 +250,6 @@ export default function AdminHospitals() {
           <StatCard label="Emergency services" value={stats.emergency.toLocaleString()} detail="Facilities with emergency capability" icon={FiPhone} tone="red" />
         </section>
 
-        {/* Filters */}
         <section className="ems-card">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
@@ -317,7 +317,6 @@ export default function AdminHospitals() {
           </div>
         </section>
 
-        {/* Hospital table */}
         <section className="ems-card">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
@@ -398,7 +397,6 @@ export default function AdminHospitals() {
             )}
           </div>
 
-          {/* Pagination */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 border-t border-ems-border pt-4">
             <div className="flex items-center gap-3">
               <p className="text-xs text-ems-muted">Rows per page</p>

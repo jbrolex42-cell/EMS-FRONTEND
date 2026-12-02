@@ -8,7 +8,7 @@ import api from '../services/api';
 import { joinUserRoom, getSocket } from '../services/socketService';
 import { timeAgo } from '../utils/formatTime';
 import { STATUS_COLORS } from '../utils/constants';
-import { HOSPITALS_DATA, LEVEL_LABEL } from '../data/hospitalsData';
+import HOSPITALS_DATA, { LEVEL_LABEL } from '../data/hospitalsData';
 import {
   FiAlertTriangle,
   FiCheckCircle,
@@ -434,7 +434,6 @@ export default function EMTDashboard() {
     <DashboardLayout title="EMT Dashboard">
       <div className="space-y-6">
 
-        {/* Welcome header */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -486,7 +485,6 @@ export default function EMTDashboard() {
           </div>
         </div>
 
-        {/* Error notification */}
         {error && (
           <div className="flex items-start gap-3 p-4 rounded-xl border border-red-500/30 bg-red-500/10">
             <FiAlertCircle className="text-red-400 mt-0.5 flex-shrink-0" />
@@ -506,7 +504,6 @@ export default function EMTDashboard() {
           </div>
         )}
 
-        {/* Availability panel */}
         <div className="ems-card">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
@@ -557,7 +554,6 @@ export default function EMTDashboard() {
           )}
         </div>
 
-        {/* Statistics */}
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           <StatsCard
             title="Active Cases"
@@ -596,13 +592,10 @@ export default function EMTDashboard() {
           />
         </div>
 
-        {/* Main content */}
         <div className="grid lg:grid-cols-3 gap-5">
 
-          {/* Left column */}
           <div className="lg:col-span-2 space-y-5">
 
-            {/* Assigned cases */}
             <div className="ems-card">
               <SectionHeader
                 title="Assigned Cases"
@@ -617,7 +610,6 @@ export default function EMTDashboard() {
                 }
               />
 
-              {/* Case search */}
               <div className="flex flex-col sm:flex-row gap-2 mb-4">
                 <div className="relative flex-1">
                   <FiSearch
@@ -710,7 +702,6 @@ export default function EMTDashboard() {
               </div>
             </div>
 
-            {/* Receiving hospitals */}
             <div className="ems-card">
               <SectionHeader
                 title="Receiving Hospitals"
@@ -787,10 +778,8 @@ export default function EMTDashboard() {
             </div>
           </div>
 
-          {/* Right column */}
           <div className="space-y-5">
 
-            {/* Quick actions */}
             <div className="ems-card">
               <SectionHeader title="Quick Actions" />
 
@@ -843,7 +832,6 @@ export default function EMTDashboard() {
               </div>
             </div>
 
-            {/* Unit information */}
             <div className="ems-card">
               <SectionHeader
                 title="My Unit"
@@ -903,7 +891,6 @@ export default function EMTDashboard() {
               </div>
             </div>
 
-            {/* GPS Tracker */}
             <div className="ems-card">
               <SectionHeader
                 title="GPS Tracking"
@@ -912,7 +899,6 @@ export default function EMTDashboard() {
               <EMTTracker ambulanceId={user?.ambulanceId} />
             </div>
 
-            {/* Dispatch hotline */}
             <div className="p-5 bg-emergency-red/5 border border-emergency-red/20 rounded-2xl text-center">
               <div className="w-10 h-10 rounded-xl bg-emergency-red/10 flex items-center justify-center mx-auto mb-3">
                 <FiPhone size={18} className="text-emergency-red" />
@@ -927,17 +913,16 @@ export default function EMTDashboard() {
               </p>
 
               <a
-                href="tel:0700395395"
+                href="tel:0757751980"
                 className="inline-flex items-center justify-center gap-2 text-emergency-red font-bold text-lg hover:underline"
               >
-                0700 395 395
+                0757 751 980
                 <FiArrowRight size={15} />
               </a>
             </div>
           </div>
         </div>
 
-        {/* Footer status */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 py-3 border-t border-ems-border">
           <div className="flex items-center gap-2 text-ems-muted text-[11px]">
             <FiActivity size={12} />

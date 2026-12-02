@@ -142,13 +142,11 @@ function createSocketNotification(event, payload = {}) {
 
   const now = new Date();
 
-  // Use a server notification ID when supplied.
   const serverId =
     data._id ||
     data.id ||
     data.notificationId;
 
-  // Socket-only events without a server ID receive a unique local ID.
   const localId = [
     "socket",
     event,
@@ -260,7 +258,6 @@ export function useNotifications(options = {}) {
 
   callbacksRef.current.onNotification = onNotification;
 
-  // Keep refs synchronized with the latest state.
   useEffect(() => {
     notificationsRef.current = notifications;
   }, [notifications]);
@@ -269,9 +266,6 @@ export function useNotifications(options = {}) {
     unreadCountRef.current = unreadCount;
   }, [unreadCount]);
 
-  /**
-   * Update notification state safely.
-   */
   const updateNotifications = useCallback((updater) => {
     if (!mountedRef.current) return;
 
@@ -302,9 +296,6 @@ export function useNotifications(options = {}) {
     });
   }, []);
 
-  /**
-   * Optional notification sound.
-   */
   const playNotificationSound = useCallback(() => {
     if (!enableSound || typeof Audio === "undefined") return;
 
@@ -316,13 +307,10 @@ export function useNotifications(options = {}) {
       audio.volume = 0.4;
       audio.play().catch(() => {});
     } catch {
-      // Audio may be blocked by browser settings.
+
     }
   }, [enableSound]);
 
-  /**
-   * Optional native browser notification.
-   */
   const showBrowserNotification = useCallback(
     async (notification) => {
       if (
@@ -355,16 +343,12 @@ export function useNotifications(options = {}) {
     [enableBrowserNotifications]
   );
 
-  /**
-   * Add a notification from a socket event.
-   */
   const addNotification = useCallback(
     (notification) => {
       if (!notification || !mountedRef.current) return;
 
       const notificationId = getNotificationId(notification);
 
-      // Prevent duplicate server IDs.
       if (
         notificationId != null &&
         notificationsRef.current.some(
@@ -402,9 +386,6 @@ export function useNotifications(options = {}) {
     ]
   );
 
-  /**
-   * Process socket events through one shared handler.
-   */
   const handleSocketEvent = useCallback(
     (event, data) => {
       const notification = createSocketNotification(
@@ -414,7 +395,6 @@ export function useNotifications(options = {}) {
 
       if (!notification) return;
 
-      // Protect against rapid duplicate delivery.
       const fingerprint = [
         event,
         data?.notificationId || data?._id || data?.id || "",
@@ -432,7 +412,6 @@ export function useNotifications(options = {}) {
 
       seenEventsRef.current.set(fingerprint, now);
 
-      // Keep the deduplication cache bounded.
       for (const [key, timestamp] of seenEventsRef.current) {
         if (now - timestamp > 60000) {
           seenEventsRef.current.delete(key);
@@ -444,11 +423,6 @@ export function useNotifications(options = {}) {
     [addNotification]
   );
 
-  /**
-   * Fetch notifications from the backend.
-   *
-   * Endpoint preserved: GET /notifications?limit=30
-   */
   const fetchNotifications = useCallback(
     async ({ silent = false } = {}) => {
       const requestId = ++fetchRequestRef.current;
@@ -477,7 +451,6 @@ export function useNotifications(options = {}) {
 
         const fetched = normalizeNotificationList(data);
 
-        // Preserve socket notifications received while fetching.
         const socketNotifications =
           notificationsRef.current.filter(
             (item) => item.source === "socket"
@@ -548,11 +521,6 @@ export function useNotifications(options = {}) {
     ]
   );
 
-  /**
-   * Mark one notification as read.
-   *
-   * Endpoint preserved: PATCH /notifications/:id/read
-   */
   const markRead = useCallback(
     async (id) => {
       if (id == null) return false;
@@ -610,11 +578,6 @@ export function useNotifications(options = {}) {
     [updateNotifications, updateUnreadCount]
   );
 
-  /**
-   * Mark all notifications as read.
-   *
-   * Endpoint preserved: PATCH /notifications/read-all
-   */
   const markAllRead = useCallback(async () => {
     if (actionLoading.markAll) return false;
 
@@ -669,11 +632,6 @@ export function useNotifications(options = {}) {
     updateUnreadCount,
   ]);
 
-  /**
-   * Clear all notifications.
-   *
-   * Endpoint preserved: DELETE /notifications/clear
-   */
   const clearAll = useCallback(async () => {
     if (actionLoading.clearAll) return false;
 
@@ -726,9 +684,6 @@ export function useNotifications(options = {}) {
     updateUnreadCount,
   ]);
 
-  /**
-   * Toggle notification panel.
-   */
   const togglePanel = useCallback(() => {
     setPanelOpen((previous) => {
       const next = !previous;
@@ -741,9 +696,6 @@ export function useNotifications(options = {}) {
     });
   }, [autoMarkAllReadOnOpen, markAllRead]);
 
-  /**
-   * Set panel visibility explicitly.
-   */
   const handleSetPanelOpen = useCallback(
     (value) => {
       setPanelOpen((previous) => {
@@ -762,10 +714,6 @@ export function useNotifications(options = {}) {
     [autoMarkAllReadOnOpen, markAllRead]
   );
 
-  /**
-   * Remove one notification locally.
-   * This does not call a backend endpoint.
-   */
   const removeNotification = useCallback(
     (id) => {
       const notification = notificationsRef.current.find(
@@ -791,9 +739,6 @@ export function useNotifications(options = {}) {
     [updateNotifications, updateUnreadCount]
   );
 
-  /**
-   * Clear socket-only notifications locally.
-   */
   const clearSocketNotifications = useCallback(() => {
     updateNotifications((previous) =>
       previous.filter((item) => item.source !== "socket")
@@ -806,9 +751,6 @@ export function useNotifications(options = {}) {
     updateUnreadCount(remainingUnread);
   }, [updateNotifications, updateUnreadCount]);
 
-  /**
-   * Filter notifications by read state.
-   */
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.read),
     [notifications]
@@ -822,9 +764,6 @@ export function useNotifications(options = {}) {
   const hasNotifications = notifications.length > 0;
   const hasUnread = unreadCount > 0;
 
-  /**
-   * Mount lifecycle and initial fetch.
-   */
   useEffect(() => {
     mountedRef.current = true;
 
@@ -838,9 +777,6 @@ export function useNotifications(options = {}) {
     };
   }, [autoFetch, fetchNotifications]);
 
-  /**
-   * Subscribe to existing backend socket event names.
-   */
   useSocket(
     "emergency_dispatched",
     (data) => handleSocketEvent("emergency_dispatched", data),
@@ -908,7 +844,7 @@ export function useNotifications(options = {}) {
   );
 
   return {
-    // Original API
+
     notifications,
     unreadCount,
     loading,
@@ -920,7 +856,6 @@ export function useNotifications(options = {}) {
     clearAll,
     refresh: fetchNotifications,
 
-    // Additional state
     refreshing,
     error,
     lastUpdated,
@@ -930,7 +865,6 @@ export function useNotifications(options = {}) {
     hasNotifications,
     hasUnread,
 
-    // Additional actions
     addNotification,
     removeNotification,
     clearSocketNotifications,

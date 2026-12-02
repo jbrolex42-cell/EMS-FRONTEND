@@ -161,7 +161,6 @@ export default function SHAIntegration() {
     <MainLayout>
       <section className="pt-28 sm:pt-32 pb-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Hero */}
         <div className="relative overflow-hidden rounded-2xl border border-ems-border bg-ems-dark p-6 sm:p-10 mb-8">
           <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emergency-red/10 blur-3xl pointer-events-none" />
 
@@ -202,7 +201,6 @@ export default function SHAIntegration() {
           </div>
         </div>
 
-        {/* Introduction */}
         <div className="ems-card mb-12">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-emergency-red/10 flex items-center justify-center flex-shrink-0">
@@ -225,7 +223,6 @@ export default function SHAIntegration() {
           </div>
         </div>
 
-        {/* Information cards */}
         <SectionTitle
           eyebrow="Understanding the system"
           title="SHA and emergency healthcare"
@@ -263,7 +260,6 @@ export default function SHAIntegration() {
           ))}
         </div>
 
-        {/* How it works */}
         <div id="how-it-works" className="mb-14 scroll-mt-28">
           <SectionTitle
             eyebrow="The process"
@@ -307,7 +303,6 @@ export default function SHAIntegration() {
           </div>
         </div>
 
-        {/* Important information */}
         <div className="ems-card mb-14 border border-amber-500/20">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0">
@@ -336,7 +331,6 @@ export default function SHAIntegration() {
           </div>
         </div>
 
-        {/* FAQs */}
         <div id="faqs" className="mb-14 scroll-mt-28">
           <SectionTitle
             eyebrow="Need clarification?"
@@ -359,7 +353,6 @@ export default function SHAIntegration() {
           </div>
         </div>
 
-        {/* Final CTA */}
         <div className="relative overflow-hidden rounded-2xl border border-emergency-red/20 bg-emergency-red/5 p-6 sm:p-8">
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-3">
@@ -389,7 +382,6 @@ export default function SHAIntegration() {
           </div>
         </div>
 
-        {/* Disclaimer */}
         <div className="mt-8 text-center">
           <p className="text-ems-muted text-xs leading-relaxed max-w-3xl mx-auto">
             This page provides general information about SHA and EMS Kenya's

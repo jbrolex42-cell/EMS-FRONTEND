@@ -17,20 +17,12 @@ import {
 export default function NotFound() {
   const navigate = useNavigate();
 
-  // =========================================================
-  // SCROLL TO TOP
-  // =========================================================
-
   useEffect(() => {
     window.scrollTo({
       top: 0,
       behavior: 'smooth',
     });
   }, []);
-
-  // =========================================================
-  // NAVIGATION
-  // =========================================================
 
   const handleGoBack = () => {
     if (window.history.length > 1) {
@@ -39,11 +31,7 @@ export default function NotFound() {
       navigate('/', { replace: true });
     }
   };
-
-  // =========================================================
-  // COMPONENT
-  // =========================================================
-
+  
   return (
     <MainLayout>
       <main className="
@@ -52,10 +40,6 @@ export default function NotFound() {
         overflow-hidden bg-ems-dark
         px-4 py-16 sm:px-6
       ">
-
-        {/* =================================================
-            BACKGROUND DECORATION
-        ================================================= */}
 
         <div
           aria-hidden="true"
@@ -93,16 +77,10 @@ export default function NotFound() {
           "
         />
 
-        {/* =================================================
-            ERROR CONTENT
-        ================================================= */}
-
         <div className="
           relative mx-auto w-full
           max-w-2xl text-center
         ">
-
-          {/* Error icon */}
 
           <div className="
             mx-auto mb-6 flex h-16 w-16
@@ -116,8 +94,6 @@ export default function NotFound() {
             <FiCompass size={30} />
           </div>
 
-          {/* 404 */}
-
           <div
             className="
               select-none font-display
@@ -130,8 +106,6 @@ export default function NotFound() {
           >
             404
           </div>
-
-          {/* Heading */}
 
           <div className="-mt-5 sm:-mt-8">
 
@@ -167,10 +141,6 @@ export default function NotFound() {
             </p>
 
           </div>
-
-          {/* =================================================
-              ACTION BUTTONS
-          ================================================= */}
 
           <div className="
             mt-9 flex flex-wrap
@@ -216,10 +186,6 @@ export default function NotFound() {
             </button>
 
           </div>
-
-          {/* =================================================
-              QUICK NAVIGATION
-          ================================================= */}
 
           <div className="
             mt-12 border-t
@@ -305,10 +271,6 @@ export default function NotFound() {
             </div>
           </div>
 
-          {/* =================================================
-              EMERGENCY CONTACT
-          ================================================= */}
-
           <div className="
             mt-10 rounded-2xl
             border border-emergency-red/20
@@ -364,8 +326,6 @@ export default function NotFound() {
             </a>
 
           </div>
-
-          {/* Footer */}
 
           <p className="
             mt-8 text-[11px]

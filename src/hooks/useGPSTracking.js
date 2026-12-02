@@ -129,12 +129,10 @@ export default function useGPSTracking(
   const ambulanceIdRef = useRef(ambulanceId);
   const sendLocationRef = useRef(null);
 
-  // Keep the current ambulance ID available to asynchronous callbacks.
   useEffect(() => {
     ambulanceIdRef.current = ambulanceId;
   }, [ambulanceId]);
 
-  // Track whether the component using this hook is mounted.
   useEffect(() => {
     mountedRef.current = true;
 
@@ -143,7 +141,6 @@ export default function useGPSTracking(
     };
   }, []);
 
-  // Monitor browser connectivity.
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
@@ -190,11 +187,6 @@ export default function useGPSTracking(
     }
   }, []);
 
-  /**
-   * Send the latest location to the existing backend endpoint.
-   *
-   * The API endpoint and payload structure are unchanged.
-   */
   const sendLocation = useCallback(
     async (
       coordinates,
@@ -233,7 +225,6 @@ export default function useGPSTracking(
           }
         );
 
-        // Ignore responses belonging to an old ambulance or request.
         if (
           requestId !== requestIdRef.current ||
           currentAmbulanceId !== ambulanceIdRef.current
@@ -284,14 +275,10 @@ export default function useGPSTracking(
     [onPing, updateError]
   );
 
-  // Keep the latest send function available to interval callbacks.
   useEffect(() => {
     sendLocationRef.current = sendLocation;
   }, [sendLocation]);
 
-  /**
-   * Save the latest GPS position locally.
-   */
   const updatePosition = useCallback(
     (position, status = statusRef.current) => {
       const details = getPositionData(position);
@@ -331,9 +318,6 @@ export default function useGPSTracking(
     [maxAccuracy, onLocationUpdate, updateError]
   );
 
-  /**
-   * Schedule a retry after a failed API update.
-   */
   const scheduleRetry = useCallback(() => {
     if (!autoRetry || !trackingRef.current) return;
 
@@ -374,9 +358,6 @@ export default function useGPSTracking(
     }, delay);
   }, [autoRetry]);
 
-  /**
-   * Send a location update with automatic retry.
-   */
   const sendCurrentLocation = useCallback(
     async (status = statusRef.current, force = false) => {
       if (!latestCoordsRef.current) {
@@ -402,9 +383,6 @@ export default function useGPSTracking(
     [scheduleRetry, sendLocation, updateError]
   );
 
-  /**
-   * Start GPS tracking.
-   */
   const startTracking = useCallback(
     (status = "available") => {
       if (trackingRef.current) return;
@@ -443,7 +421,6 @@ export default function useGPSTracking(
 
             if (!details) return;
 
-            // Send the first usable position immediately.
             if (!lastPing) {
               sendCurrentLocation(statusRef.current);
             }
@@ -455,7 +432,6 @@ export default function useGPSTracking(
 
             updateError(message);
 
-            // Permission denied cannot be fixed by retrying automatically.
             if (gpsError.code === 1) {
               trackingRef.current = false;
               clearGPSWatcher();
@@ -473,7 +449,6 @@ export default function useGPSTracking(
           }
         );
 
-        // Also request a fresh initial location.
         navigator.geolocation.getCurrentPosition(
           (position) => {
             if (!trackingRef.current) return;
@@ -535,9 +510,6 @@ export default function useGPSTracking(
     ]
   );
 
-  /**
-   * Change the ambulance's reported status while tracking.
-   */
   const updateStatus = useCallback(
     async (status) => {
       statusRef.current = normalizeStatus(status);
@@ -551,9 +523,6 @@ export default function useGPSTracking(
     [sendCurrentLocation]
   );
 
-  /**
-   * Manually send a supplied location.
-   */
   const updateLocation = useCallback(
     async (coordinates, status = statusRef.current) => {
       if (!isValidCoordinates(coordinates)) {
@@ -572,15 +541,11 @@ export default function useGPSTracking(
     [sendLocation, updateError]
   );
 
-  /**
-   * Stop GPS tracking and mark the ambulance offline.
-   */
   const stopTracking = useCallback(
     async ({ markOffline = true } = {}) => {
       const currentAmbulanceId = ambulanceIdRef.current;
       const latestCoordinates = latestCoordsRef.current;
 
-      // Prevent future GPS callbacks and invalidate in-flight requests.
       trackingRef.current = false;
       requestIdRef.current += 1;
 
@@ -641,9 +606,6 @@ export default function useGPSTracking(
     ]
   );
 
-  /**
-   * Stop tracking when the ambulance changes or the hook unmounts.
-   */
   useEffect(() => {
     return () => {
       trackingRef.current = false;
@@ -658,7 +620,6 @@ export default function useGPSTracking(
     clearTrackingTimers,
   ]);
 
-  // Reset old ambulance data when switching to another ambulance.
   useEffect(() => {
     if (!ambulanceId) {
       trackingRef.current = false;
@@ -737,7 +698,7 @@ export default function useGPSTracking(
   );
 
   return {
-    // Original properties
+
     isTracking,
     coords,
     error,
@@ -745,14 +706,12 @@ export default function useGPSTracking(
     startTracking,
     stopTracking,
 
-    // Additional tracking information
     isSending,
     isOnline,
     accuracy,
     positionDetails,
     retryCount,
 
-    // Additional actions
     sendLocation,
     sendCurrentLocation,
     updateLocation,

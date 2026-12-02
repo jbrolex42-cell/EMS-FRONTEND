@@ -143,9 +143,6 @@ export default function DashboardLayout({
     }));
   }, [breadcrumbs, location.pathname]);
 
-  /**
-   * Keep browser connectivity state updated.
-   */
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
@@ -165,16 +162,10 @@ export default function DashboardLayout({
     };
   }, [refresh]);
 
-  /**
-   * Close the mobile sidebar after navigation.
-   */
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  /**
-   * Reset dashboard scroll when navigating between pages.
-   */
   useEffect(() => {
     if (mainRef.current) {
       mainRef.current.scrollTo({
@@ -184,9 +175,6 @@ export default function DashboardLayout({
     }
   }, [location.pathname]);
 
-  /**
-   * Close notification panel when clicking outside.
-   */
   useEffect(() => {
     if (!panelOpen) return undefined;
 
@@ -216,9 +204,6 @@ export default function DashboardLayout({
     };
   }, [panelOpen, setPanelOpen]);
 
-  /**
-   * Close the mobile sidebar with Escape.
-   */
   useEffect(() => {
     if (!sidebarOpen) return undefined;
 
@@ -236,9 +221,6 @@ export default function DashboardLayout({
     };
   }, [sidebarOpen]);
 
-  /**
-   * Track native fullscreen changes.
-   */
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
@@ -257,9 +239,6 @@ export default function DashboardLayout({
     };
   }, []);
 
-  /**
-   * Toggle browser fullscreen.
-   */
   const toggleFullscreen = useCallback(async () => {
     try {
       if (!document.fullscreenElement) {
@@ -275,9 +254,6 @@ export default function DashboardLayout({
     }
   }, []);
 
-  /**
-   * Refresh dashboard notifications and optional page data.
-   */
   const handleRefresh = useCallback(async () => {
     try {
       await Promise.all([
@@ -292,17 +268,11 @@ export default function DashboardLayout({
     }
   }, [refresh, onRefresh]);
 
-  /**
-   * Close the sidebar and restore focus.
-   */
   const closeSidebar = useCallback(() => {
     setSidebarOpen(false);
     menuButtonRef.current?.focus();
   }, []);
 
-  /**
-   * Close the notification panel.
-   */
   const closeNotifications = useCallback(() => {
     setPanelOpen(false);
   }, [setPanelOpen]);
@@ -319,7 +289,7 @@ export default function DashboardLayout({
         ${className}
       `}
     >
-      {/* Sidebar */}
+
       {!isFullscreen && (
         <Sidebar
           mobileOpen={sidebarOpen}
@@ -327,7 +297,6 @@ export default function DashboardLayout({
         />
       )}
 
-      {/* Dashboard wrapper */}
       <div
         className={`
           flex
@@ -340,7 +309,7 @@ export default function DashboardLayout({
           ${isFullscreen ? "w-full" : ""}
         `}
       >
-        {/* Header */}
+
         <header
           className={`
             sticky
@@ -364,7 +333,7 @@ export default function DashboardLayout({
             ${headerClassName}
           `}
         >
-          {/* Left header section */}
+
           <div className="flex min-w-0 flex-1 items-center gap-3">
             {!isFullscreen && (
               <button
@@ -411,7 +380,6 @@ export default function DashboardLayout({
                 {pageTitle}
               </h1>
 
-              {/* Breadcrumbs */}
               {showBreadcrumbs && breadcrumbItems.length > 0 && (
                 <nav
                   aria-label="Breadcrumb"
@@ -478,7 +446,6 @@ export default function DashboardLayout({
             </div>
           </div>
 
-          {/* Header actions */}
           <div className="
             flex
             flex-shrink-0
@@ -486,7 +453,7 @@ export default function DashboardLayout({
             gap-2
             md:gap-3
           ">
-            {/* Connection status */}
+
             {showConnectionStatus && (
               <div
                 className={`
@@ -525,7 +492,6 @@ export default function DashboardLayout({
               </div>
             )}
 
-            {/* Optional page refresh */}
             {onRefresh && (
               <button
                 type="button"
@@ -555,7 +521,6 @@ export default function DashboardLayout({
               </button>
             )}
 
-            {/* Emergency button */}
             {showEmergencyButton && isPatient && (
               <Link
                 to="/emergency"
@@ -586,7 +551,6 @@ export default function DashboardLayout({
               </Link>
             )}
 
-            {/* Notifications */}
             {showNotifications && (
               <div
                 ref={notificationRef}
@@ -663,7 +627,6 @@ export default function DashboardLayout({
               </div>
             )}
 
-            {/* Fullscreen */}
             {allowFullscreen && (
               <button
                 type="button"
@@ -706,7 +669,6 @@ export default function DashboardLayout({
               </button>
             )}
 
-            {/* User information */}
             {showUserInfo && (
               <div className="
                 hidden
@@ -757,7 +719,6 @@ export default function DashboardLayout({
               </div>
             )}
 
-            {/* Mobile profile initials */}
             {showUserInfo && (
               <div
                 className="
@@ -782,7 +743,6 @@ export default function DashboardLayout({
           </div>
         </header>
 
-        {/* Mobile sidebar overlay */}
         {sidebarOpen && (
           <button
             type="button"
@@ -801,7 +761,6 @@ export default function DashboardLayout({
           </button>
         )}
 
-        {/* Main dashboard content */}
         <main
           ref={mainRef}
           id="dashboard-content"

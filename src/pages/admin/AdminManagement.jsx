@@ -177,7 +177,7 @@ function CreateAdminPanel({ onClose, onSuccess }) {
   const submit = async formData => {
     setLoading(true);
     try {
-      // Keep the existing endpoint and role. Do not send the confirmation-only field.
+
       const { confirmPassword, ...adminData } = formData;
       await api.post('/admin/create-admin', { ...adminData, role: 'admin' });
 
@@ -399,7 +399,7 @@ export default function AdminManagement() {
     setRefreshing(true);
 
     try {
-      // Existing endpoint and query parameters are intentionally preserved.
+
       const response = await api.get('/admin/users?role=admin&limit=100');
       setAdmins(Array.isArray(response.data?.users) ? response.data.users : []);
     } catch (error) {
@@ -454,7 +454,7 @@ export default function AdminManagement() {
 
     setDeleting(true);
     try {
-      // Existing delete endpoint is intentionally preserved.
+
       await api.delete(`/admin/users/${deleteTarget._id}`);
       toast.success(`${getFullName(deleteTarget)} has been removed`);
       setDeleteTarget(null);
@@ -519,7 +519,7 @@ export default function AdminManagement() {
       )}
 
       <div className="space-y-5">
-        {/* Page heading and actions */}
+
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-1 flex items-center gap-2">
@@ -550,14 +550,12 @@ export default function AdminManagement() {
           </div>
         </section>
 
-        {/* Summary */}
         <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatCard label="Total administrators" value={admins.length} icon={FiUsers} tone="purple" />
           <StatCard label="Active accounts" value={activeAdmins.length} icon={FiCheckCircle} tone="green" />
           <StatCard label="Inactive accounts" value={inactiveAdmins.length} icon={FiSlash} tone="gray" />
         </section>
 
-        {/* Directory */}
         <section className="ems-card">
           <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
@@ -678,7 +676,6 @@ export default function AdminManagement() {
                 )}
               </div>
 
-              {/* Pagination */}
               {filteredAdmins.length > 0 && (
                 <div className="mt-4 flex flex-col justify-between gap-3 border-t border-ems-border pt-4 sm:flex-row sm:items-center">
                   <div className="flex items-center gap-2">

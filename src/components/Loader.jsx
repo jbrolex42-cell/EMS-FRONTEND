@@ -210,9 +210,6 @@ export default function Loader({
   );
 }
 
-/**
- * Full-page branded loading screen.
- */
 export function FullPageLoader({
   text = 'Loading...',
   subtitle = '',
@@ -240,7 +237,7 @@ export function FullPageLoader({
       aria-live="polite"
       aria-label={text || 'Loading application'}
     >
-      {/* Decorative background */}
+
       <div
         aria-hidden="true"
         className="

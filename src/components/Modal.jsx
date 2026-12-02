@@ -23,8 +23,6 @@ export default function Modal({
   title,
   children,
   size = 'md',
-
-  // Additional options
   description = '',
   footer = null,
   header = null,
@@ -62,7 +60,6 @@ export default function Modal({
 
   const sizeClass = SIZE_CONFIG[size] || SIZE_CONFIG.md;
 
-  // Keep latest callback without re-registering event listeners.
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
@@ -71,7 +68,6 @@ export default function Modal({
     onCloseRef.current?.();
   }, []);
 
-  // Focus management and background scroll locking.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -136,7 +132,6 @@ export default function Modal({
     onAfterOpen,
   ]);
 
-  // Escape key and keyboard focus trapping.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -199,7 +194,6 @@ export default function Modal({
     };
   }, [isOpen, closeOnEscape, handleClose]);
 
-  // Detect opening and closing transitions.
   useEffect(() => {
     if (wasOpenRef.current && !isOpen) {
       onAfterClose?.();
@@ -232,7 +226,7 @@ export default function Modal({
       `}
       onMouseDown={handleBackdropClick}
     >
-      {/* Backdrop */}
+
       <div
         aria-hidden="true"
         className={`
@@ -247,7 +241,6 @@ export default function Modal({
         }
       />
 
-      {/* Modal panel */}
       <div
         ref={modalRef}
         role="dialog"
@@ -272,7 +265,7 @@ export default function Modal({
         `}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        {/* Header */}
+
         {(header || title || showCloseButton) && (
           <div className={`
             flex shrink-0 items-center
@@ -334,7 +327,6 @@ export default function Modal({
           </div>
         )}
 
-        {/* Body */}
         <div
           className={`
             min-h-0 p-4 sm:p-6
@@ -346,7 +338,6 @@ export default function Modal({
           {children}
         </div>
 
-        {/* Footer */}
         {footer && (
           <div className={`
             flex shrink-0 flex-col-reverse
@@ -362,6 +353,5 @@ export default function Modal({
     </div>
   );
 
-  // Render outside parent stacking contexts.
   return createPortal(modalContent, document.body);
 }

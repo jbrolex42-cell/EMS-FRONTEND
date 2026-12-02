@@ -14,10 +14,8 @@ const SOCKET_CONFIG = {
 
 let socket = null;
 
-// Track registered listeners for easy cleanup.
 const listeners = new Map();
 
-// Track joined rooms.
 const joinedRooms = new Map();
 
 export const initSocket = () => {
@@ -31,32 +29,26 @@ export const initSocket = () => {
 
   socket = io(SOCKET_URL, SOCKET_CONFIG);
 
-  // Connection established.
   socket.on('connect', () => {
     console.info('🔌 Socket connected:', socket.id);
   });
 
-  // Connection disconnected.
   socket.on('disconnect', (reason) => {
     console.warn('🔌 Socket disconnected:', reason);
   });
 
-  // Connection errors.
   socket.on('connect_error', (error) => {
     console.error('🔴 Socket connection error:', error.message);
   });
 
-  // Reconnection attempt.
   socket.io.on('reconnect_attempt', (attempt) => {
     console.info(`🔄 Socket reconnection attempt: ${attempt}`);
   });
 
-  // Successfully reconnected.
   socket.io.on('reconnect', (attempt) => {
     console.info(`🟢 Socket reconnected after ${attempt} attempt(s)`);
   });
 
-  // Reconnection failure.
   socket.io.on('reconnect_failed', () => {
     console.error('🔴 Socket reconnection failed.');
   });
@@ -202,7 +194,6 @@ export const subscribe = (event, callback) => {
 
   listeners.get(event).add(callback);
 
-  // Return cleanup function.
   return () => {
     unsubscribe(event, callback);
   };

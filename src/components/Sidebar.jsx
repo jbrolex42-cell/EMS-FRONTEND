@@ -39,10 +39,6 @@ import {
 import { FaHospital } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 
-// ============================================================
-// ROLE CONFIGURATION
-// ============================================================
-
 const ROLE_LABELS = {
   patient: 'Patient',
   emt: 'Emergency Medical Technician',
@@ -50,10 +46,6 @@ const ROLE_LABELS = {
   superadmin: 'Super Administrator',
   hospital: 'Hospital',
 };
-
-// ============================================================
-// NAVIGATION CONFIGURATION
-// ============================================================
 
 const PATIENT_LINKS = [
   {
@@ -193,10 +185,6 @@ const ROLE_LINKS = {
   hospital: HOSPITAL_LINKS,
 };
 
-// ============================================================
-// HELPERS
-// ============================================================
-
 function getInitials(user) {
   const first = user?.firstName?.trim()?.[0] || '';
   const last = user?.lastName?.trim()?.[0] || '';
@@ -251,10 +239,6 @@ function getMembershipState(membership) {
     expiry,
   };
 }
-
-// ============================================================
-// BRAND
-// ============================================================
 
 function SidebarBrand({ onClose, collapsed = false }) {
   return (
@@ -322,10 +306,6 @@ function SidebarBrand({ onClose, collapsed = false }) {
     </div>
   );
 }
-
-// ============================================================
-// NAVIGATION ITEM
-// ============================================================
 
 function SidebarNavItem({
   item,
@@ -423,10 +403,6 @@ function SidebarNavItem({
   );
 }
 
-// ============================================================
-// MEMBERSHIP STATUS
-// ============================================================
-
 function MembershipCard({ membership, collapsed }) {
   const state = getMembershipState(membership);
 
@@ -489,10 +465,6 @@ function MembershipCard({ membership, collapsed }) {
     </div>
   );
 }
-
-// ============================================================
-// USER PROFILE FOOTER
-// ============================================================
 
 function UserFooter({
   user,
@@ -570,10 +542,6 @@ function UserFooter({
   );
 }
 
-// ============================================================
-// SIDEBAR CONTENT
-// ============================================================
-
 function SidebarContent({
   onClose,
   collapsed = false,
@@ -625,7 +593,6 @@ function SidebarContent({
         collapsed={collapsed}
       />
 
-      {/* Emergency shortcut */}
       {role === 'patient' && (
         <div className="shrink-0 px-3 pt-4">
           <NavLink
@@ -667,7 +634,6 @@ function SidebarContent({
         </div>
       )}
 
-      {/* Navigation */}
       <nav
         aria-label="Sidebar navigation"
         className="
@@ -698,7 +664,6 @@ function SidebarContent({
         ))}
       </nav>
 
-      {/* Membership */}
       {role === 'patient' && membership && (
         <MembershipCard
           membership={user?.membership}
@@ -706,7 +671,6 @@ function SidebarContent({
         />
       )}
 
-      {/* User footer */}
       <UserFooter
         user={user}
         role={role}
@@ -715,7 +679,6 @@ function SidebarContent({
         loggingOut={loggingOut}
       />
 
-      {/* Desktop collapse toggle */}
       {onToggleCollapse && (
         <div className="
           hidden shrink-0 border-t
@@ -754,10 +717,6 @@ function SidebarContent({
   );
 }
 
-// ============================================================
-// MAIN SIDEBAR
-// ============================================================
-
 export default function Sidebar({
   mobileOpen = false,
   onClose,
@@ -783,12 +742,10 @@ export default function Sidebar({
     onCollapsedChange?.(nextValue);
   };
 
-  // Close mobile drawer when the route changes.
   useEffect(() => {
     onClose?.();
   }, [location.pathname, onClose]);
 
-  // Escape key closes the mobile drawer.
   useEffect(() => {
     if (!mobileOpen) return undefined;
 
@@ -805,7 +762,6 @@ export default function Sidebar({
     };
   }, [mobileOpen, onClose]);
 
-  // Prevent background scrolling while drawer is open.
   useEffect(() => {
     if (!mobileOpen) return undefined;
 
@@ -818,7 +774,6 @@ export default function Sidebar({
     };
   }, [mobileOpen]);
 
-  // Close drawer when clicking outside it.
   useEffect(() => {
     if (!mobileOpen) return undefined;
 
@@ -840,7 +795,7 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Desktop sidebar */}
+
       <aside
         className="
           hidden min-h-screen
@@ -863,7 +818,6 @@ export default function Sidebar({
         />
       </aside>
 
-      {/* Mobile backdrop */}
       <div
         className={`
           fixed inset-0 z-40
@@ -880,7 +834,6 @@ export default function Sidebar({
         aria-hidden="true"
       />
 
-      {/* Mobile drawer */}
       <aside
         ref={drawerRef}
         className={`

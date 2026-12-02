@@ -30,10 +30,6 @@ import {
   FiZap,
 } from 'react-icons/fi';
 
-// ============================================================
-// CONSTANTS
-// ============================================================
-
 const ROLES = [
   {
     value: 'patient',
@@ -79,10 +75,6 @@ const PASSWORD_RULES = [
   },
 ];
 
-// ============================================================
-// HELPERS
-// ============================================================
-
 const normalizeKenyanPhone = (value = '') => {
   const phone = String(value).replace(/[\s()-]/g, '');
 
@@ -110,10 +102,6 @@ const getErrorMessage = (error, fallback) =>
   error?.response?.data?.message ||
   error?.message ||
   fallback;
-
-// ============================================================
-// COMPONENT
-// ============================================================
 
 export default function Register() {
   const [showPass, setShowPass] = useState(false);
@@ -156,17 +144,9 @@ export default function Register() {
     },
   });
 
-  // ==========================================================
-  // WATCHED VALUES
-  // ==========================================================
-
   const password = watch('password') || '';
   const confirmPassword = watch('confirmPassword') || '';
   const selectedCounty = watch('address.county') || '';
-
-  // ==========================================================
-  // PASSWORD STRENGTH
-  // ==========================================================
 
   const passwordStrength = useMemo(() => {
     const passed = PASSWORD_RULES.filter((rule) =>
@@ -186,10 +166,6 @@ export default function Register() {
               : 'Strong',
     };
   }, [password]);
-
-  // ==========================================================
-  // COUNTY SEARCH
-  // ==========================================================
 
   const filteredCounties = useMemo(() => {
     const search = countySearch.trim().toLowerCase();
@@ -222,10 +198,6 @@ export default function Register() {
     }
   };
 
-  // ==========================================================
-  // REGISTRATION SUBMISSION
-  // ==========================================================
-
   const onSubmit = async (data) => {
     if (loading) return;
 
@@ -247,7 +219,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      // Preserve the existing registration payload.
+
       const normalizedData = {
         ...data,
         firstName: data.firstName.trim(),
@@ -261,7 +233,6 @@ export default function Register() {
         role: selectedRole,
       };
 
-      // Do not send the confirmation field to the backend.
       delete normalizedData.confirmPassword;
 
       await registerUser(normalizedData);
@@ -304,10 +275,6 @@ export default function Register() {
     }
   };
 
-  // ==========================================================
-  // RESEND VERIFICATION COOLDOWN
-  // ==========================================================
-
   useEffect(() => {
     if (resendCooldown <= 0) return;
 
@@ -320,10 +287,6 @@ export default function Register() {
     return () => clearTimeout(timer);
   }, [resendCooldown]);
 
-  // ==========================================================
-  // RESEND VERIFICATION EMAIL
-  // ==========================================================
-
   const handleResend = async () => {
     if (resending || resendCooldown > 0 || !registeredEmail) {
       return;
@@ -332,7 +295,7 @@ export default function Register() {
     setResending(true);
 
     try {
-      // Existing API endpoint and payload preserved.
+
       await axios.post(
         `${import.meta.env.VITE_API_URL}/auth/resend-verification`,
         {
@@ -355,10 +318,6 @@ export default function Register() {
     }
   };
 
-  // ==========================================================
-  // INPUT STYLES
-  // ==========================================================
-
   const inputClass = (error, extra = '') => `
     w-full rounded-xl border bg-white
     py-3 text-sm text-slate-900
@@ -371,10 +330,6 @@ export default function Register() {
     }
     ${extra}
   `;
-
-  // ==========================================================
-  // SHARED BRAND
-  // ==========================================================
 
   const Brand = ({ mobile = false }) => (
     <Link
@@ -408,10 +363,6 @@ export default function Register() {
       </div>
     </Link>
   );
-
-  // ==========================================================
-  // REGISTRATION SUCCESS SCREEN
-  // ==========================================================
 
   if (registered) {
     return (
@@ -573,16 +524,11 @@ export default function Register() {
     );
   }
 
-  // ==========================================================
-  // REGISTRATION FORM
-  // ==========================================================
-
   return (
     <div className="
       flex min-h-screen w-full
       overflow-hidden bg-white text-slate-800
     ">
-      {/* LEFT BRANDING PANEL */}
 
       <aside className="
         relative hidden w-[42%] flex-col
@@ -721,8 +667,6 @@ export default function Register() {
         </div>
       </aside>
 
-      {/* RIGHT REGISTRATION PANEL */}
-
       <main className="
         flex flex-1 items-start justify-center
         overflow-y-auto bg-white
@@ -764,7 +708,6 @@ export default function Register() {
               disabled={loading}
               className="space-y-5 disabled:opacity-80"
             >
-              {/* FIRST AND LAST NAME */}
 
               <div className="
                 grid grid-cols-1 gap-4 sm:grid-cols-2
@@ -832,8 +775,6 @@ export default function Register() {
                 ))}
               </div>
 
-              {/* EMAIL */}
-
               <div>
                 <label
                   htmlFor="email"
@@ -884,8 +825,6 @@ export default function Register() {
                 )}
               </div>
 
-              {/* PHONE */}
-
               <div>
                 <label
                   htmlFor="phone"
@@ -932,8 +871,6 @@ export default function Register() {
                   Kenyan mobile numbers are supported.
                 </p>
               </div>
-
-              {/* COUNTY */}
 
               <div className="relative">
                 <label
@@ -1050,8 +987,6 @@ export default function Register() {
                 )}
               </div>
 
-              {/* ACCOUNT ROLE */}
-
               <div>
                 <label className="
                   mb-3 block text-sm font-bold text-slate-800
@@ -1155,8 +1090,6 @@ export default function Register() {
                   </div>
                 )}
               </div>
-
-              {/* PASSWORD */}
 
               <div>
                 <label
@@ -1305,8 +1238,6 @@ export default function Register() {
                 )}
               </div>
 
-              {/* CONFIRM PASSWORD */}
-
               <div>
                 <label
                   htmlFor="confirmPassword"
@@ -1398,8 +1329,6 @@ export default function Register() {
               </div>
             </fieldset>
 
-            {/* PRIVACY NOTICE */}
-
             <div className="
               flex items-start gap-3 rounded-xl
               border border-slate-200 bg-slate-50 p-4
@@ -1429,8 +1358,6 @@ export default function Register() {
                 .
               </p>
             </div>
-
-            {/* SUBMIT */}
 
             <button
               type="submit"
@@ -1465,8 +1392,6 @@ export default function Register() {
             </button>
           </form>
 
-          {/* LOGIN LINK */}
-
           <div className="
             mt-8 border-t border-slate-100
             pt-7 text-center
@@ -1485,8 +1410,6 @@ export default function Register() {
               </Link>
             </p>
           </div>
-
-          {/* FOOTER */}
 
           <p className="
             mt-8 text-center text-xs

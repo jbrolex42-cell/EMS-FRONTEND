@@ -272,7 +272,6 @@ export default function Footer() {
     <footer className="relative mt-24 w-full overflow-hidden border-t border-slate-200 bg-white text-slate-800">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
 
-        {/* Emergency contact banner */}
         <div className="mb-12 flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
@@ -305,10 +304,8 @@ export default function Footer() {
           </a>
         </div>
 
-        {/* Main footer columns */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
 
-          {/* Brand */}
           <div className="space-y-5">
             <Link
               to="/"
@@ -346,19 +343,16 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Services */}
           <div className="space-y-5">
             <FooterHeading>Services</FooterHeading>
             <FooterLinkList links={SERVICES} />
           </div>
 
-          {/* Membership */}
           <div className="space-y-5">
             <FooterHeading>Membership</FooterHeading>
             <FooterLinkList links={MEMBERSHIPS} />
           </div>
 
-          {/* Contact */}
           <div className="space-y-5">
             <FooterHeading>Contact</FooterHeading>
 
@@ -390,7 +384,6 @@ export default function Footer() {
               </ContactItem>
             </div>
 
-            {/* USSD */}
             <div className="rounded-xl border border-red-200 bg-red-50 p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-red-600">
                 USSD Access
@@ -412,12 +405,10 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Donation */}
         <div className="mt-14">
           <DonationSection />
         </div>
 
-        {/* Legal links and copyright */}
         <div className="mt-12 flex flex-col items-center justify-between gap-5 border-t border-slate-200 pt-8 md:flex-row">
           <div className="space-y-1 text-center md:text-left">
             <p className="text-sm text-slate-500">
@@ -450,7 +441,6 @@ export default function Footer() {
           </nav>
         </div>
 
-        {/* Back to top */}
         <div className="mt-8 flex justify-center">
           <button
             type="button"

@@ -257,7 +257,6 @@ export default function AmbulanceCard({
 
   const cardContent = (
     <>
-      {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 mb-1.5">
@@ -304,7 +303,6 @@ export default function AmbulanceCard({
         </div>
       </div>
 
-      {/* Ambulance details */}
       <div className="space-y-2.5 text-sm">
         {showLocation && (
           <div className="flex items-center gap-2 text-ems-muted">
@@ -350,7 +348,6 @@ export default function AmbulanceCard({
         )}
       </div>
 
-      {/* Equipment */}
       {showEquipment && (
         <div className="mt-4 pt-3 border-t border-ems-border">
           <div className="flex items-center justify-between mb-2">
@@ -436,7 +433,6 @@ export default function AmbulanceCard({
         </div>
       )}
 
-      {/* Footer */}
       <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-ems-border">
         <div className="flex items-center gap-1.5 text-xs text-ems-muted">
           {hasCoordinates ? (
