@@ -7,6 +7,7 @@ import { timeAgo } from '../utils/formatTime';
 import {
   FiArrowRight,
   FiCheckCircle,
+  FiAlertTriangle,
   FiActivity,
   FiShield,
   FiMapPin,
