@@ -28,19 +28,20 @@ import { FaBuilding } from 'react-icons/fa';
 // ======================================================
 
 const LEVEL_LABEL = {
-  level_2: 'Dispensary',
-  level_3: 'Health Centre',
-  level_4: 'Sub-County',
-  level_5: 'County',
-  level_6: 'National Referral',
+  level_2: 'Level 2',
+  level_3: 'Level 3',
+  level_4: 'Level 4',
+  level_5: 'Level 5',
+  level_6: 'Level 6',
 };
 
 const HOSPITAL_TYPE_LABELS = {
-  public: 'Public Hospital',
-  private: 'Private Hospital',
-  faith_based: 'Faith-Based / Mission Hospital',
-  mission: 'Faith-Based / Mission Hospital',
-  NGO: 'NGO Hospital',
+  public: 'Public',
+  private: 'Private',
+  faith_based: 'Faith-Based / Mission',
+  mission: 'Faith-Based / Mission',
+  NGO: 'NGO',
+  unknown: 'Ownership not specified',
 };
 
 const HOSPITAL_CAPABILITY_LABELS = {
@@ -51,6 +52,8 @@ const HOSPITAL_CAPABILITY_LABELS = {
   bloodBank: 'Blood Bank',
   dialysis: 'Dialysis',
 };
+
+const PAGE_SIZE = 100;
 
 // ======================================================
 // HELPERS
@@ -74,20 +77,31 @@ const formatCapability = (capability) =>
 const getHospitalLevel = (level) =>
   LEVEL_LABEL[level] || level || 'Level not specified';
 
-const getHospitalType = (type) =>
-  HOSPITAL_TYPE_LABELS[type] || type || 'Type not specified';
+const getHospitalType = (type) => {
+  if (!type) return 'Ownership not specified';
+
+  return (
+    HOSPITAL_TYPE_LABELS[type] ||
+    String(type)
+      .replace(/[_-]/g, ' ')
+      .replace(/\b\w/g, (letter) => letter.toUpperCase())
+  );
+};
 
 const getDirectionsUrl = (hospital) => {
   const destination = [
     hospital.name,
     hospital.address,
+    hospital.subCounty,
     hospital.county,
     'Kenya',
   ]
     .filter(Boolean)
     .join(', ');
 
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    destination
+  )}`;
 };
 
 const getPhoneUrl = (phone) => {
@@ -95,6 +109,11 @@ const getPhoneUrl = (phone) => {
 
   return cleaned ? `tel:${cleaned}` : null;
 };
+
+const getHospitalCapabilities = (hospital) =>
+  Object.entries(hospital.capabilities || {})
+    .filter(([, enabled]) => enabled === true)
+    .map(([name]) => name);
 
 // ======================================================
 // FILTER SELECT
@@ -151,12 +170,7 @@ function FilterSelect({
 // ======================================================
 
 function HospitalCard({ hospital }) {
-  const capabilities = Object.entries(
-    hospital.capabilities || {}
-  )
-    .filter(([, enabled]) => enabled === true)
-    .map(([name]) => name);
-
+  const capabilities = getHospitalCapabilities(hospital);
   const phoneUrl = getPhoneUrl(hospital.phone);
 
   return (
@@ -196,7 +210,7 @@ function HospitalCard({ hospital }) {
               group-hover:text-emergency-red
             "
           >
-            {hospital.name || 'Unnamed Hospital'}
+            {hospital.name || 'Unnamed Facility'}
           </h3>
 
           <p className="mt-1 text-xs text-ems-muted">
@@ -221,16 +235,14 @@ function HospitalCard({ hospital }) {
 
       <div className="mb-5 space-y-3">
         <div className="flex flex-wrap gap-2">
-          {hospital.type && (
-            <span
-              className="
-                rounded-full bg-ems-dark
-                px-3 py-1 text-xs text-ems-muted
-              "
-            >
-              {getHospitalType(hospital.type)}
-            </span>
-          )}
+          <span
+            className="
+              rounded-full bg-ems-dark
+              px-3 py-1 text-xs text-ems-muted
+            "
+          >
+            {getHospitalType(hospital.type)}
+          </span>
 
           <span
             className="
@@ -250,8 +262,13 @@ function HospitalCard({ hospital }) {
           />
 
           <span className="leading-relaxed">
-            {hospital.address || 'Address not available'}
-            {hospital.county ? `, ${hospital.county}` : ''}
+            {[
+              hospital.address,
+              hospital.subCounty,
+              hospital.county,
+            ]
+              .filter(Boolean)
+              .join(', ') || 'Address not available'}
           </span>
         </div>
 
@@ -263,13 +280,17 @@ function HospitalCard({ hospital }) {
               className="shrink-0 text-emergency-red"
             />
 
-            <a
-              href={phoneUrl}
-              className="transition-colors hover:text-white"
-              aria-label={`Call ${hospital.name}`}
-            >
-              {hospital.phone}
-            </a>
+            {phoneUrl ? (
+              <a
+                href={phoneUrl}
+                className="transition-colors hover:text-white"
+                aria-label={`Call ${hospital.name}`}
+              >
+                {hospital.phone}
+              </a>
+            ) : (
+              <span>{hospital.phone}</span>
+            )}
           </div>
         )}
       </div>
@@ -423,7 +444,7 @@ function EmptyState({ onClear, filtered }) {
       </div>
 
       <h3 className="mb-2 text-lg font-bold text-ems-white">
-        {filtered ? 'No matching hospitals' : 'No hospitals available'}
+        {filtered ? 'No matching facilities' : 'No facilities available'}
       </h3>
 
       <p
@@ -433,8 +454,8 @@ function EmptyState({ onClear, filtered }) {
         "
       >
         {filtered
-          ? 'Try changing your search terms or filters to find a hospital.'
-          : 'There are currently no hospital records to display.'}
+          ? 'Try changing your search terms or filters to find a facility.'
+          : 'There are currently no facility records to display.'}
       </p>
 
       {filtered && (
@@ -475,7 +496,7 @@ export default function Hospitals() {
   const [showFilters, setShowFilters] = useState(false);
 
   // ====================================================
-  // FETCH HOSPITALS FROM DATABASE
+  // FETCH FACILITIES
   // ====================================================
 
   useEffect(() => {
@@ -491,11 +512,11 @@ export default function Hospitals() {
         let page = 1;
         let totalPages = 1;
 
-        do {
+        while (page <= totalPages) {
           const response = await api.get('/hospitals', {
             params: {
               page,
-              limit: 100,
+              limit: PAGE_SIZE,
             },
           });
 
@@ -505,7 +526,7 @@ export default function Hospitals() {
             !data?.success ||
             !Array.isArray(data.hospitals)
           ) {
-            throw new Error('Invalid hospital API response');
+            throw new Error('Invalid hospital API response.');
           }
 
           allHospitals.push(...data.hospitals);
@@ -515,8 +536,10 @@ export default function Hospitals() {
             Number(data.pages) || 1
           );
 
+          if (cancelled) return;
+
           page += 1;
-        } while (page <= totalPages);
+        }
 
         if (!cancelled) {
           setHospitals(allHospitals);
@@ -529,9 +552,11 @@ export default function Hospitals() {
 
         if (!cancelled) {
           setHospitals([]);
+
           setLoadError(
             error.response?.data?.message ||
-            'Unable to load hospitals. Please check your connection and try again.'
+              error.message ||
+              'Unable to load facilities. Please check your connection and try again.'
           );
         }
       } finally {
@@ -570,9 +595,7 @@ export default function Hospitals() {
     return [
       ...new Set(
         hospitals.flatMap((hospital) =>
-          Object.entries(hospital.capabilities || {})
-            .filter(([, enabled]) => enabled === true)
-            .map(([name]) => name)
+          getHospitalCapabilities(hospital)
         )
       ),
     ].sort();
@@ -588,26 +611,29 @@ export default function Hospitals() {
       .filter(Boolean);
 
     const results = hospitals.filter((hospital) => {
-      const enabledCapabilities = Object.entries(
-        hospital.capabilities || {}
-      )
-        .filter(([, enabled]) => enabled === true)
-        .flatMap(([key]) => [
+      const enabledCapabilities = getHospitalCapabilities(hospital)
+        .flatMap((key) => [
           key,
           HOSPITAL_CAPABILITY_LABELS[key],
         ]);
 
-      const searchableText = normalize([
-        hospital.name,
-        hospital.address,
-        hospital.county,
-        hospital.type,
-        getHospitalType(hospital.type),
-        hospital.level,
-        getHospitalLevel(hospital.level),
-        hospital.phone,
-        ...enabledCapabilities,
-      ].filter(Boolean).join(' '));
+      const searchableText = normalize(
+        [
+          hospital.name,
+          hospital.address,
+          hospital.subCounty,
+          hospital.county,
+          hospital.type,
+          getHospitalType(hospital.type),
+          hospital.level,
+          getHospitalLevel(hospital.level),
+          hospital.phone,
+          hospital.registryRegistrationNumber,
+          ...enabledCapabilities,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      );
 
       const matchesSearch = terms.every((term) =>
         searchableText.includes(term)
@@ -745,7 +771,7 @@ export default function Hospitals() {
                   text-ems-muted sm:text-base
                 "
               >
-                Explore our integrated hospital network across Kenya.
+                Explore our integrated healthcare network across Kenya.
                 Find facilities, check available capabilities, and
                 contact hospitals directly.
               </p>
@@ -770,7 +796,7 @@ export default function Hospitals() {
                       tabular-nums text-ems-white
                     "
                   >
-                    {hospitals.length}
+                    {hospitals.length.toLocaleString()}
                   </span>
                 </div>
 
@@ -797,12 +823,12 @@ export default function Hospitals() {
                       tabular-nums text-ems-white
                     "
                   >
-                    {
-                      hospitals.filter(
+                    {hospitals
+                      .filter(
                         (hospital) =>
                           hospital.shaEmpanelled === true
-                      ).length
-                    }
+                      )
+                      .length.toLocaleString()}
                   </span>
                 </div>
 
@@ -818,6 +844,7 @@ export default function Hospitals() {
 
         {loadError && (
           <div
+            role="alert"
             className="
               mb-6 flex flex-col gap-3
               rounded-xl border border-red-500/30
@@ -870,8 +897,8 @@ export default function Hospitals() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search hospital, address, county or service..."
-                aria-label="Search hospitals"
+                placeholder="Search facility, address, county or service..."
+                aria-label="Search facilities"
                 className="ems-input w-full pl-11 pr-11"
               />
 
@@ -959,12 +986,12 @@ export default function Hospitals() {
               />
 
               <FilterSelect
-                label="Hospital type"
+                label="Facility ownership"
                 value={type}
                 onChange={setType}
                 icon={FaBuilding}
                 options={[
-                  { value: '', label: 'All Types' },
+                  { value: '', label: 'All Ownership Types' },
                   ...hospitalTypes.map((name) => ({
                     value: name,
                     label: getHospitalType(name),
@@ -992,9 +1019,9 @@ export default function Hospitals() {
                 onChange={setSort}
                 icon={FiList}
                 options={[
-                  { value: 'name', label: 'Hospital name' },
+                  { value: 'name', label: 'Facility name' },
                   { value: 'county', label: 'County' },
-                  { value: 'level', label: 'Hospital level' },
+                  { value: 'level', label: 'KEPH level' },
                 ]}
               />
 
@@ -1024,7 +1051,7 @@ export default function Hospitals() {
                   />
 
                   <span className="text-sm font-medium text-ems-light">
-                    Show SHA-empanelled hospitals only
+                    Show SHA-empanelled facilities only
                   </span>
                 </div>
               </label>
@@ -1130,16 +1157,16 @@ export default function Hospitals() {
           <div>
             <h2 className="text-sm font-bold text-ems-white">
               {loading
-                ? 'Loading hospitals...'
-                : `${filteredHospitals.length} hospital${
-                    filteredHospitals.length === 1 ? '' : 's'
+                ? 'Loading facilities...'
+                : `${filteredHospitals.length.toLocaleString()} facility${
+                    filteredHospitals.length === 1 ? '' : 'ies'
                   } found`}
             </h2>
 
             <p className="mt-1 text-xs text-ems-muted">
               {hasFilters
                 ? 'Results matching your selected filters'
-                : 'Browse all listed partner facilities'}
+                : 'Browse all listed healthcare facilities'}
             </p>
           </div>
 
@@ -1157,7 +1184,7 @@ export default function Hospitals() {
           )}
         </div>
 
-        {/* HOSPITAL RESULTS */}
+        {/* FACILITY RESULTS */}
 
         {loading ? (
           <HospitalSkeleton />
@@ -1165,7 +1192,11 @@ export default function Hospitals() {
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {filteredHospitals.map((hospital, index) => (
               <HospitalCard
-                key={hospital._id || `${hospital.name}-${index}`}
+                key={
+                  hospital._id ||
+                  hospital.registryRegistrationNumber ||
+                  `${hospital.name}-${index}`
+                }
                 hospital={hospital}
               />
             ))}
