@@ -21,6 +21,7 @@ import {
   FiImage,
   FiVideo,
   FiFileText,
+  FiFile,
   FiRefreshCw,
   FiEye,
   FiUpload,
@@ -1232,7 +1233,7 @@ export default function AdminUpdates() {
           title="News"
           value={stats.news}
           subtitle="News on current page"
-          icon={FiNewspaper}
+          icon={FiFileText}
           color="bg-blue-500/10 text-blue-400"
         />
 
