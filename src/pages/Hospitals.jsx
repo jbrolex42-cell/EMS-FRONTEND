@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import MainLayout from '../layouts/MainLayout';
 import { KENYAN_COUNTIES } from '../utils/constants';
@@ -28,6 +28,7 @@ import { FaBuilding } from 'react-icons/fa';
 // ======================================================
 
 const PAGE_SIZE = 30;
+const SEARCH_DELAY = 350;
 
 const LEVEL_LABEL = {
   level_2: 'Level 2',
@@ -55,9 +56,6 @@ const HOSPITAL_CAPABILITY_LABELS = {
   dialysis: 'Dialysis',
 };
 
-// These are fixed options. Do not download all hospitals to
-// discover available filter values.
-
 const HOSPITAL_TYPES = [
   'public',
   'private',
@@ -79,13 +77,6 @@ const HOSPITAL_CAPABILITIES = [
 // ======================================================
 // HELPERS
 // ======================================================
-
-const normalize = (value) =>
-  String(value ?? '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
 
 const formatCapability = (capability) =>
   HOSPITAL_CAPABILITY_LABELS[capability] ||
@@ -337,7 +328,7 @@ function HospitalCard({ hospital }) {
 function HospitalSkeleton() {
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-      {Array.from({ length: PAGE_SIZE > 6 ? 6 : PAGE_SIZE }).map((_, index) => (
+      {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
           className="animate-pulse rounded-2xl border border-ems-border bg-ems-card p-6"
@@ -419,15 +410,17 @@ export default function Hospitals() {
 
   const [reloadKey, setReloadKey] = useState(0);
 
+  const requestController = useRef(null);
+
   // ====================================================
-  // DEBOUNCE SEARCH
-  // Wait 350ms after typing before searching the server.
+  // DEBOUNCED SEARCH
   // ====================================================
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
-    }, 350);
+      setCurrentPage(1);
+    }, SEARCH_DELAY);
 
     return () => clearTimeout(timer);
   }, [search]);
@@ -436,23 +429,41 @@ export default function Hospitals() {
   // RESET PAGE WHEN FILTERS CHANGE
   // ====================================================
 
-  useEffect(() => {
+  const handleCountyChange = (value) => {
+    setCounty(value);
     setCurrentPage(1);
-  }, [
-    debouncedSearch,
-    county,
-    type,
-    shaOnly,
-    capability,
-    sort,
-  ]);
+  };
+
+  const handleTypeChange = (value) => {
+    setType(value);
+    setCurrentPage(1);
+  };
+
+  const handleCapabilityChange = (value) => {
+    setCapability(value);
+    setCurrentPage(1);
+  };
+
+  const handleShaChange = (value) => {
+    setShaOnly(value);
+    setCurrentPage(1);
+  };
+
+  const handleSortChange = (value) => {
+    setSort(value);
+    setCurrentPage(1);
+  };
 
   // ====================================================
-  // FETCH ONLY ONE PAGE FROM THE SERVER
+  // FETCH ONE PAGE ONLY
   // ====================================================
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+
+    // Cancel any previous request.
+    requestController.current?.abort();
+    requestController.current = controller;
 
     const fetchHospitals = async () => {
       setLoading(true);
@@ -474,6 +485,8 @@ export default function Hospitals() {
 
             sortBy: sort,
           },
+
+          signal: controller.signal,
         });
 
         const data = response.data;
@@ -485,7 +498,7 @@ export default function Hospitals() {
           throw new Error('Invalid hospital API response.');
         }
 
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
 
         setHospitals(data.hospitals);
 
@@ -496,8 +509,15 @@ export default function Hospitals() {
         setTotalPages(
           Math.max(1, Number(data.pages) || 1)
         );
+
       } catch (error) {
-        if (cancelled) return;
+        if (
+          controller.signal.aborted ||
+          error.code === 'ERR_CANCELED' ||
+          error.name === 'CanceledError'
+        ) {
+          return;
+        }
 
         console.error(
           'Failed to load hospitals:',
@@ -513,8 +533,9 @@ export default function Hospitals() {
           error.message ||
           'Unable to load facilities. Please try again.'
         );
+
       } finally {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -523,8 +544,13 @@ export default function Hospitals() {
     fetchHospitals();
 
     return () => {
-      cancelled = true;
+      controller.abort();
+
+      if (requestController.current === controller) {
+        requestController.current = null;
+      }
     };
+
   }, [
     currentPage,
     debouncedSearch,
@@ -552,6 +578,7 @@ export default function Hospitals() {
 
   const clearFilters = () => {
     setSearch('');
+    setDebouncedSearch('');
     setCounty('');
     setType('');
     setShaOnly(false);
@@ -566,7 +593,11 @@ export default function Hospitals() {
 
   const previousPage = () => {
     setCurrentPage((previous) => Math.max(1, previous - 1));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   };
 
   const nextPage = () => {
@@ -574,7 +605,10 @@ export default function Hospitals() {
       Math.min(totalPages, previous + 1)
     );
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   };
 
   // ====================================================
@@ -745,7 +779,7 @@ export default function Hospitals() {
               <FilterSelect
                 label="County"
                 value={county}
-                onChange={setCounty}
+                onChange={handleCountyChange}
                 icon={FiMapPin}
                 options={[
                   { value: '', label: 'All Counties' },
@@ -759,7 +793,7 @@ export default function Hospitals() {
               <FilterSelect
                 label="Facility ownership"
                 value={type}
-                onChange={setType}
+                onChange={handleTypeChange}
                 icon={FaBuilding}
                 options={[
                   { value: '', label: 'All Ownership Types' },
@@ -773,7 +807,7 @@ export default function Hospitals() {
               <FilterSelect
                 label="Capabilities"
                 value={capability}
-                onChange={setCapability}
+                onChange={handleCapabilityChange}
                 icon={FiActivity}
                 options={[
                   { value: '', label: 'All Capabilities' },
@@ -787,7 +821,7 @@ export default function Hospitals() {
               <FilterSelect
                 label="Sort by"
                 value={sort}
-                onChange={setSort}
+                onChange={handleSortChange}
                 icon={FiList}
                 options={[
                   { value: 'name', label: 'Facility name' },
@@ -801,7 +835,7 @@ export default function Hospitals() {
                   type="checkbox"
                   checked={shaOnly}
                   onChange={(event) =>
-                    setShaOnly(event.target.checked)
+                    handleShaChange(event.target.checked)
                   }
                   className="h-4 w-4 accent-green-500"
                 />
