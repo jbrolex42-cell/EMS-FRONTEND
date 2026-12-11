@@ -19,17 +19,14 @@ const KMPDCCompliance = lazy(() => import('../pages/KMPDCCompliance'));
 const SHAIntegration = lazy(() => import('../pages/SHAIntegration'));
 const NotFound = lazy(() => import('../pages/NotFound'));
 
-// User pages
 const Dashboard = lazy(() => import('../pages/Dashboard'));
 const EmergencyRequest = lazy(() => import('../pages/EmergencyRequest'));
 const Tracking = lazy(() => import('../pages/Tracking'));
 const Settings = lazy(() => import('../pages/Settings'));
 
-// EMT pages
 const EMTDashboard = lazy(() => import('../pages/EMTDashboard'));
 const EMTDispatch = lazy(() => import('../pages/emt/EMTDispatch'));
 
-// Admin pages
 const AdminDashboard = lazy(() => import('../pages/AdminDashboard'));
 const AdminEmergencies = lazy(() => import('../pages/admin/AdminEmergencies'));
 const AdminUsers = lazy(() => import('../pages/admin/AdminUsers'));
@@ -56,8 +53,6 @@ export default function AppRoutes() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
 
-        {/* PUBLIC ROUTES */}
-
         <Route path="/" element={<Home />} />
         <Route path="/donate" element={<Donate />} />
         <Route path="/login" element={<Login />} />
@@ -72,8 +67,6 @@ export default function AppRoutes() {
         <Route path="/terms-of-service" element={<TermsOfService />} />
         <Route path="/kmpdc-compliance" element={<KMPDCCompliance />} />
         <Route path="/sha-integration" element={<SHAIntegration />} />
-
-        {/* PROTECTED USER ROUTES */}
 
         <Route
           path="/dashboard"
@@ -120,8 +113,6 @@ export default function AppRoutes() {
           }
         />
 
-        {/* EMT ROUTES */}
-
         <Route
           path="/emt"
           element={
@@ -139,8 +130,6 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
-        {/* ADMIN ROUTES */}
 
         <Route
           path="/admin"
@@ -213,8 +202,6 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
-        {/* 404 ROUTE */}
 
         <Route path="*" element={<NotFound />} />
 

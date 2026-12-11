@@ -36,10 +36,6 @@ import {
   FiShield,
 } from 'react-icons/fi';
 
-/* =========================================================
-   CONSTANTS
-========================================================= */
-
 const STATUS_CONFIG = {
   available: {
     label: 'Available',
@@ -102,10 +98,6 @@ const formatLabel = (value = '') =>
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
-/* =========================================================
-   SHARED COMPONENTS
-========================================================= */
-
 function SectionHeader({ title, subtitle, action }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-5">
@@ -156,10 +148,6 @@ function EmptyState({
     </div>
   );
 }
-
-/* =========================================================
-   CASE CARD
-========================================================= */
 
 function CaseCard({ emergency }) {
   const severity = emergency.severity || 'medium';
@@ -244,10 +232,6 @@ function CaseCard({ emergency }) {
   );
 }
 
-/* =========================================================
-   HOSPITAL CARD
-========================================================= */
-
 function HospitalCard({ hospital }) {
   return (
     <div className="flex items-center justify-between gap-3 p-3 bg-ems-dark rounded-xl border border-transparent hover:border-ems-border transition-colors">
@@ -301,16 +285,8 @@ function HospitalCard({ hospital }) {
   );
 }
 
-/* =========================================================
-   MAIN EMT DASHBOARD
-========================================================= */
-
 export default function EMTDashboard() {
   const { user } = useAuth();
-
-  /* -------------------------
-     STATE
-  ------------------------- */
 
   const [assignedCases, setAssignedCases] = useState([]);
   const [stats, setStats] = useState(null);
@@ -336,17 +312,9 @@ export default function EMTDashboard() {
   const [hospitalSearch, setHospitalSearch] = useState('');
   const [hospitalCounty, setHospitalCounty] = useState('');
 
-  /* -------------------------
-     SYNC EMT STATUS
-  ------------------------- */
-
   useEffect(() => {
     setStatus(user?.status || 'available');
   }, [user?.status]);
-
-  /* -------------------------
-     FETCH DASHBOARD DATA
-  ------------------------- */
 
   const fetchData = useCallback(async (manual = false) => {
     if (manual) {
@@ -382,10 +350,6 @@ export default function EMTDashboard() {
       setRefreshing(false);
     }
   }, []);
-
-  /* -------------------------
-     DASHBOARD POLLING + SOCKET
-  ------------------------- */
 
   useEffect(() => {
     fetchData();
@@ -430,10 +394,6 @@ export default function EMTDashboard() {
       }
     };
   }, [user?._id, fetchData]);
-
-  /* -------------------------
-     FETCH HOSPITALS FROM DATABASE
-  ------------------------- */
 
   useEffect(() => {
     let cancelled = false;
@@ -502,17 +462,9 @@ export default function EMTDashboard() {
     };
   }, []);
 
-  /* -------------------------
-     DISPATCH SOCKET EVENT
-  ------------------------- */
-
   useSocket('dispatch_assigned', () => {
     fetchData();
   }, []);
-
-  /* -------------------------
-     UPDATE EMT AVAILABILITY
-  ------------------------- */
 
   const handleStatusChange = async (newStatus) => {
     if (
@@ -549,10 +501,6 @@ export default function EMTDashboard() {
       setUpdatingStatus(false);
     }
   };
-
-  /* -------------------------
-     FILTER CASES
-  ------------------------- */
 
   const filteredCases = useMemo(() => {
     const query = caseSearch.trim().toLowerCase();
@@ -592,10 +540,6 @@ export default function EMTDashboard() {
     });
   }, [assignedCases, caseSearch, caseFilter]);
 
-  /* -------------------------
-     FILTER HOSPITALS
-  ------------------------- */
-
   const nearbyHospitals = useMemo(() => {
     const search = hospitalSearch.trim().toLowerCase();
     const county = hospitalCounty.trim().toLowerCase();
@@ -633,10 +577,6 @@ export default function EMTDashboard() {
       .slice(0, 8);
   }, [hospitals, hospitalSearch, hospitalCounty]);
 
-  /* -------------------------
-     DERIVED DATA
-  ------------------------- */
-
   const currentStatus =
     STATUS_CONFIG[status] || STATUS_CONFIG.available;
 
@@ -646,10 +586,6 @@ export default function EMTDashboard() {
         emergency.status
       )
   ).length;
-
-  /* -------------------------
-     CLEAR FILTERS
-  ------------------------- */
 
   const handleClearCaseFilters = () => {
     setCaseSearch('');
@@ -661,15 +597,9 @@ export default function EMTDashboard() {
     setHospitalCounty('');
   };
 
-  /* =========================================================
-     RENDER
-  ========================================================= */
-
   return (
     <DashboardLayout title="EMT Dashboard">
       <div className="space-y-6">
-
-        {/* HEADER */}
 
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
           <div>
@@ -727,8 +657,6 @@ export default function EMTDashboard() {
           </div>
         </div>
 
-        {/* ERROR NOTIFICATION */}
-
         {error && (
           <div className="flex items-start gap-3 p-4 rounded-xl border border-red-500/30 bg-red-500/10">
             <FiAlertCircle className="text-red-400 mt-0.5 flex-shrink-0" />
@@ -753,8 +681,6 @@ export default function EMTDashboard() {
             </button>
           </div>
         )}
-
-        {/* AVAILABILITY */}
 
         <div className="ems-card">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -814,8 +740,6 @@ export default function EMTDashboard() {
           )}
         </div>
 
-        {/* STATISTICS */}
-
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
           <StatsCard
             title="Active Cases"
@@ -854,13 +778,9 @@ export default function EMTDashboard() {
           />
         </div>
 
-        {/* MAIN CONTENT */}
-
         <div className="grid lg:grid-cols-3 gap-5">
 
           <div className="lg:col-span-2 space-y-5">
-
-            {/* ASSIGNED CASES */}
 
             <div className="ems-card">
               <SectionHeader
@@ -979,8 +899,6 @@ export default function EMTDashboard() {
               </div>
             </div>
 
-            {/* RECEIVING HOSPITALS */}
-
             <div className="ems-card">
               <SectionHeader
                 title="Receiving Hospitals"
@@ -1070,11 +988,7 @@ export default function EMTDashboard() {
             </div>
           </div>
 
-          {/* RIGHT SIDEBAR */}
-
           <div className="space-y-5">
-
-            {/* QUICK ACTIONS */}
 
             <div className="ems-card">
               <SectionHeader title="Quick Actions" />
@@ -1141,8 +1055,6 @@ export default function EMTDashboard() {
                 )}
               </div>
             </div>
-
-            {/* MY UNIT */}
 
             <div className="ems-card">
               <SectionHeader
@@ -1211,8 +1123,6 @@ export default function EMTDashboard() {
               </div>
             </div>
 
-            {/* GPS TRACKING */}
-
             <div className="ems-card">
               <SectionHeader
                 title="GPS Tracking"
@@ -1223,8 +1133,6 @@ export default function EMTDashboard() {
                 ambulanceId={user?.ambulanceId}
               />
             </div>
-
-            {/* DISPATCH HOTLINE */}
 
             <div className="p-5 bg-emergency-red/5 border border-emergency-red/20 rounded-2xl text-center">
               <div className="w-10 h-10 rounded-xl bg-emergency-red/10 flex items-center justify-center mx-auto mb-3">
@@ -1252,8 +1160,6 @@ export default function EMTDashboard() {
             </div>
           </div>
         </div>
-
-        {/* FOOTER */}
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 py-3 border-t border-ems-border">
           <div className="flex items-center gap-2 text-ems-muted text-[11px]">

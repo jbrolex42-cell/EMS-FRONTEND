@@ -858,10 +858,6 @@ export default function AdminEmergencies() {
     <AdminLayout title="Emergencies">
       <div className="space-y-6">
 
-        {/* ==================================================
-            PAGE HEADER
-        ================================================== */}
-
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="mb-1 flex items-center gap-2">
@@ -922,10 +918,6 @@ export default function AdminEmergencies() {
           </div>
         </div>
 
-        {/* ==================================================
-            SUMMARY CARDS
-        ================================================== */}
-
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
           <SummaryCard
@@ -957,10 +949,6 @@ export default function AdminEmergencies() {
             helper={`${pageStats.pending} pending`}
           />
         </div>
-
-        {/* ==================================================
-            SEARCH AND FILTERS
-        ================================================== */}
 
         <section className="ems-card">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1089,10 +1077,6 @@ export default function AdminEmergencies() {
           </div>
         </section>
 
-        {/* ==================================================
-            ERROR MESSAGE
-        ================================================== */}
-
         {error && (
           <div
             role="alert"
@@ -1125,10 +1109,6 @@ export default function AdminEmergencies() {
             </button>
           </div>
         )}
-
-        {/* ==================================================
-            EMERGENCIES TABLE
-        ================================================== */}
 
         <section className="ems-card">
 
@@ -1423,10 +1403,6 @@ export default function AdminEmergencies() {
             </div>
           )}
 
-          {/* ==================================================
-              PAGINATION
-          ================================================== */}
-
           {!loading && total > 0 && (
             <div className="mt-5 flex flex-col gap-4 border-t border-ems-border pt-5 sm:flex-row sm:items-center sm:justify-between">
 
@@ -1452,8 +1428,6 @@ export default function AdminEmergencies() {
 
               <div className="flex items-center gap-2">
 
-                {/* PREVIOUS */}
-
                 <button
                   type="button"
                   disabled={page <= 1}
@@ -1464,13 +1438,9 @@ export default function AdminEmergencies() {
                   Previous
                 </button>
 
-                {/* PAGE NUMBER */}
-
                 <span className="min-w-[64px] text-center text-xs tabular-nums text-ems-muted">
                   {page} / {totalPages}
                 </span>
-
-                {/* NEXT */}
 
                 <button
                   type="button"
@@ -1488,10 +1458,6 @@ export default function AdminEmergencies() {
 
         </section>
       </div>
-
-      {/* ======================================================
-          EMERGENCY DETAILS MODAL
-      ====================================================== */}
 
       {selectedEmergency && (
         <EmergencyDetailsModal

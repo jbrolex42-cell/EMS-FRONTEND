@@ -23,10 +23,6 @@ import {
 
 import { FaBuilding } from 'react-icons/fa';
 
-// ======================================================
-// CONSTANTS
-// ======================================================
-
 const PAGE_SIZE = 30;
 const SEARCH_DELAY = 350;
 
@@ -73,10 +69,6 @@ const HOSPITAL_CAPABILITIES = [
   'bloodBank',
   'dialysis',
 ];
-
-// ======================================================
-// HELPERS
-// ======================================================
 
 const formatCapability = (capability) =>
   HOSPITAL_CAPABILITY_LABELS[capability] ||
@@ -126,10 +118,6 @@ const getHospitalCapabilities = (hospital) =>
     .filter(([, enabled]) => enabled === true)
     .map(([name]) => name);
 
-// ======================================================
-// FILTER SELECT
-// ======================================================
-
 function FilterSelect({ label, value, onChange, options, icon: Icon }) {
   return (
     <div className="min-w-0 flex-1">
@@ -169,10 +157,6 @@ function FilterSelect({ label, value, onChange, options, icon: Icon }) {
     </div>
   );
 }
-
-// ======================================================
-// HOSPITAL CARD
-// ======================================================
 
 function HospitalCard({ hospital }) {
   const capabilities = getHospitalCapabilities(hospital);
@@ -321,10 +305,6 @@ function HospitalCard({ hospital }) {
   );
 }
 
-// ======================================================
-// LOADING SKELETON
-// ======================================================
-
 function HospitalSkeleton() {
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -344,10 +324,6 @@ function HospitalSkeleton() {
     </div>
   );
 }
-
-// ======================================================
-// EMPTY STATE
-// ======================================================
 
 function EmptyState({ onClear, filtered }) {
   return (
@@ -384,10 +360,6 @@ function EmptyState({ onClear, filtered }) {
   );
 }
 
-// ======================================================
-// MAIN HOSPITALS PAGE
-// ======================================================
-
 export default function Hospitals() {
   const [hospitals, setHospitals] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -412,10 +384,6 @@ export default function Hospitals() {
 
   const requestController = useRef(null);
 
-  // ====================================================
-  // DEBOUNCED SEARCH
-  // ====================================================
-
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -424,10 +392,6 @@ export default function Hospitals() {
 
     return () => clearTimeout(timer);
   }, [search]);
-
-  // ====================================================
-  // RESET PAGE WHEN FILTERS CHANGE
-  // ====================================================
 
   const handleCountyChange = (value) => {
     setCounty(value);
@@ -454,14 +418,9 @@ export default function Hospitals() {
     setCurrentPage(1);
   };
 
-  // ====================================================
-  // FETCH ONE PAGE ONLY
-  // ====================================================
-
   useEffect(() => {
     const controller = new AbortController();
 
-    // Cancel any previous request.
     requestController.current?.abort();
     requestController.current = controller;
 
@@ -562,10 +521,6 @@ export default function Hospitals() {
     reloadKey,
   ]);
 
-  // ====================================================
-  // FILTER HELPERS
-  // ====================================================
-
   const activeFilterCount = [
     county,
     type,
@@ -611,15 +566,9 @@ export default function Hospitals() {
     });
   };
 
-  // ====================================================
-  // PAGE UI
-  // ====================================================
-
   return (
     <MainLayout>
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pb-20 sm:pt-32 lg:px-8">
-
-        {/* PAGE HEADER */}
 
         <div className="mb-10">
           <div className="mb-3 flex items-center gap-2">

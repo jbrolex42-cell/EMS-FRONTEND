@@ -211,7 +211,6 @@ export default function AdminHospitals() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshedAt, setRefreshedAt] = useState(null);
 
-  // Debounce search to avoid sending a request on every keystroke.
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -220,7 +219,6 @@ export default function AdminHospitals() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Reset pagination whenever a filter changes.
   useEffect(() => {
     setPage(1);
   }, [
@@ -235,7 +233,6 @@ export default function AdminHospitals() {
     sortBy,
   ]);
 
-  // Fetch county filter options.
   useEffect(() => {
     let cancelled = false;
 
@@ -272,7 +269,6 @@ export default function AdminHospitals() {
     };
   }, [refreshKey]);
 
-  // Fetch hospitals from MongoDB through the existing API.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -297,9 +293,6 @@ export default function AdminHospitals() {
           sortBy,
         };
 
-        // The backend accepts one capability filter per request.
-        // If both ICU and emergency are selected, fetch the
-        // current page using ICU, then apply emergency locally.
         const response = await api.get('/hospitals', {
           params,
           signal: controller.signal,
@@ -389,8 +382,6 @@ export default function AdminHospitals() {
     emergencyOnly
   );
 
-  // These capability statistics describe the currently loaded page.
-  // The total facility count comes from the database count.
   const stats = useMemo(() => ({
     total,
     sha: hospitals.filter(
@@ -435,9 +426,6 @@ export default function AdminHospitals() {
     setPage(1);
   }, []);
 
-  // Export all records matching the current filters.
-  // Fetches pages in batches instead of requesting the whole
-  // database in one large API request.
   const exportCsv = useCallback(async () => {
     if (exporting || total === 0) return;
 
@@ -492,7 +480,6 @@ export default function AdminHospitals() {
         allRows = allRows.concat(response.data.hospitals);
       }
 
-      // Apply capability filters to the complete exported result.
       if (icuOnly) {
         allRows = allRows.filter(
           hospital => hospital.capabilities?.icu
@@ -532,7 +519,6 @@ export default function AdminHospitals() {
     <AdminLayout title="Hospitals">
       <div className="space-y-5">
 
-        {/* STATISTICS */}
         <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           <StatCard
             label="Total hospitals"
@@ -566,7 +552,6 @@ export default function AdminHospitals() {
           />
         </section>
 
-        {/* FILTERS */}
         <section className="ems-card">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
@@ -694,7 +679,6 @@ export default function AdminHospitals() {
           </div>
         </section>
 
-        {/* DIRECTORY */}
         <section className="ems-card">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
@@ -744,7 +728,6 @@ export default function AdminHospitals() {
             </div>
           </div>
 
-          {/* ERROR */}
           {error && (
             <div className="mb-4 rounded-xl border border-red-500/20 bg-red-500/10 p-4">
               <p className="text-sm font-medium text-red-400">
@@ -765,7 +748,6 @@ export default function AdminHospitals() {
             </div>
           )}
 
-          {/* TABLE */}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-sm">
               <thead>
@@ -923,7 +905,6 @@ export default function AdminHospitals() {
             )}
           </div>
 
-          {/* PAGINATION */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 border-t border-ems-border pt-4">
             <div className="flex items-center gap-3">
               <p className="text-xs text-ems-muted">
